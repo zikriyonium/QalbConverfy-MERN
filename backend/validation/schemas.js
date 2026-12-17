@@ -1,7 +1,14 @@
 import { z } from "zod"
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i)
-const username = z.string().trim().min(1).max(30).regex(/^[a-zA-Z0-9._-]+$/)
+const reservedUsernames = new Set([
+    "admin", "api", "auth", "feed", "home", "messages", "notifications",
+    "profile", "search", "settings", "signin", "signup", "story", "upload",
+    "loops", "forgot-password", "terms", "privacy", "verify-email"
+])
+const username = z.string().trim().min(1).max(30)
+    .regex(/^[a-zA-Z0-9._-]+$/)
+    .refine((value) => !reservedUsernames.has(value.toLowerCase()), "Reserved username")
 const password = z.string().min(6).max(128)
 const email = z.string().trim().email().max(254).transform((value) => value.toLowerCase())
 
@@ -24,6 +31,10 @@ export const verifyOtpSchema = z.object({
     otp: z.string().regex(/^\d{6}$/)
 })
 
+export const verifyEmailSchema = z.object({
+    otp: z.string().regex(/^\d{6}$/)
+})
+
 export const resetPasswordSchema = z.object({
     resetToken: z.string().min(43).max(128),
     password
@@ -31,6 +42,9 @@ export const resetPasswordSchema = z.object({
 
 export const postUploadSchema = z.object({
     caption: z.string().max(2200).optional(),
+    mediaType: z.enum(["image", "video"])
+})
+export const signedUploadSchema = z.object({
     mediaType: z.enum(["image", "video"])
 })
 
@@ -57,6 +71,11 @@ export const searchSchema = z.object({
 export const targetUserParamsSchema = z.object({ targetUserId: objectId })
 export const postParamsSchema = z.object({ postId: objectId })
 export const loopParamsSchema = z.object({ loopId: objectId })
+export const postListQuerySchema = z.object({
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+    cursor: objectId.optional()
+})
+export const loopListQuerySchema = postListQuerySchema
 export const receiverParamsSchema = z.object({ receiverId: objectId })
 export const storyParamsSchema = z.object({ storyId: objectId })
 export const commentParamsSchema = z.object({

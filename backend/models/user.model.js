@@ -16,6 +16,10 @@ const userSchema=new mongoose.Schema({
         unique:true,
         select:false
     },
+    emailVerified:{
+        type:Boolean,
+        default:true
+    },
      password:{
         type:String,
         required:true,
@@ -66,6 +70,19 @@ const userSchema=new mongoose.Schema({
         type:String,
         select:false
     },
+    emailVerificationOtpHash:{
+        type:String,
+        select:false
+    },
+    emailVerificationOtpExpires:{
+        type:Date,
+        select:false
+    },
+    emailVerificationOtpAttempts:{
+        type:Number,
+        default:0,
+        select:false
+    },
     otpExpires:{
         type:Date,
         select:false
@@ -93,6 +110,9 @@ const userSchema=new mongoose.Schema({
         transform(_document, result) {
             delete result.email
             delete result.password
+            delete result.emailVerificationOtpHash
+            delete result.emailVerificationOtpExpires
+            delete result.emailVerificationOtpAttempts
             delete result.resetOtpHash
             delete result.otpExpires
             delete result.otpAttempts
@@ -106,6 +126,9 @@ const userSchema=new mongoose.Schema({
         transform(_document, result) {
             delete result.email
             delete result.password
+            delete result.emailVerificationOtpHash
+            delete result.emailVerificationOtpExpires
+            delete result.emailVerificationOtpAttempts
             delete result.resetOtpHash
             delete result.otpExpires
             delete result.otpAttempts

@@ -2,9 +2,9 @@ import express from "express"
 import isAuth from "../middlewares/isAuth.js"
 
 import { upload, validateMediaUpload } from "../middlewares/multer.js"
-import { comment, deleteComment, getAllPosts, like, saved, uploadPost } from "../controllers/post.controllers.js"
+import { comment, deleteComment, getAllPosts, like, saved, uploadPost } from "../modules/posts/controller.js"
 import { validateBody, validateParams } from "../middlewares/validate.js"
-import { commentParamsSchema, commentSchema, postParamsSchema, postUploadSchema } from "../validation/schemas.js"
+import { commentParamsSchema, commentSchema, postParamsSchema, postUploadSchema } from "../modules/posts/schema.js"
 
 
 const postRouter=express.Router()

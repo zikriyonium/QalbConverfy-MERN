@@ -1,10 +1,20 @@
-import uploadOnCloudinary from "../config/cloudinary.js"
-import Notification from "../models/notification.model.js"
+import uploadOnCloudinary, { signUpload } from "../config/cloudinary.js"
 import Post from "../models/post.model.js"
-import User from "../models/user.model.js"
-import { getSocketId, io } from "../socket.js"
+import { io } from "../socket.js"
 import { sendServerError } from "../utils/http.js"
 import { rm } from "node:fs/promises"
+import { addPostToProfile, getUser } from "../modules/users/service.js"
+import { notifyUser } from "../modules/notifications/service.js"
+import { getPost, getPostPage, getPosts, publishPost } from "../modules/posts/service.js"
+import { cacheDelete, cacheGet, cacheSet } from "../shared/redis.js"
+
+export const createUploadSignature = (req, res) => {
+    try {
+        return res.status(200).json(signUpload(req.userId, req.body.mediaType))
+    } catch (error) {
+        return sendServerError(res, error, "sign-cloudinary-upload")
+    }
+}
 
 export const uploadPost = async (req, res) => {
     try {
@@ -20,15 +30,16 @@ export const uploadPost = async (req, res) => {
         }
 
         const media = await uploadOnCloudinary(req.file.path)
-        const post = await Post.create({
+        const post = await publishPost({
             caption,
             media,
             mediaType,
             author: req.userId
         })
-        await User.findByIdAndUpdate(req.userId, { $push: { posts: post._id } })
+        await addPostToProfile(req.userId, post._id)
+        await cacheDelete("feed:posts:v1")
 
-        const populatedPost = await Post.findById(post._id)
+        const populatedPost = await getPost(post._id)
             .populate("author", "name userName profileImage")
         return res.status(201).json(populatedPost)
     } catch (error) {
@@ -38,10 +49,24 @@ export const uploadPost = async (req, res) => {
 
 export const getAllPosts = async (req, res) => {
     try {
-        const posts = await Post.find({})
+        if (req.validatedQuery?.limit || req.validatedQuery?.cursor) {
+            const page = await getPostPage(
+                req.validatedQuery.cursor,
+                req.validatedQuery.limit || 20
+            )
+            return res.status(200).json(page)
+        }
+
+        const cachedPosts = await cacheGet("feed:posts:v1")
+        if (cachedPosts) {
+            return res.status(200).json(cachedPosts)
+        }
+
+        const posts = await getPosts({})
             .populate("author", "name userName profileImage")
             .populate("comments.author", "name userName profileImage")
             .sort({ createdAt: -1 })
+        await cacheSet("feed:posts:v1", posts.map((post) => post.toObject()), 15)
         return res.status(200).json(posts)
     } catch (error) {
         return sendServerError(res, error, "get-posts")
@@ -50,7 +75,7 @@ export const getAllPosts = async (req, res) => {
 
 export const like = async (req, res) => {
     try {
-        const post = await Post.findById(req.params.postId)
+        const post = await getPost(req.params.postId)
         if (!post) {
             return res.status(404).json({ message: "Post not found" })
         }
@@ -62,25 +87,20 @@ export const like = async (req, res) => {
         if (shouldLike && !alreadyLiked) {
             post.likes.push(req.userId)
             if (post.author.toString() !== userId) {
-                const notification = await Notification.create({
+                await notifyUser({
                     sender: req.userId,
                     receiver: post.author,
                     type: "like",
                     post: post._id,
                     message: "liked your post"
                 })
-                const populatedNotification = await Notification.findById(notification._id)
-                    .populate("sender receiver post")
-                const receiverSocketId = getSocketId(post.author)
-                if (receiverSocketId) {
-                    io.to(receiverSocketId).emit("newNotification", populatedNotification)
-                }
             }
         } else if (!shouldLike && alreadyLiked) {
             post.likes = post.likes.filter((id) => id.toString() !== userId)
         }
 
         await post.save()
+        await cacheDelete("feed:posts:v1")
         await post.populate("author", "name userName profileImage")
         io.emit("likedPost", { postId: post._id, likes: post.likes })
         return res.status(200).json(post)
@@ -91,29 +111,24 @@ export const like = async (req, res) => {
 
 export const comment = async (req, res) => {
     try {
-        const post = await Post.findById(req.params.postId)
+        const post = await getPost(req.params.postId)
         if (!post) {
             return res.status(404).json({ message: "Post not found" })
         }
 
         post.comments.push({ author: req.userId, message: req.body.message })
         if (post.author.toString() !== req.userId.toString()) {
-            const notification = await Notification.create({
+            await notifyUser({
                 sender: req.userId,
                 receiver: post.author,
                 type: "comment",
                 post: post._id,
                 message: "commented on your post"
             })
-            const populatedNotification = await Notification.findById(notification._id)
-                .populate("sender receiver post")
-            const receiverSocketId = getSocketId(post.author)
-            if (receiverSocketId) {
-                io.to(receiverSocketId).emit("newNotification", populatedNotification)
-            }
         }
 
         await post.save()
+        await cacheDelete("feed:posts:v1")
         await post.populate("author", "name userName profileImage")
         await post.populate("comments.author", "name userName profileImage")
         io.emit("commentedPost", { postId: post._id, comments: post.comments })
@@ -125,7 +140,7 @@ export const comment = async (req, res) => {
 
 export const deleteComment = async (req, res) => {
     try {
-        const post = await Post.findById(req.params.postId)
+        const post = await getPost(req.params.postId)
         if (!post) {
             return res.status(404).json({ message: "Post not found" })
         }
@@ -143,6 +158,7 @@ export const deleteComment = async (req, res) => {
 
         comment.deleteOne()
         await post.save()
+        await cacheDelete("feed:posts:v1")
         await post.populate("comments.author", "name userName profileImage")
         io.emit("commentedPost", { postId: post._id, comments: post.comments })
         return res.status(200).json(post)
@@ -155,7 +171,7 @@ export const saved = async (req, res) => {
     try {
         const postId = req.params.postId
         const [user, postExists] = await Promise.all([
-            User.findById(req.userId),
+            getUser(req.userId),
             Post.exists({ _id: postId })
         ])
         if (!user || !postExists) {

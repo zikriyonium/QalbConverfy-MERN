@@ -2,9 +2,9 @@ import express from "express"
 import isAuth from "../middlewares/isAuth.js"
 
 import { upload, validateMediaUpload } from "../middlewares/multer.js"
-import { getAllStories, getStoryByUserName, uploadStory, viewStory } from "../controllers/story.controllers.js"
+import { getAllStories, getStoryByUserName, uploadStory, viewStory } from "../modules/stories/controller.js"
 import { validateBody, validateParams } from "../middlewares/validate.js"
-import { postUploadSchema, storyParamsSchema, userNameParamsSchema } from "../validation/schemas.js"
+import { postUploadSchema, storyParamsSchema, userNameParamsSchema } from "../modules/stories/schema.js"
 
 
 const storyRouter=express.Router()

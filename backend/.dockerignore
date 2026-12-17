@@ -1,0 +1,7 @@
+node_modules
+coverage
+public/*
+!.gitkeep
+.env
+.env.*
+npm-debug.log

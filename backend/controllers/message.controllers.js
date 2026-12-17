@@ -1,13 +1,13 @@
 import uploadOnCloudinary from "../config/cloudinary.js"
-import Conversation from "../models/conversation.model.js"
-import Message from "../models/message.model.js"
-import User from "../models/user.model.js"
 import { getSocketId, io } from "../socket.js"
 import { sendServerError } from "../utils/http.js"
-
-const conversationFilter = (firstUserId, secondUserId) => ({
-    participants: { $all: [firstUserId, secondUserId], $size: 2 }
-})
+import { getUser } from "../modules/users/service.js"
+import {
+    getConversation,
+    getUserConversations,
+    openConversation,
+    sendChatMessage
+} from "../modules/chat/service.js"
 
 export const sendMessage = async (req, res) => {
     try {
@@ -19,22 +19,22 @@ export const sendMessage = async (req, res) => {
             return res.status(400).json({ message: "A message or image is required" })
         }
 
-        const receiver = await User.findById(receiverId).select("_id")
+        const receiver = await getUser(receiverId).select("_id")
         if (!receiver) {
             return res.status(404).json({ message: "Recipient not found" })
         }
 
         const image = req.file ? await uploadOnCloudinary(req.file.path) : undefined
-        const newMessage = await Message.create({
+        const newMessage = await sendChatMessage({
             sender: senderId,
             receiver: receiverId,
             message: messageText,
             image
         })
 
-        let conversation = await Conversation.findOne(conversationFilter(senderId, receiverId))
+        let conversation = await getConversation([senderId, receiverId])
         if (!conversation) {
-            conversation = await Conversation.create({
+            conversation = await openConversation({
                 participants: [senderId, receiverId],
                 messages: [newMessage._id]
             })
@@ -56,9 +56,8 @@ export const sendMessage = async (req, res) => {
 
 export const getAllMessages = async (req, res) => {
     try {
-        const conversation = await Conversation.findOne(
-            conversationFilter(req.userId, req.params.receiverId)
-        ).populate("messages")
+        const conversation = await getConversation([req.userId, req.params.receiverId])
+            .then((result) => result?.populate("messages"))
 
         return res.status(200).json(conversation?.messages || [])
     } catch (error) {
@@ -68,7 +67,7 @@ export const getAllMessages = async (req, res) => {
 
 export const getPrevUserChats = async (req, res) => {
     try {
-        const conversations = await Conversation.find({ participants: req.userId })
+        const conversations = await getUserConversations(req.userId)
             .populate("participants")
             .sort({ updatedAt: -1 })
 

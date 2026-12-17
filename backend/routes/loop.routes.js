@@ -2,9 +2,9 @@ import express from "express"
 import isAuth from "../middlewares/isAuth.js"
 
 import { validateVideoUpload, videoUpload } from "../middlewares/multer.js"
-import { comment, deleteComment, getAllLoops, like, uploadLoop } from "../controllers/loop.controllers.js"
+import { comment, deleteComment, getAllLoops, like, uploadLoop } from "../modules/loops/controller.js"
 import { validateBody, validateParams } from "../middlewares/validate.js"
-import { commentSchema, loopCommentParamsSchema, loopParamsSchema, loopUploadSchema } from "../validation/schemas.js"
+import { commentSchema, loopCommentParamsSchema, loopParamsSchema, loopUploadSchema } from "../modules/loops/schema.js"
 
 
 

@@ -1,0 +1,112 @@
+import React, { useState } from 'react'
+import { IoIosEye } from "react-icons/io";
+import { IoIosEyeOff } from "react-icons/io";
+import axios from "axios"
+import { serverUrl } from '../config';
+import { ClipLoader } from "react-spinners";
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { setUserData } from '../redux/userSlice';
+import EmailVerificationForm from '../components/EmailVerificationForm'
+function SignUp() {
+const [inputClicked,setInputClicked]=useState({
+    name:false,
+    userName:false,
+    email:false,
+    password:false
+})
+const [showPassword,setShowPassword]=useState(false)
+const [loading,setLoading]=useState(false)
+const [name,setName]=useState("")
+const [userName,setUserName]=useState("")
+const [err,setErr]=useState("")
+const [email,setEmail]=useState("")
+const [password,setPassword]=useState("")
+const [step,setStep]=useState("details")
+const [pendingUser,setPendingUser]=useState(null)
+const [emailDelivery,setEmailDelivery]=useState({verification:"failed",welcome:"failed"})
+const navigate=useNavigate()
+const dispatch=useDispatch()
+const handleSignUp=async ()=>{
+  setLoading(true)
+  setErr("")
+
+  try {
+    const result=await axios.post(`${serverUrl}/api/auth/signup`,{name,userName,email,password},{withCredentials:true})
+    setPendingUser(result.data.user)
+    setEmailDelivery(result.data.emailDelivery)
+    setStep("verify")
+    setLoading(false)
+  } catch (error) {
+    setErr(error.response?.data?.message || "Unable to create your account")
+    setLoading(false)
+  }
+}
+
+const continueWithoutVerification=()=>{
+  if(pendingUser){
+    dispatch(setUserData(pendingUser))
+    navigate("/")
+  }
+}
+
+
+  return (
+    <div className='auth-page w-full flex flex-col justify-center items-center px-4 py-8'>
+      <div className='auth-card w-full lg:max-w-[980px] h-auto bg-white rounded-[2rem] flex justify-center items-stretch overflow-hidden'>
+<div className='auth-form w-full lg:w-[50%] bg-white flex flex-col items-center justify-center gap-[18px]'>
+
+{step === "details" ? <>
+<div className='flex gap-3 items-center text-[20px] font-semibold'>
+    <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-12 rounded-xl'/>
+    <span className='bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 bg-clip-text font-bold text-transparent'>Join QalbConverfy</span>
+</div>
+
+<div className='relative flex items-center justify-start w-full h-[54px] rounded-xl mt-3 border-2 border-slate-200' onClick={()=>setInputClicked({...inputClicked,name:true})}>
+    <label htmlFor='name' className={`text-gray-700 absolute left-[20px] p-[5px] bg-white text-[15px] ${inputClicked.name?"top-[-15px]":""}`}> Enter Your Name</label>
+        <input type="text" id='name' className='auth-input w-[100%] h-[100%] rounded-xl px-[20px] outline-none border-0' required onChange={(e)=>setName(e.target.value)} value={name}/>
+
+</div>
+<div className='relative flex items-center justify-start w-full h-[54px] rounded-xl border-2 border-slate-200' onClick={()=>setInputClicked({...inputClicked,userName:true})}>
+    <label htmlFor='userName' className={`text-gray-700 absolute left-[20px] p-[5px] bg-white text-[15px] ${inputClicked.userName?"top-[-15px]":""}`}> Enter Username</label>
+        <input type="text" id='userName' className='auth-input w-[100%] h-[100%] rounded-xl px-[20px] outline-none border-0' required onChange={(e)=>setUserName(e.target.value)} value={userName}/>
+
+</div>
+<div className='relative flex items-center justify-start w-full h-[54px] rounded-xl border-2 border-slate-200' onClick={()=>setInputClicked({...inputClicked,email:true})}>
+    <label htmlFor='email' className={`text-gray-700 absolute left-[20px] p-[5px] bg-white text-[15px] ${inputClicked.email?"top-[-15px]":""}`}> Enter Email</label>
+        <input type="email" id='email' className='auth-input w-[100%] h-[100%] rounded-xl px-[20px] outline-none border-0' required onChange={(e)=>setEmail(e.target.value)} value={email}/>
+
+</div>
+<div className='relative flex items-center justify-start w-full h-[54px] rounded-xl border-2 border-slate-200' onClick={()=>setInputClicked({...inputClicked,password:true})}>
+    <label htmlFor='password' className={`text-gray-700 absolute left-[20px] p-[5px] bg-white text-[15px] ${inputClicked.password?"top-[-15px]":""}`}> Enter password</label>
+        <input type={showPassword?"text":"password"} id='password' className='auth-input w-[100%] h-[100%] rounded-xl px-[20px] outline-none border-0' required onChange={(e)=>setPassword(e.target.value)} value={password}/>
+        {!showPassword?<IoIosEye className='absolute cursor-pointer right-[20px] w-[25px] h-[25px]' onClick={()=>setShowPassword(true)}/>:<IoIosEyeOff className='absolute cursor-pointer right-[20px] w-[25px] h-[25px]' onClick={()=>setShowPassword(false)}/>}
+</div>
+{err && <p className='text-red-500'>{err}</p>}
+
+
+<button className='brand-button w-full px-[20px] py-[10px] text-white font-semibold h-[52px] cursor-pointer rounded-xl mt-2' onClick={handleSignUp} disabled={loading}>{loading?<ClipLoader size={30} color='white'/>:"Create account"}</button>
+<p className='cursor-pointer text-center text-sm text-gray-600' onClick={()=>navigate("/signin")}>Already have an account? <span className='font-semibold text-blue-700 hover:text-fuchsia-700'>Sign in</span></p>
+</> : <>
+<EmailVerificationForm
+    email={email}
+    emailDelivery={emailDelivery}
+    onVerified={()=>{dispatch(setUserData({...pendingUser,emailVerified:true}));navigate("/")}}
+    onContinue={continueWithoutVerification}
+/>
+</>}
+</div>
+<div className='brand-visual lg:w-[50%] hidden lg:flex justify-center items-center flex-col gap-5 p-10 text-white text-center font-semibold'>
+
+<img src="/favicon.png" alt="QalbConverfy heart logo" className='w-36 rounded-[2rem] shadow-xl shadow-blue-950/50 ring-1 ring-white/15'/>
+<span className='bg-gradient-to-r from-cyan-300 via-violet-300 to-fuchsia-300 bg-clip-text text-3xl font-bold text-transparent'>QalbConverfy</span>
+<span className='text-xs uppercase tracking-[0.3em] text-slate-400'>By ZEAIPC</span>
+<p className='text-lg text-slate-200'>Dil Se Judo</p>
+<p className='max-w-xs text-sm font-normal leading-6 text-slate-300'>A brighter place for moments, stories, and conversations.</p>
+</div>
+      </div>
+    </div>
+  )
+}
+
+export default SignUp

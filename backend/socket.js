@@ -1,9 +1,10 @@
 import http from "node:http"
 import express from "express"
-import jwt from "jsonwebtoken"
 import { parseCookie } from "cookie"
 import { Server } from "socket.io"
-import User from "./models/user.model.js"
+import { authenticateSession } from "./modules/auth/service.js"
+import { createAdapter } from "@socket.io/redis-adapter"
+import { redisClient } from "./shared/redis.js"
 
 const app = express()
 const server = http.createServer(app)
@@ -21,6 +22,23 @@ export const io = new Server(server, {
 
 const userSocketMap = new Map()
 
+export const initializeSocketAdapter = async () => {
+    if (!redisClient) {
+        return false
+    }
+
+    const publisher = redisClient.duplicate()
+    const subscriber = redisClient.duplicate()
+    if (publisher.status === "wait") {
+        await publisher.connect()
+    }
+    if (subscriber.status === "wait") {
+        await subscriber.connect()
+    }
+    io.adapter(createAdapter(publisher, subscriber))
+    return true
+}
+
 export const getSocketId = (receiverId) => {
     const sockets = userSocketMap.get(receiverId.toString())
     return sockets?.values().next().value
@@ -34,21 +52,12 @@ io.use(async (socket, next) => {
             return next(new Error("Unauthorized"))
         }
 
-        const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] })
-        if (
-            typeof payload !== "object" ||
-            typeof payload.userId !== "string" ||
-            !Number.isInteger(payload.sessionVersion)
-        ) {
+        const userId = await authenticateSession(token)
+        if (!userId) {
             return next(new Error("Unauthorized"))
         }
 
-        const user = await User.findById(payload.userId).select("+sessionVersion")
-        if (!user || user.sessionVersion !== payload.sessionVersion) {
-            return next(new Error("Unauthorized"))
-        }
-
-        socket.data.userId = user._id.toString()
+        socket.data.userId = userId
         return next()
     } catch {
         return next(new Error("Unauthorized"))

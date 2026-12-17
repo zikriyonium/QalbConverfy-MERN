@@ -42,7 +42,11 @@ test("serialized users never contain credentials or recovery data", () => {
         name: "Test User",
         userName: "test_user",
         email: "private@example.test",
+        emailVerified: false,
         password: "password-hash",
+        emailVerificationOtpHash: "verification-hash",
+        emailVerificationOtpExpires: new Date(),
+        emailVerificationOtpAttempts: 4,
         resetOtpHash: "otp-hash",
         otpExpires: new Date(),
         otpAttempts: 4,
@@ -52,9 +56,13 @@ test("serialized users never contain credentials or recovery data", () => {
     })
 
     const result = user.toJSON()
+    const objectResult = user.toObject()
     for (const key of [
         "email",
         "password",
+        "emailVerificationOtpHash",
+        "emailVerificationOtpExpires",
+        "emailVerificationOtpAttempts",
         "resetOtpHash",
         "otpExpires",
         "otpAttempts",
@@ -63,6 +71,7 @@ test("serialized users never contain credentials or recovery data", () => {
         "sessionVersion"
     ]) {
         assert.equal(Object.hasOwn(result, key), false, `${key} must not be serialized`)
+        assert.equal(Object.hasOwn(objectResult, key), false, `${key} must not be converted to an object`)
     }
 })
 

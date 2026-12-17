@@ -5,15 +5,19 @@ import cookieParser from "cookie-parser"
 import cors from "cors"
 import helmet from "helmet"
 import multer from "multer"
-import authRouter from "./routes/auth.routes.js"
-import userRouter from "./routes/user.routes.js"
-import postRouter from "./routes/post.routes.js"
-import loopRouter from "./routes/loop.routes.js"
-import storyRouter from "./routes/story.routes.js"
-import messageRouter from "./routes/message.routes.js"
+import authRouter from "./modules/auth/routes.js"
+import userRouter from "./modules/users/routes.js"
+import postRouter from "./modules/posts/routes.js"
+import loopRouter from "./modules/loops/routes.js"
+import storyRouter from "./modules/stories/routes.js"
+import messageRouter from "./modules/chat/routes.js"
+import notificationRouter from "./modules/notifications/routes.js"
 import { app, server } from "./socket.js"
 import { apiLimiter } from "./middlewares/rateLimit.js"
 import { sanitizeRequest } from "./middlewares/sanitize.js"
+import { connectRedis, redisClient } from "./shared/redis.js"
+import mongoose from "mongoose"
+import { initializeSocketAdapter } from "./socket.js"
 
 const port = process.env.PORT || 5000
 const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
@@ -34,6 +38,19 @@ app.use("/api/post", postRouter)
 app.use("/api/loop", loopRouter)
 app.use("/api/story", storyRouter)
 app.use("/api/message", messageRouter)
+app.use("/api/notifications", notificationRouter)
+
+app.get("/health/live", (_req, res) => res.status(200).json({ status: "live" }))
+app.get("/health/ready", (_req, res) => {
+    const databaseReady = mongoose.connection.readyState === 1
+    const redisReady = !redisClient || redisClient.status === "ready"
+    const ready = databaseReady && redisReady
+    return res.status(ready ? 200 : 503).json({
+        status: ready ? "ready" : "not-ready",
+        database: databaseReady ? "ready" : "unavailable",
+        redis: redisReady ? "ready" : "unavailable"
+    })
+})
 
 app.use((req, res) => res.status(404).json({ message: "Route not found" }))
 
@@ -66,7 +83,9 @@ const startServer = async () => {
         if (!process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET) < 32) {
             throw new Error("JWT_SECRET must contain at least 32 bytes")
         }
+        await connectRedis()
         await connectDb()
+        await initializeSocketAdapter()
         server.listen(port, () => {
             console.log(`Server started on port ${port}`)
         })

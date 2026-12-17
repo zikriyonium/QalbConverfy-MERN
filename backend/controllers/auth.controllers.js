@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto"
 import bcrypt from "bcryptjs"
-import sendMail from "../config/Mail.js"
-import genToken from "../config/token.js"
 import User from "../models/user.model.js"
+import { createSessionToken, findLoginUser } from "../modules/auth/service.js"
+import { incrementSessionVersion } from "../modules/auth/repository.js"
+import { deliverEmail } from "../modules/auth/queue.js"
 import { sendServerError } from "../utils/http.js"
 import {
     generateOtp,
@@ -40,11 +41,42 @@ export const signUp = async (req, res) => {
         }
 
         const hashedPassword = await bcrypt.hash(password, 12)
-        const user = await User.create({ name, userName, email, password: hashedPassword })
-        const token = genToken(user._id, user.sessionVersion)
+        const otp = generateOtp()
+        const user = await User.create({
+            name,
+            userName,
+            email,
+            password: hashedPassword,
+            emailVerified: false,
+            emailVerificationOtpHash: hashOtp(otp),
+            emailVerificationOtpExpires: new Date(Date.now() + OTP_TTL_MS),
+            emailVerificationOtpAttempts: 0
+        })
+        const token = await createSessionToken(user._id, user.sessionVersion)
         setAuthCookie(res, token)
 
-        return res.status(201).json(user)
+        const deliveries = await Promise.all([
+            ["verification", "email-verification-otp", { email, otp }],
+            ["welcome", "welcome", { email, name }]
+        ].map(async ([key, type, payload]) => {
+            try {
+                return [key, await deliverEmail(type, payload)]
+            } catch (error) {
+                const errorType = error instanceof Error ? error.name : "UnknownError"
+                console.error(JSON.stringify({
+                    level: "error",
+                    event: "signup-email-failed",
+                    type,
+                    error: errorType
+                }))
+                return [key, "failed"]
+            }
+        }))
+
+        return res.status(201).json({
+            user: user.toJSON(),
+            emailDelivery: Object.fromEntries(deliveries)
+        })
     } catch (error) {
         if (error?.code === 11000) {
             return res.status(409).json({ message: "Email or username already exists" })
@@ -56,12 +88,12 @@ export const signUp = async (req, res) => {
 export const signIn = async (req, res) => {
     try {
         const { password, userName } = req.body
-        const user = await User.findOne({ userName }).select("+password +sessionVersion")
+        const user = await findLoginUser(userName)
         if (!user || !(await bcrypt.compare(password, user.password))) {
             return res.status(401).json({ message: "Invalid username or password" })
         }
 
-        const token = genToken(user._id, user.sessionVersion)
+        const token = await createSessionToken(user._id, user.sessionVersion)
         setAuthCookie(res, token)
         return res.status(200).json(user)
     } catch (error) {
@@ -71,7 +103,7 @@ export const signIn = async (req, res) => {
 
 export const signOut = async (req, res) => {
     try {
-        await User.updateOne({ _id: req.userId }, { $inc: { sessionVersion: 1 } })
+        await incrementSessionVersion(req.userId)
         res.clearCookie("token", cookieOptions)
         return res.status(200).json({ message: "Signed out" })
     } catch (error) {
@@ -79,9 +111,105 @@ export const signOut = async (req, res) => {
     }
 }
 
+export const sendVerificationOtp = async (req, res) => {
+    try {
+        const user = await User.findById(req.userId)
+            .select("+email +emailVerificationOtpHash +emailVerificationOtpExpires +emailVerificationOtpAttempts")
+        if (!user) {
+            return res.status(404).json({ message: "User not found" })
+        }
+        if (user.emailVerified !== false) {
+            return res.status(200).json({ message: "Email is already verified", emailVerified: true })
+        }
+
+        const otp = generateOtp()
+        user.emailVerificationOtpHash = hashOtp(otp)
+        user.emailVerificationOtpExpires = new Date(Date.now() + OTP_TTL_MS)
+        user.emailVerificationOtpAttempts = 0
+        await user.save()
+
+        const delivery = await deliverEmail("email-verification-otp", {
+            email: user.email,
+            otp
+        })
+        return res.status(200).json({
+            message: "Verification code sent",
+            emailDelivery: delivery
+        })
+    } catch (error) {
+        return sendServerError(res, error, "send-verification-otp")
+    }
+}
+
+export const verifyEmail = async (req, res) => {
+    try {
+        const existingUser = await User.findById(req.userId).select("emailVerified")
+        if (!existingUser) {
+            return res.status(404).json({ message: "User not found" })
+        }
+        if (existingUser.emailVerified !== false) {
+            return res.status(200).json({ message: "Email is already verified", emailVerified: true })
+        }
+
+        const now = new Date()
+        const user = await User.findOneAndUpdate(
+            {
+                _id: req.userId,
+                emailVerified: false,
+                emailVerificationOtpHash: hashOtp(req.body.otp),
+                emailVerificationOtpExpires: { $gt: now },
+                emailVerificationOtpAttempts: { $lt: OTP_MAX_ATTEMPTS }
+            },
+            {
+                $set: { emailVerified: true, emailVerificationOtpAttempts: 0 },
+                $unset: {
+                    emailVerificationOtpHash: "",
+                    emailVerificationOtpExpires: ""
+                }
+            },
+            { new: true, runValidators: true }
+        )
+
+        if (!user) {
+            const attemptedUser = await User.findOneAndUpdate(
+                {
+                    _id: req.userId,
+                    emailVerified: false,
+                    emailVerificationOtpHash: { $exists: true },
+                    emailVerificationOtpExpires: { $gt: now },
+                    emailVerificationOtpAttempts: { $lt: OTP_MAX_ATTEMPTS }
+                },
+                { $inc: { emailVerificationOtpAttempts: 1 } },
+                { new: true }
+            ).select("+emailVerificationOtpAttempts")
+
+            if (attemptedUser && shouldClearOtp(attemptedUser.emailVerificationOtpAttempts)) {
+                await User.updateOne(
+                    { _id: attemptedUser._id, emailVerificationOtpAttempts: { $gte: OTP_MAX_ATTEMPTS } },
+                    {
+                        $unset: {
+                            emailVerificationOtpHash: "",
+                            emailVerificationOtpExpires: ""
+                        }
+                    }
+                )
+            }
+
+            return res.status(400).json({ message: "Invalid or expired verification code" })
+        }
+
+        return res.status(200).json({ message: "Email verified", emailVerified: true })
+    } catch (error) {
+        return sendServerError(res, error, "verify-email")
+    }
+}
+
 export const sendOtp = async (req, res) => {
     try {
         const { email } = req.body
+        if (!process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL) {
+            return sendServerError(res, new Error("Brevo email settings are missing"), "send-otp")
+        }
         const user = await User.findOne({ email })
         if (!user) {
             return res.status(200).json({ message: otpMessage })
@@ -97,7 +225,7 @@ export const sendOtp = async (req, res) => {
         await user.save()
 
         try {
-            await sendMail(email, otp)
+            await deliverEmail("password-reset-otp", { email, otp })
         } catch (error) {
             await User.updateOne(
                 { _id: user._id, resetOtpHash: otpHash },

@@ -1,9 +1,9 @@
 import React from 'react'
-import Messages from '../pages/Messages'
+import Messages from '../legacy-pages/Messages'
 
 function RightHome() {
   return (
-    <div className='w-[25%] min-h-[100vh] bg-[black] border-l-2 border-gray-900  hidden lg:block'>
+    <div className='w-[25%] min-h-[100vh] bg-[#0b1020] border-l border-[#202a44] hidden lg:block'>
       <Messages/>
     </div>
   )

@@ -1,31 +1,71 @@
 import React, { useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
-import SignUp from './pages/SignUp'
-import SignIn from './pages/SignIn'
-import ForgotPassword from './pages/ForgotPassword'
-import Home from './pages/Home'
+import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import SignUp from './legacy-pages/SignUp'
+import SignIn from './legacy-pages/SignIn'
+import ForgotPassword from './legacy-pages/ForgotPassword'
+import Home from './legacy-pages/Home'
 import { useDispatch, useSelector } from 'react-redux'
 import getCurrentUser from './hooks/getCurrentUser'
 import getSuggestedUsers from './hooks/getSuggestedUsers'
-import Profile from './pages/Profile'
-import EditProfile from './pages/EditProfile'
-import Upload from './pages/Upload'
+import Profile from './legacy-pages/Profile'
+import EditProfile from './legacy-pages/EditProfile'
+import Upload from './legacy-pages/Upload'
 import getAllPost from './hooks/getAllPost'
-import Loops from './pages/Loops'
+import Loops from './legacy-pages/Loops'
 import getAllLoops from './hooks/getAllLoops'
-import Story from './pages/Story'
+import Story from './legacy-pages/Story'
 import getAllStories from './hooks/getAllStories'
-import Messages from './pages/Messages'
-import MessageArea from './pages/MessageArea'
+import Messages from './legacy-pages/Messages'
+import MessageArea from './legacy-pages/MessageArea'
 import {io} from "socket.io-client"
 import { setOnlineUsers, setSocket } from './redux/socketSlice'
 import getFollowingList from './hooks/getFollowingList'
 import getPrevChatUsers from './hooks/getPrevChatUsers'
-import Search from './pages/Search'
+import Search from './legacy-pages/Search'
 import getAllNotifications from './hooks/getAllNotifications'
-import Notifications from './pages/Notifications'
-import { setNotificationData } from './redux/userSlice'
+import Notifications from './legacy-pages/Notifications'
+import { setNotificationData, setUserData } from './redux/userSlice'
 import { serverUrl } from './config'
+import EmailVerificationForm from './components/EmailVerificationForm'
+
+const reservedUsernames = new Set([
+  'admin', 'api', 'auth', 'feed', 'home', 'messages', 'notifications',
+  'profile', 'search', 'settings', 'signin', 'signup', 'story', 'upload',
+  'loops', 'forgot-password', 'terms', 'privacy', 'verify-email'
+])
+
+function EmailVerificationRoute() {
+  const { userData } = useSelector(state => state.user)
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  if (userData?.emailVerified !== false) {
+    return <Navigate to="/" />
+  }
+
+  return (
+    <div className="auth-page flex min-h-screen items-center justify-center px-4 py-10">
+      <EmailVerificationForm
+        onVerified={() => {
+          dispatch(setUserData({ ...userData, emailVerified: true }))
+          navigate("/")
+        }}
+        onContinue={() => navigate("/")}
+      />
+    </div>
+  )
+}
+
+function UsernameProfileRoute({ userData }) {
+  const { userName } = useParams()
+  if (!userData) {
+    return <Navigate to="/signin" />
+  }
+  if (reservedUsernames.has(userName.toLowerCase())) {
+    return <Navigate to="/" />
+  }
+  return <Profile />
+}
 function App() {
    getCurrentUser()
    getSuggestedUsers()
@@ -71,6 +111,7 @@ socket?.on("newNotification",(noti)=>{
        <Route path='/signin' element={!userData?<SignIn/>:<Navigate to={"/"}/>}/>
         <Route path='/' element={userData?<Home/>:<Navigate to={"/signin"}/>}/>
        <Route path='/forgot-password' element={!userData?<ForgotPassword/>:<Navigate to={"/"}/>}/>
+       <Route path='/verify-email' element={userData?<EmailVerificationRoute/>:<Navigate to={"/signin"}/>}/>
       <Route path='/profile/:userName' element={userData?<Profile/>:<Navigate to={"/signin"}/>}/>
       <Route path='/story/:userName' element={userData?<Story/>:<Navigate to={"/signin"}/>}/>
        <Route path='/upload' element={userData?<Upload/>:<Navigate to={"/signin"}/>}/>
@@ -80,6 +121,7 @@ socket?.on("newNotification",(noti)=>{
             <Route path='/messageArea' element={userData?<MessageArea/>:<Navigate to={"/signin"}/>}/>
              <Route path='/notifications' element={userData?<Notifications/>:<Navigate to={"/signin"}/>}/>
           <Route path='/loops' element={userData?<Loops/>:<Navigate to={"/signin"}/>}/>
+          <Route path='/:userName' element={<UsernameProfileRoute userData={userData} />}/>
     </Routes>
   )
 }

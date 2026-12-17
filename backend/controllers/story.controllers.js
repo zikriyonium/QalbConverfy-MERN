@@ -1,8 +1,8 @@
 import uploadOnCloudinary from "../config/cloudinary.js"
-import Story from "../models/story.model.js"
-import User from "../models/user.model.js"
 import { sendServerError } from "../utils/http.js"
 import { rm } from "node:fs/promises"
+import { assignStoryToUser, getUser, getUserByUsername, getFollowingUserIds } from "../modules/users/service.js"
+import { getStories, getStory, publishStory, recordStoryView, removeStory } from "../modules/stories/service.js"
 
 export const uploadStory = async (req, res) => {
     try {
@@ -16,23 +16,22 @@ export const uploadStory = async (req, res) => {
             return res.status(400).json({ message: "Media type does not match the uploaded file" })
         }
 
-        const user = await User.findById(req.userId)
+        const user = await getUser(req.userId)
         if (!user) {
             return res.status(404).json({ message: "User not found" })
         }
 
         const media = await uploadOnCloudinary(req.file.path)
-        const story = await Story.create({
+        const story = await publishStory({
             author: req.userId,
             mediaType: actualMediaType,
             media
         })
 
         if (user.story) {
-            await Story.findByIdAndDelete(user.story)
+            await removeStory(user.story)
         }
-        user.story = story._id
-        await user.save()
+        await assignStoryToUser(user._id, story._id)
 
         const populatedStory = await Story.findById(story._id)
             .populate("author", "name userName profileImage")
@@ -45,16 +44,12 @@ export const uploadStory = async (req, res) => {
 
 export const viewStory = async (req, res) => {
     try {
-        const story = await Story.findByIdAndUpdate(
-            req.params.storyId,
-            { $addToSet: { viewers: req.userId } },
-            { new: true }
-        )
+        const story = await recordStoryView(req.params.storyId, req.userId)
         if (!story) {
             return res.status(404).json({ message: "Story not found" })
         }
 
-        const populatedStory = await Story.findById(story._id)
+        const populatedStory = await getStory(story._id)
             .populate("author", "name userName profileImage")
             .populate("viewers", "name userName profileImage")
         return res.status(200).json(populatedStory)
@@ -65,12 +60,12 @@ export const viewStory = async (req, res) => {
 
 export const getStoryByUserName = async (req, res) => {
     try {
-        const user = await User.findOne({ userName: req.params.userName }).select("_id")
+        const user = await getUserByUsername(req.params.userName).select("_id")
         if (!user) {
             return res.status(404).json({ message: "User not found" })
         }
 
-        const stories = await Story.find({ author: user._id })
+        const stories = await getStories({ author: user._id })
             .populate("viewers author", "name userName profileImage")
         return res.status(200).json(stories)
     } catch (error) {
@@ -80,12 +75,12 @@ export const getStoryByUserName = async (req, res) => {
 
 export const getAllStories = async (req, res) => {
     try {
-        const currentUser = await User.findById(req.userId).select("following")
-        if (!currentUser) {
+        const followingIds = await getFollowingUserIds(req.userId)
+        if (!followingIds) {
             return res.status(404).json({ message: "User not found" })
         }
 
-        const stories = await Story.find({ author: { $in: currentUser.following } })
+        const stories = await getStories({ author: { $in: followingIds } })
             .populate("viewers author", "name userName profileImage")
             .sort({ createdAt: -1 })
         return res.status(200).json(stories)

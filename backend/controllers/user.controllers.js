@@ -1,7 +1,10 @@
 import uploadOnCloudinary from "../config/cloudinary.js"
-import Notification from "../models/notification.model.js"
 import User from "../models/user.model.js"
-import { getSocketId, io } from "../socket.js"
+import {
+    getNotificationsForUser,
+    markUserNotificationsAsRead,
+    notifyUser
+} from "../modules/notifications/service.js"
 import { sendServerError } from "../utils/http.js"
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
@@ -96,18 +99,12 @@ export const follow = async (req, res) => {
         if (shouldFollow && !isFollowing) {
             currentUser.following.push(targetUserId)
             targetUser.followers.push(req.userId)
-            const notification = await Notification.create({
+            await notifyUser({
                 sender: currentUser._id,
                 receiver: targetUser._id,
                 type: "follow",
                 message: "started following you"
             })
-            const populatedNotification = await Notification.findById(notification._id)
-                .populate("sender receiver")
-            const receiverSocketId = getSocketId(targetUser._id)
-            if (receiverSocketId) {
-                io.to(receiverSocketId).emit("newNotification", populatedNotification)
-            }
         } else if (!shouldFollow && isFollowing) {
             currentUser.following = currentUser.following.filter((id) => id.toString() !== targetUserId)
             targetUser.followers = targetUser.followers.filter(
@@ -152,9 +149,7 @@ export const search = async (req, res) => {
 
 export const getAllNotifications = async (req, res) => {
     try {
-        const notifications = await Notification.find({ receiver: req.userId })
-            .populate("sender receiver post loop")
-            .sort({ createdAt: -1 })
+        const notifications = await getNotificationsForUser(req.userId)
         return res.status(200).json(notifications)
     } catch (error) {
         return sendServerError(res, error, "get-notifications")
@@ -165,10 +160,7 @@ export const markAsRead = async (req, res) => {
     try {
         const notificationIds = req.body.notificationId
         const ids = Array.isArray(notificationIds) ? notificationIds : [notificationIds]
-        await Notification.updateMany(
-            { _id: { $in: ids }, receiver: req.userId },
-            { $set: { isRead: true } }
-        )
+        await markUserNotificationsAsRead(req.userId, ids)
         return res.status(200).json({ message: "Marked as read" })
     } catch (error) {
         return sendServerError(res, error, "mark-notifications-read")

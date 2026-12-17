@@ -1,9 +1,10 @@
 import uploadOnCloudinary from "../config/cloudinary.js"
-import Loop from "../models/loop.model.js"
-import Notification from "../models/notification.model.js"
-import User from "../models/user.model.js"
-import { getSocketId, io } from "../socket.js"
+import { io } from "../socket.js"
 import { sendServerError } from "../utils/http.js"
+import { addLoopToProfile } from "../modules/users/service.js"
+import { notifyUser } from "../modules/notifications/service.js"
+import { getLoop, getLoopPage, getLoops, publishLoop } from "../modules/loops/service.js"
+import { cacheDelete, cacheGet, cacheSet } from "../shared/redis.js"
 
 export const uploadLoop = async (req, res) => {
     try {
@@ -12,13 +13,14 @@ export const uploadLoop = async (req, res) => {
         }
 
         const media = await uploadOnCloudinary(req.file.path)
-        const loop = await Loop.create({
+        const loop = await publishLoop({
             caption: req.body.caption,
             media,
             author: req.userId
         })
-        await User.findByIdAndUpdate(req.userId, { $push: { loops: loop._id } })
-        const populatedLoop = await Loop.findById(loop._id)
+        await addLoopToProfile(req.userId, loop._id)
+        await cacheDelete("feed:loops:v1")
+        const populatedLoop = await getLoop(loop._id)
             .populate("author", "name userName profileImage")
         return res.status(201).json(populatedLoop)
     } catch (error) {
@@ -28,7 +30,7 @@ export const uploadLoop = async (req, res) => {
 
 export const like = async (req, res) => {
     try {
-        const loop = await Loop.findById(req.params.loopId)
+        const loop = await getLoop(req.params.loopId)
         if (!loop) {
             return res.status(404).json({ message: "Loop not found" })
         }
@@ -40,25 +42,20 @@ export const like = async (req, res) => {
         if (shouldLike && !alreadyLiked) {
             loop.likes.push(req.userId)
             if (loop.author.toString() !== userId) {
-                const notification = await Notification.create({
+                await notifyUser({
                     sender: req.userId,
                     receiver: loop.author,
                     type: "like",
                     loop: loop._id,
                     message: "liked your loop"
                 })
-                const populatedNotification = await Notification.findById(notification._id)
-                    .populate("sender receiver loop")
-                const receiverSocketId = getSocketId(loop.author)
-                if (receiverSocketId) {
-                    io.to(receiverSocketId).emit("newNotification", populatedNotification)
-                }
             }
         } else if (!shouldLike && alreadyLiked) {
             loop.likes = loop.likes.filter((id) => id.toString() !== userId)
         }
 
         await loop.save()
+        await cacheDelete("feed:loops:v1")
         await loop.populate("author", "name userName profileImage")
         io.emit("likedLoop", { loopId: loop._id, likes: loop.likes })
         return res.status(200).json(loop)
@@ -69,29 +66,24 @@ export const like = async (req, res) => {
 
 export const comment = async (req, res) => {
     try {
-        const loop = await Loop.findById(req.params.loopId)
+        const loop = await getLoop(req.params.loopId)
         if (!loop) {
             return res.status(404).json({ message: "Loop not found" })
         }
 
         loop.comments.push({ author: req.userId, message: req.body.message })
         if (loop.author.toString() !== req.userId.toString()) {
-            const notification = await Notification.create({
+            await notifyUser({
                 sender: req.userId,
                 receiver: loop.author,
                 type: "comment",
                 loop: loop._id,
                 message: "commented on your loop"
             })
-            const populatedNotification = await Notification.findById(notification._id)
-                .populate("sender receiver loop")
-            const receiverSocketId = getSocketId(loop.author)
-            if (receiverSocketId) {
-                io.to(receiverSocketId).emit("newNotification", populatedNotification)
-            }
         }
 
         await loop.save()
+        await cacheDelete("feed:loops:v1")
         await loop.populate("author", "name userName profileImage")
         await loop.populate("comments.author", "name userName profileImage")
         io.emit("commentedLoop", { loopId: loop._id, comments: loop.comments })
@@ -103,7 +95,7 @@ export const comment = async (req, res) => {
 
 export const deleteComment = async (req, res) => {
     try {
-        const loop = await Loop.findById(req.params.loopId)
+        const loop = await getLoop(req.params.loopId)
         if (!loop) {
             return res.status(404).json({ message: "Loop not found" })
         }
@@ -121,6 +113,7 @@ export const deleteComment = async (req, res) => {
 
         comment.deleteOne()
         await loop.save()
+        await cacheDelete("feed:loops:v1")
         await loop.populate("comments.author", "name userName profileImage")
         io.emit("commentedLoop", { loopId: loop._id, comments: loop.comments })
         return res.status(200).json(loop)
@@ -131,9 +124,23 @@ export const deleteComment = async (req, res) => {
 
 export const getAllLoops = async (req, res) => {
     try {
-        const loops = await Loop.find({})
+        if (req.validatedQuery?.limit || req.validatedQuery?.cursor) {
+            const page = await getLoopPage(
+                req.validatedQuery.cursor,
+                req.validatedQuery.limit || 20
+            )
+            return res.status(200).json(page)
+        }
+
+        const cachedLoops = await cacheGet("feed:loops:v1")
+        if (cachedLoops) {
+            return res.status(200).json(cachedLoops)
+        }
+
+        const loops = await getLoops({})
             .populate("author", "name userName profileImage")
             .populate("comments.author", "name userName profileImage")
+        await cacheSet("feed:loops:v1", loops.map((loop) => loop.toObject()), 15)
         return res.status(200).json(loops)
     } catch (error) {
         return sendServerError(res, error, "get-loops")

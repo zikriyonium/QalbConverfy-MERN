@@ -30,5 +30,7 @@ const storySchema=new mongoose.Schema({
     }
 },{timestamps:true})
 
+storySchema.index({ author: 1, createdAt: -1 })
+
 const Story=mongoose.model("Story",storySchema)
 export default Story

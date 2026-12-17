@@ -10,11 +10,16 @@
     "node": ">=20.19.0"
   },
   "scripts": {
+    "start": "node index.js",
     "dev": "nodemon index.js",
+    "worker": "node worker.js",
+    "migrate": "node scripts/migrate.js",
     "test": "node --test"
   },
   "dependencies": {
+    "@socket.io/redis-adapter": "^8.3.0",
     "bcryptjs": "^3.0.2",
+    "bullmq": "^6.7.15",
     "cloudinary": "^2.7.0",
     "cookie": "^2.0.2",
     "cookie-parser": "^1.4.7",
@@ -25,6 +30,7 @@
     "express-rate-limit": "^8.7.6",
     "file-type": "^22.3.0",
     "helmet": "^9.0.0",
+    "ioredis": "^6.2.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.13.6",
     "multer": "^2.0.1",

@@ -1,9 +1,9 @@
 import express from "express"
 import isAuth from "../middlewares/isAuth.js"
-import { editProfile, follow, followingList, getAllNotifications, getCurrentUser, getProfile, markAsRead, search, suggestedUsers } from "../controllers/user.controllers.js"
+import { editProfile, follow, followingList, getAllNotifications, getCurrentUser, getProfile, markAsRead, search, suggestedUsers } from "../modules/users/controller.js"
 import { imageUpload, validateImageUpload } from "../middlewares/multer.js"
 import { validateBody, validateParams, validateQuery } from "../middlewares/validate.js"
-import { editProfileSchema, markAsReadSchema, searchSchema, targetUserParamsSchema, userNameParamsSchema } from "../validation/schemas.js"
+import { editProfileSchema, markAsReadSchema, searchSchema, targetUserParamsSchema, userNameParamsSchema } from "../modules/users/schema.js"
 
 
 const userRouter=express.Router()

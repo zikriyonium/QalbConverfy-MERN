@@ -1,5 +1,4 @@
 import React from 'react'
-import logo from "../assets/logo.png"
 import { FaRegHeart } from "react-icons/fa6";
 import StoryDp from './StoryDp';
 import Nav from './Nav';
@@ -15,7 +14,10 @@ function Feed() {
   return (
     <div className='lg:w-[50%] w-full bg-black min-h-[100vh]   lg:h-[100vh] relative lg:overflow-y-auto '>
         <div className='w-full h-[100px] flex items-center justify-between p-[20px] lg:hidden'>
-              <img src={logo} alt="" className='w-[80px]'/>
+              <div className='flex items-center gap-2'>
+                <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-10 rounded-lg'/>
+                <span className='text-sm font-bold text-white'>QalbConverfy</span>
+              </div>
               <div className='flex items-center gap-[10px]'>
             <div className='relative' onClick={()=>navigate("/notifications")}>
                  <FaRegHeart className='text-[white] w-[25px] h-[25px]'/>
@@ -25,6 +27,18 @@ function Feed() {
             <BiMessageAltDetail className='text-[white] w-[25px] h-[25px]' onClick={()=>navigate("/messages")}/>
               </div>
             </div>
+
+            {userData?.emailVerified === false && (
+              <div role="status" className="mx-auto my-2 flex w-[92%] max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200/20 bg-gradient-to-r from-blue-950/90 via-indigo-950/90 to-fuchsia-950/90 px-5 py-4 text-sm text-blue-50 shadow-lg shadow-blue-950/20">
+                <span>Confirm your email to help keep your account secure.</span>
+                <button
+                  className="rounded-full bg-white px-4 py-2 font-semibold text-indigo-900"
+                  onClick={() => navigate("/verify-email")}
+                >
+                  Verify email
+                </button>
+              </div>
+            )}
 
             <div className='flex w-full justify-start overflow-x-auto gap-[10px] items-center p-[20px]'>
 
@@ -41,7 +55,7 @@ function Feed() {
 
             </div>
 
-<div className='w-full min-h-[100vh] flex flex-col items-center gap-[20px] p-[10px] pt-[40px]  bg-white rounded-t-[60px] relative pb-[120px]'>
+<div className='feed-content w-full min-h-[100vh] flex flex-col items-center gap-[20px] p-[10px] pt-[40px] rounded-t-[40px] relative pb-[120px]'>
 
 <Nav/>
 
