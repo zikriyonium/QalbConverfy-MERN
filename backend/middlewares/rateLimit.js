@@ -1,0 +1,14 @@
+import { rateLimit } from "express-rate-limit"
+
+const makeLimiter = (limit) => rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { message: "Too many requests. Please try again later." }
+})
+
+export const apiLimiter = makeLimiter(200)
+export const authLimiter = makeLimiter(10)
+export const otpSendLimiter = makeLimiter(3)
+export const otpVerifyLimiter = makeLimiter(5)

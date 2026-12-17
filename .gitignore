@@ -1,0 +1,23 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+.next/
+out/
+
+# Runtime data
+backend/public/*
+!backend/public/.gitkeep
+uploads/
+logs/
+*.log
+
+# Local tooling
+.DS_Store
+Thumbs.db
