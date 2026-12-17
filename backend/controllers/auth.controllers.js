@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto"
 import bcrypt from "bcryptjs"
 import User from "../models/user.model.js"
+import { getAuthCookieOptions } from "../config/authCookie.js"
 import { createSessionToken, findLoginUser } from "../modules/auth/service.js"
 import { incrementSessionVersion } from "../modules/auth/repository.js"
 import { deliverEmail } from "../modules/auth/queue.js"
@@ -14,16 +15,9 @@ import {
     shouldClearOtp
 } from "../utils/otp.js"
 
-const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/"
-}
-
 const setAuthCookie = (res, token) => {
     res.cookie("token", token, {
-        ...cookieOptions,
+        ...getAuthCookieOptions(),
         maxAge: 60 * 60 * 1000
     })
 }

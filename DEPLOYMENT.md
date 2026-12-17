@@ -1,0 +1,52 @@
+# Render and Vercel deployment
+
+The app is split into a Next.js frontend on Vercel and an Express API plus
+email worker on Render. MongoDB is hosted separately on MongoDB Atlas.
+
+## 1. Configure Render
+
+1. In Render, create a **Blueprint** from this repository and select `main`.
+   Render reads the root `render.yaml` and creates the API, Redis-compatible
+   Key Value instance, and email worker.
+2. Provide these values when prompted:
+   - `MONGODB_URL`: the MongoDB Atlas connection string.
+   - `FRONTEND_ORIGIN`: the exact production Vercel origin, without a trailing
+     slash (update it after the first Vercel deploy if needed).
+   - `BREVO_API_KEY` and the verified `BREVO_SENDER_EMAIL`.
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+     `CLOUDINARY_API_SECRET`.
+3. Render generates `JWT_SECRET` automatically. Keep all credentials in the
+   Render environment settings, never in Git.
+
+The Blueprint uses paid Render plans for the API, worker, and Key Value
+service. Review Render's current pricing before confirming resource creation.
+
+## 2. Configure Vercel
+
+1. Import the same GitHub repository as a new Vercel project.
+2. Set **Root Directory** to `frontend`.
+3. Add `NEXT_PUBLIC_API_URL` to the Production environment, using the Render
+   API URL (for example, `https://<api-service>.onrender.com`, with no trailing
+   slash).
+4. Deploy the project.
+
+After deployment, set `FRONTEND_ORIGIN` in Render to the exact Vercel production
+origin and redeploy the API. The Render Blueprint configures secure
+cross-site cookies for the default Vercel/Render hostnames.
+
+For the most reliable browser cookie behavior, use custom domains under the
+same parent domain, such as `zeaipc.in` for the frontend and
+`api.zeaipc.in` for the API. Add the domains in Vercel and Render and configure
+their DNS records before switching traffic.
+
+## 3. Verify
+
+- Check `https://<api-service>.onrender.com/health/ready`; both MongoDB and
+  Redis should report ready.
+- Test sign-in, Socket.IO chat, media upload, and one transactional email on
+  the deployed domains.
+- Restrict MongoDB Atlas network access to Render's outbound IPs where
+  practical, and keep MongoDB and Redis credentials out of frontend settings.
+
+Vercel hosts the frontend only; it does not replace the Render API, worker,
+MongoDB Atlas, or Redis services.
