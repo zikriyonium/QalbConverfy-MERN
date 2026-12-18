@@ -14,6 +14,7 @@ import messageRouter from "./modules/chat/routes.js"
 import notificationRouter from "./modules/notifications/routes.js"
 import safetyRouter from "./modules/safety/routes.js"
 import creatorRouter from "./modules/creator/routes.js"
+import { originGuard } from "./middlewares/originGuard.js"
 import { app, server } from "./socket.js"
 import { apiLimiter } from "./middlewares/rateLimit.js"
 import { sanitizeRequest } from "./middlewares/sanitize.js"
@@ -32,6 +33,7 @@ app.use(express.json({ limit: "32kb" }))
 app.use(express.urlencoded({ extended: false, limit: "32kb" }))
 app.use(cookieParser())
 app.use(sanitizeRequest)
+app.use(originGuard)
 app.use("/api", apiLimiter)
 
 app.use("/api/auth", authRouter)
