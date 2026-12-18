@@ -15,6 +15,7 @@ import { setUserData } from '../redux/userSlice';
 import FollowButton from './FollowButton';
 import { useNavigate } from 'react-router-dom';
 import ReportButton from './ReportButton'
+import { FiShare2 } from 'react-icons/fi'
 function Post({ post }) {
   const { userData } = useSelector(state => state.user)
   const { postData } = useSelector(state => state.post)
@@ -22,6 +23,14 @@ function Post({ post }) {
   const [showComment, setShowComment] = useState(false)
   const [message,setMessage]=useState("")
   const navigate=useNavigate()
+  const sharePost = async () => {
+    const url = `${window.location.origin}/post/${post._id}`
+    if (navigator.share) {
+      await navigator.share({ title: 'QalbConverfy', text: post.caption || 'Shared moment', url })
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(url)
+    }
+  }
 const dispatch=useDispatch()
   const handleLike=async ()=>{
     try {
@@ -122,6 +131,10 @@ socket?.on("commentedPost",(updatedData)=>{
           {!userData.saved.includes(post?._id) && <MdOutlineBookmarkBorder className='w-[25px] cursor-pointer h-[25px]' />}
           {userData.saved.includes(post?._id) && <GoBookmarkFill className='w-[25px] cursor-pointer h-[25px]' />}
         </div>
+        <button type="button" aria-label="Share post" className="ml-3 flex items-center gap-1 text-sm" onClick={sharePost}>
+          <FiShare2 className="h-5 w-5" />
+          <span>Share</span>
+        </button>
       </div>
       {post.caption && <div className='w-full px-[20px] gap-[10px] flex justify-start items-center '>
         <h1>{post.author.userName}</h1>

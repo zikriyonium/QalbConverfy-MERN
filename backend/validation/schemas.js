@@ -42,7 +42,13 @@ export const resetPasswordSchema = z.object({
 
 export const postUploadSchema = z.object({
     caption: z.string().max(2200).optional(),
-    mediaType: z.enum(["image", "video"])
+    mediaType: z.enum(["image", "video"]),
+    altText: z.string().max(1000).optional(),
+    location: z.string().max(200).optional(),
+    draft: z.enum(["true", "false"]).optional().transform((value) => value === "true"),
+    hashtags: z.string().max(500).optional(),
+    pollQuestion: z.string().max(500).optional(),
+    pollOptions: z.string().max(1500).optional()
 })
 export const signedUploadSchema = z.object({
     mediaType: z.enum(["image", "video"])
@@ -74,6 +80,28 @@ export const loopParamsSchema = z.object({ loopId: objectId })
 export const postListQuerySchema = z.object({
     limit: z.coerce.number().int().min(1).max(100).optional(),
     cursor: objectId.optional()
+})
+export const postEditSchema = z.object({
+    caption: z.string().max(2200).optional(),
+    altText: z.string().max(1000).optional(),
+    location: z.string().max(200).optional()
+})
+export const postReplySchema = z.object({
+    message: z.string().trim().min(1).max(2000)
+})
+export const postReplyParamsSchema = z.object({
+    postId: objectId,
+    commentId: objectId
+})
+export const pollVoteSchema = z.object({
+    optionIndex: z.coerce.number().int().min(0).max(9)
+})
+export const trendingQuerySchema = z.object({
+    limit: z.coerce.number().int().min(1).max(100).optional()
+})
+export const exploreQuerySchema = z.object({
+    hashtag: z.string().trim().regex(/^#[a-zA-Z0-9_]+$/).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional()
 })
 export const loopListQuerySchema = postListQuerySchema
 export const receiverParamsSchema = z.object({ receiverId: objectId })

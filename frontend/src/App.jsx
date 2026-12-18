@@ -125,6 +125,7 @@ socket?.on("newNotification",(noti)=>{
             <Route path='/messageArea' element={userData?<MessageArea/>:<Navigate to={"/signin"}/>}/>
              <Route path='/notifications' element={userData?<Notifications/>:<Navigate to={"/signin"}/>}/>
           <Route path='/loops' element={userData?<Loops/>:<Navigate to={"/signin"}/>}/>
+                 <Route path='/post/:postId' element={userData?<Home/>:<Navigate to={"/signin"}/>}/>
           <Route path='/:userName' element={<UsernameProfileRoute userData={userData} />}/>
     </Routes>
   )

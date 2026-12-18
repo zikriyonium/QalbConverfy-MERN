@@ -1,11 +1,22 @@
 import uploadOnCloudinary, { signUpload } from "../config/cloudinary.js"
 import Post from "../models/post.model.js"
+import User from "../models/user.model.js"
 import { io } from "../socket.js"
 import { sendServerError } from "../utils/http.js"
 import { rm } from "node:fs/promises"
 import { addPostToProfile, getUser } from "../modules/users/service.js"
 import { notifyUser } from "../modules/notifications/service.js"
-import { getPost, getPostPage, getPosts, publishPost } from "../modules/posts/service.js"
+import {
+    editPost as editPostRecord,
+    getPost,
+    getPostPage,
+    getPosts,
+    getPostsByHashtag,
+    getTrendingPosts as getTrendingPostsRecord,
+    publishPost,
+    publishPostDraft,
+    removePost
+} from "../modules/posts/service.js"
 import { cacheDelete, cacheGet, cacheSet } from "../shared/redis.js"
 
 export const createUploadSignature = (req, res) => {
@@ -22,7 +33,7 @@ export const uploadPost = async (req, res) => {
             return res.status(400).json({ message: "Media is required" })
         }
 
-        const { caption, mediaType } = req.body
+        const { caption, mediaType, altText, location, draft, hashtags, pollQuestion, pollOptions } = req.body
         const actualMediaType = req.file.mimetype.startsWith("video/") ? "video" : "image"
         if (mediaType !== actualMediaType) {
             await rm(req.file.path, { force: true })
@@ -30,11 +41,26 @@ export const uploadPost = async (req, res) => {
         }
 
         const media = await uploadOnCloudinary(req.file.path)
+        const parsedHashtags = [...new Set((hashtags || "").match(/#[a-zA-Z0-9_]+/g) || [])]
+            .map((item) => item.slice(1).toLower())
+        const parsedOptions = (pollOptions || "").split("|").map((text) => text.trim()).filter(Boolean).slice(0, 10)
+        const mentionedNames = [...new Set((caption || "").match(/@[a-zA-Z0-9._-]+/g) || [])]
+            .map((item) => item.slice(1))
+        const mentionedUsers = await User.find({ userName: { $in: mentionedNames } }).select("_id")
         const post = await publishPost({
             caption,
             media,
             mediaType,
+            mediaItems: [{ media, mediaType, altText: altText || "" }],
+            location: location ? { name: location } : undefined,
+            draft: Boolean(draft),
+            hashtags: parsedHashtags,
+            mentions: mentionedUsers.map((user) => user._id),
             author: req.userId
+            ,poll: pollQuestion && parsedOptions.length >= 2 ? {
+                question: pollQuestion,
+                options: parsedOptions.map((text) => ({ text, voters: [] }))
+            } : undefined
         })
         await addPostToProfile(req.userId, post._id)
         await cacheDelete("feed:posts:v1")
@@ -164,6 +190,146 @@ export const deleteComment = async (req, res) => {
         return res.status(200).json(post)
     } catch (error) {
         return sendServerError(res, error, "delete-post-comment")
+    }
+}
+
+export const editPost = async (req, res) => {
+    try {
+        const post = await getPost(req.params.postId)
+        if (!post) return res.status(404).json({ message: "Post not found" })
+        if (post.author.toString() !== req.userId.toString()) {
+            return res.status(403).json({ message: "You cannot edit this post" })
+        }
+        const fields = {
+            caption: req.body.caption,
+            location: req.body.location ? { name: req.body.location } : undefined
+        }
+        if (req.body.altText && post.mediaItems?.length) {
+            post.mediaItems[0].altText = req.body.altText
+        }
+        const updated = await editPostRecord(post._id, fields)
+        if (!updated) return res.status(404).json({ message: "Post not found" })
+        await cacheDelete("feed:posts:v1")
+        await updated.populate("author", "name userName profileImage")
+        return res.status(200).json(updated)
+    } catch (error) {
+        return sendServerError(res, error, "edit-post")
+    }
+}
+
+export const deletePost = async (req, res) => {
+    try {
+        const post = await getPost(req.params.postId)
+        if (!post) return res.status(404).json({ message: "Post not found" })
+        if (post.author.toString() !== req.userId.toString()) {
+            return res.status(403).json({ message: "You cannot delete this post" })
+        }
+        await removePost(post._id)
+        await cacheDelete("feed:posts:v1")
+        return res.status(200).json({ message: "Post deleted" })
+    } catch (error) {
+        return sendServerError(res, error, "delete-post")
+    }
+}
+
+export const publishDraft = async (req, res) => {
+    try {
+        const post = await getPost(req.params.postId)
+        if (!post) return res.status(404).json({ message: "Post not found" })
+        if (post.author.toString() !== req.userId.toString()) {
+            return res.status(403).json({ message: "You cannot publish this post" })
+        }
+        const updated = await publishPostDraft(post._id)
+        await cacheDelete("feed:posts:v1")
+        return res.status(200).json(updated)
+    } catch (error) {
+        return sendServerError(res, error, "publish-draft")
+    }
+}
+
+export const recordPostView = async (req, res) => {
+    try {
+        const post = await getPost(req.params.postId)
+        if (!post) return res.status(404).json({ message: "Post not found" })
+        if (!post.views.some((id) => id.toString() === req.userId.toString())) {
+            post.views.push(req.userId)
+            await post.save()
+        }
+        return res.status(200).json({ views: post.views.length })
+    } catch (error) {
+        return sendServerError(res, error, "record-post-view")
+    }
+}
+
+export const replyToComment = async (req, res) => {
+    try {
+        const post = await getPost(req.params.postId)
+        if (!post) return res.status(404).json({ message: "Post not found" })
+        const comment = post.comments.id(req.params.commentId)
+        if (!comment) return res.status(404).json({ message: "Comment not found" })
+        comment.replies.push({ author: req.userId, message: req.body.message })
+        await post.save()
+        await post.populate("comments.author", "name userName profileImage")
+        await post.populate("comments.replies.author", "name userName profileImage")
+        return res.status(201).json(post)
+    } catch (error) {
+        return sendServerError(res, error, "reply-post-comment")
+    }
+}
+
+export const pinComment = async (req, res) => {
+    try {
+        const post = await getPost(req.params.postId)
+        if (!post) return res.status(404).json({ message: "Post not found" })
+        if (post.author.toString() !== req.userId.toString()) {
+            return res.status(403).json({ message: "You cannot pin comments on this post" })
+        }
+        const comment = post.comments.id(req.params.commentId)
+        if (!comment) return res.status(404).json({ message: "Comment not found" })
+        comment.pinned = !comment.pinned
+        await post.save()
+        return res.status(200).json(post)
+    } catch (error) {
+        return sendServerError(res, error, "pin-post-comment")
+    }
+}
+
+export const voteInPoll = async (req, res) => {
+    try {
+        const post = await getPost(req.params.postId)
+        if (!post || !post.poll?.options?.length) return res.status(404).json({ message: "Poll not found" })
+        if (post.poll.endsAt && post.poll.endsAt.getTime() < Date.now()) {
+            return res.status(400).json({ message: "Poll has ended" })
+        }
+        if (req.body.optionIndex >= post.poll.options.length) {
+            return res.status(400).json({ message: "Invalid poll option" })
+        }
+        for (const option of post.poll.options) {
+            option.voters = option.voters.filter((id) => id.toString() !== req.userId.toString())
+        }
+        post.poll.options[req.body.optionIndex].voters.push(req.userId)
+        await post.save()
+        return res.status(200).json(post.poll)
+    } catch (error) {
+        return sendServerError(res, error, "vote-post-poll")
+    }
+}
+
+export const getTrendingPosts = async (req, res) => {
+    try {
+        const posts = await getTrendingPostsRecord(req.validatedQuery?.limit || 20)
+        return res.status(200).json(posts)
+    } catch (error) {
+        return sendServerError(res, error, "get-trending-posts")
+    }
+}
+
+export const getExplorePosts = async (req, res) => {
+    try {
+        const posts = await getPostsByHashtag(req.validatedQuery?.hashtag, req.validatedQuery?.limit || 20)
+        return res.status(200).json(posts)
+    } catch (error) {
+        return sendServerError(res, error, "get-explore-posts")
     }
 }
 
