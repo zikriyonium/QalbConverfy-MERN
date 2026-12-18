@@ -1,69 +1,122 @@
 import LegalPage from '../legal-page'
 
+export const metadata = {
+  title: 'Privacy Policy | QalbConverfy',
+  description: 'How QalbConverfy collects, uses, shares, protects and deletes personal information.',
+  alternates: { canonical: '/pp' }
+}
+
 const sections = [
   {
-    heading: 'Age and consent',
-    content:
-      'QalbConverfy is intended for users aged 18 and above. Where a user is under 18 under applicable law, features involving parental consent must remain pending until valid consent is recorded.',
+    heading: 'Who operates QalbConverfy',
+    content: (
+      <p>
+        QalbConverfy (also called “Dil Se Judo”) is operated by Zikr-E-Ameen Innovations &amp; Programming
+        Corporation (ZEAIPC), India. For privacy questions, data requests or grievances, email{' '}
+        <a className="underline" href="mailto:admin@zeaipc.info">admin@zeaipc.info</a>. You may also write to
+        ZEAIPC, Reoti, Ballia, Uttar Pradesh – 277209, India. Please do not send passwords, one-time codes or
+        Google access tokens in a support request.
+      </p>
+    )
   },
   {
-    heading: 'Information you provide',
-    content:
-      'When you create an account or use QalbConverfy, you may provide account details, profile information, messages, photos, videos, and other content. Do not share information you do not want other people to see.',
-  },
-  {
-    heading: 'How information is used',
-    content:
-      'Information is used to operate and protect the service, display your profile and content, deliver social features and messages, and respond to support or account requests.',
-  },
-  {
-    heading: 'Sharing and service providers',
-    content:
-      'Content is shared according to the features you use and the visibility shown in the product. Infrastructure, media-storage, and email providers may process information to provide those services. We do not sell personal information.',
-  },
-  {
-    heading: 'Google and YouTube API Services',
+    heading: 'Information we collect',
     content: (
       <>
-        If you choose to connect a YouTube channel, QalbConverfy uses Google OAuth and YouTube API Services to verify your channel and import only the public video metadata you select. We store an encrypted refresh token to keep the connection working; access tokens are used in memory and are not stored. Imported YouTube metadata is refreshed periodically and expires within 30 days if it is not refreshed. Disconnect in Account Safety to revoke access and delete imported metadata.         Disconnect sends Google a revocation request and deletes imported metadata; if revocation cannot be confirmed, revoke access manually at{' '}
-        <a className="underline" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google account permissions</a>.
-        {' '}Google’s privacy information is at{' '}
-        <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.
+        <p>Depending on the features you use, information may include:</p>
+        <ul className="mt-3 list-disc space-y-2 pl-6">
+          <li>Account details such as your name, username, email address, password hash, profile photo, bio, profession, optional gender, age confirmation and recorded consent choices.</li>
+          <li>Content and activity you submit or create, including posts, photos, videos, stories, loops, captions, comments, likes, follows, saved items, messages, reactions, reports and account preferences.</li>
+          <li>Information needed to operate the service, such as session-cookie data, security and moderation events, and basic request/device information that may be recorded by the service or its hosting providers.</li>
+          <li>If you use Google sign-in, a Google account identifier and the verified email/name returned for sign-in. If you connect YouTube, channel and public-video metadata and an encrypted OAuth refresh token are used to maintain that optional connection.</li>
+        </ul>
       </>
-    ),
+    )
+  },
+  {
+    heading: 'How we use information',
+    content:
+      'We use information to create and secure accounts; show profiles and content according to public/private settings; provide posts, stories, loops, search, chat and notifications; maintain optional Google and YouTube connections; prevent spam, fraud and abuse; respond to support, privacy and legal requests; and operate, troubleshoot and improve the service. We do not sell personal information.'
+  },
+  {
+    heading: 'Public, private and message visibility',
+    content:
+      'Information you put on a public profile or publish publicly can be viewed by people who are not signed in, and may be indexed or copied by others. A private account limits posts and other private content to approved followers, but basic profile information may remain visible. Direct messages are intended for the conversation participants; QalbConverfy does not currently provide end-to-end encryption, so do not treat messages as end-to-end encrypted or send information you need to keep confidential.'
+  },
+  {
+    heading: 'Google sign-in and YouTube API Services',
+    content: (
+      <>
+        <p>
+          Google sign-in uses the OpenID Connect identity, email and basic profile scopes. Connecting YouTube is
+          optional and requests read-only YouTube access. If you connect a channel, we use that access to verify
+          the channel you control and to import the public videos you select. Imported metadata can include the
+          channel name, video ID, title, description, thumbnail, duration, publication time and public privacy
+          status. Video playback stays on YouTube through its official embedded player; we do not download or
+          re-upload YouTube video files.
+        </p>
+        <p className="mt-3">
+          We encrypt the YouTube refresh token before storing it; access tokens are used in memory and are not
+          stored in the database. YouTube metadata is refreshed or expires within 30 days. Disconnect YouTube in
+          account safety settings to revoke the connection and delete imported YouTube data. You can also review
+          or revoke Google access at{' '}
+          <a className="underline" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">
+            Google Account permissions
+          </a>.
+        </p>
+        <p className="mt-3">
+          Google user data is used only to provide the sign-in or YouTube features you request. We do not sell
+          Google user data, use it for advertising, or use it to train generalized AI or machine-learning models.
+          It is shared only with service providers needed to operate those features, when you direct us to, or
+          when law requires it. Read the{' '}
+          <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+            Google Privacy Policy
+          </a>{' '}
+          and the{' '}
+          <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
+            YouTube Terms of Service
+          </a>.
+        </p>
+      </>
+    )
+  },
+  {
+    heading: 'Service providers and sharing',
+    content:
+      'We share information only as needed to provide the service, follow your choices, protect users, or meet legal obligations. Our infrastructure may involve MongoDB Atlas for database hosting, Render and Vercel for application hosting, Upstash for Redis services, Cloudinary for media storage and delivery, Brevo for email delivery, and Google for sign-in and YouTube features. These providers process information to deliver their services under their own terms and privacy practices. Content is also shown to other users according to your audience and privacy settings.'
   },
   {
     heading: 'Cookies and security',
     content:
-      'The service uses a secure session cookie to keep you signed in. We apply safeguards intended to protect accounts and data, but no internet service can guarantee absolute security.',
+      'A necessary HTTP-only session cookie keeps you signed in; in production it is configured for secure transport. We use password hashing and encrypt stored YouTube refresh tokens. We apply reasonable safeguards, but no online service or transmission method can be guaranteed completely secure.'
   },
   {
-    heading: 'Retention and your choices',
+    heading: 'Retention and deletion',
     content:
-      'Information is retained as needed to provide the service and meet legitimate operational or legal requirements. You can export account data, deactivate or delete the account through account safety settings, and submit privacy requests through the grievance channel below.',
+      'We keep account and content information while needed to provide the service and until you delete it or your account, subject to safety, dispute-resolution, backup and legal needs. YouTube metadata is refreshed or removed within 30 days, and is deleted when you disconnect YouTube or delete your account. Some limited records may remain for a period in protected backups or where retention is legally necessary.'
   },
   {
-    heading: 'Grievance officer and takedowns',
+    heading: 'Your choices and privacy requests',
     content:
-      'For privacy complaints, illegal-content notices, copyright requests, account appeals, or data deletion requests, contact the ZEAIPC grievance officer through zeaipc.in. Copyright notices must identify the work, the allegedly infringing location, contact details, and the required statement required by applicable law.',
+      'You can manage profile visibility and notification preferences in the service, disconnect YouTube, and use account safety settings to export, deactivate or delete your account. You may request access, correction or deletion of personal information, withdraw consent where applicable, or raise a grievance by emailing admin@zeaipc.info from an address you control and identifying your username and request. We may ask for reasonable verification before acting and may retain information where the law permits or requires it.'
   },
   {
-    heading: 'India IT Rules and DPDP rights',
+    heading: 'Children and age',
     content:
-      'We process personal data for disclosed purposes with appropriate notice and consent choices. Account users may request access, correction, or erasure subject to legal exceptions, dispute a decision, and contact the designated grievance officer. Suspensions and removals include an appeal route where applicable.',
+      'QalbConverfy is intended for adults. Do not create or use an account if you are below the minimum age allowed by the law that applies to you. Where applicable law permits a minor to use the service only with verifiable parental or guardian consent, that consent must be obtained before the relevant use; we may restrict access while age or consent is unresolved.'
   },
   {
-    heading: 'Changes',
+    heading: 'Changes to this policy',
     content:
-      'This notice may be updated as the service changes. Continued use after an update means the revised notice applies to future use.',
-  },
+      'We may update this policy when the service or applicable requirements change. The “Last updated” date identifies the current version. Material changes will be communicated through the service where appropriate.'
+  }
 ]
 
 export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      intro="This notice explains how QalbConverfy handles information when you use the service. Use of the service is subject to the applicable privacy laws."
+      intro="This policy explains what information QalbConverfy handles, why it is used, how it may be shared, and the choices available to you."
       sections={sections}
     />
   )

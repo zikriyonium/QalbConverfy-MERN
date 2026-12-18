@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 const reservedPaths = new Set([
   'admin', 'api', 'auth', 'feed', 'home', 'messages', 'messagearea',
   'notifications', 'profile', 'search', 'settings', 'signin', 'signup',
-  'story', 'upload', 'loops', 'forgot-password', 'terms', 'privacy',
+  'story', 'upload', 'loops', 'forgot-password', 'terms', 'privacy', 'pp',
   'verify-email', 'editprofile', 'account', 'post', 'copyright'
 ])
 

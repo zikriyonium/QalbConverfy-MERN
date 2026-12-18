@@ -33,7 +33,7 @@ import AccountSafetySettings from './components/AccountSafetySettings'
 const reservedUsernames = new Set([
   'admin', 'api', 'auth', 'feed', 'home', 'messages', 'notifications',
   'profile', 'search', 'settings', 'signin', 'signup', 'story', 'upload',
-  'loops', 'forgot-password', 'terms', 'privacy', 'verify-email'
+  'loops', 'forgot-password', 'terms', 'privacy', 'pp', 'copyright', 'verify-email'
 ])
 
 function EmailVerificationRoute() {
