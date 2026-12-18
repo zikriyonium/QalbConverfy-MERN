@@ -23,7 +23,7 @@ export const io = new Server(server, {
 const userSocketMap = new Map()
 
 export const initializeSocketAdapter = async () => {
-    if (!redisClient) {
+    if (!redisClient || redisClient.status !== "ready") {
         return false
     }
 
