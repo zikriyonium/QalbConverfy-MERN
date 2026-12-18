@@ -20,6 +20,7 @@ function MessageArea() {
   const imageInput=useRef()
   const [frontendImage,setFrontendImage]=useState(null)
    const [backendImage,setBackendImage]=useState(null)
+   const [isTyping,setIsTyping]=useState(false)
 const handleImage=(e)=>{
 const file=e.target.files[0]
 setBackendImage(file)
@@ -61,8 +62,18 @@ useEffect(()=>{
 socket?.on("newMessage",(mess)=>{
   dispatch(setMessages([...messages,mess]))
 })
-return ()=>socket?.off("newMessage")
-},[messages,setMessages])
+socket?.on("typing", ({ userId }) => {
+  if (userId === selectedUser?._id) setIsTyping(true)
+})
+socket?.on("stopTyping", ({ userId }) => {
+  if (userId === selectedUser?._id) setIsTyping(false)
+})
+return ()=>{
+  socket?.off("newMessage")
+  socket?.off("typing")
+  socket?.off("stopTyping")
+}
+},[messages,setMessages,selectedUser,socket,dispatch])
 
   return (
     <div className='w-full h-[100vh] bg-black relative'>
@@ -79,7 +90,7 @@ return ()=>socket?.off("newMessage")
 
       <div className='text-white text-[18px] font-semibold'>
         <div>{selectedUser.userName}</div>
-           <div className='text-[14px] text-gray-400'>{selectedUser.name}</div>
+           <div className='text-[14px] text-gray-400'>{isTyping ? 'Typing...' : selectedUser.name}</div>
       </div>
    
       </div>
@@ -97,7 +108,10 @@ return ()=>socket?.off("newMessage")
   </div>}
   
   <input type="file" accept='image/*' hidden ref={imageInput} onChange={handleImage}/>
-  <input type="text" placeholder='Message' className='w-full h-full px-[20px] text-[18px] text-white outline-0' onChange={(e)=>setInput(e.target.value)} value={input}/>
+  <input type="text" placeholder='Message' className='w-full h-full px-[20px] text-[18px] text-white outline-0' onChange={(e)=>{
+    setInput(e.target.value)
+    socket?.emit('typing', { receiverId: selectedUser._id })
+  }} onBlur={()=>socket?.emit('stopTyping', { receiverId: selectedUser._id })} value={input}/>
   <div onClick={()=>imageInput.current.click()}><LuImage className='w-[28px] h-[28px] text-white'/></div>
   {(input || frontendImage) &&  <button className='w-[60px] h-[40px] rounded-full bg-gradient-to-br from-[#9500ff] to-[#ff0095] flex items-center justify-center cursor-pointer'><IoMdSend className='w-[25px] h-[25px] text-white'/></button>}
  

@@ -12,7 +12,7 @@ const notificationSchema=new mongoose.Schema({
     },
     type:{
         type:String,
-        enum:["like","comment","follow"],
+        enum:["like","comment","follow","message","mention","system"],
         required:true
     },
     message:{

@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
 
 const conversationSchema=new mongoose.Schema({
+    name:{ type:String, maxLength:100 },
+    type:{ type:String, enum:["direct","group"], default:"direct" },
+    admins:[{ type:mongoose.Schema.Types.ObjectId, ref:"User" }],
     participants:[
        {type:mongoose.Schema.Types.ObjectId,
         ref:"User"

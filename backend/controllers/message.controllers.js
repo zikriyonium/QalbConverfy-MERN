@@ -3,10 +3,14 @@ import { getSocketId, io } from "../socket.js"
 import { sendServerError } from "../utils/http.js"
 import { getUser } from "../modules/users/service.js"
 import {
+    editChatMessage,
     getConversation,
     getUserConversations,
     openConversation,
-    sendChatMessage
+    openGroupConversation,
+    sendChatMessage,
+    getChatMessage,
+    softDeleteChatMessage
 } from "../modules/chat/service.js"
 
 export const sendMessage = async (req, res) => {
@@ -29,7 +33,10 @@ export const sendMessage = async (req, res) => {
             sender: senderId,
             receiver: receiverId,
             message: messageText,
-            image
+            image,
+            mediaUrl: image,
+            mediaType: req.file ? "image" : undefined,
+            replyTo: req.body.replyTo || undefined
         })
 
         let conversation = await getConversation([senderId, receiverId])
@@ -83,5 +90,90 @@ export const getPrevUserChats = async (req, res) => {
         return res.status(200).json(Array.from(previousUsers.values()))
     } catch (error) {
         return sendServerError(res, error, "get-previous-chats")
+    }
+}
+
+export const editMessage = async (req, res) => {
+    try {
+        const message = await getChatMessage(req.params.messageId)
+        if (!message) return res.status(404).json({ message: "Message not found" })
+        if (message.sender.toString() !== req.userId.toString()) {
+            return res.status(403).json({ message: "You can only edit your own message" })
+        }
+        if (message.deletedAt) return res.status(400).json({ message: "Deleted messages cannot be edited" })
+        const updated = await editChatMessage(message._id, {
+            message: req.body.message,
+            editedAt: new Date()
+        })
+        io.emit("messageEdited", updated)
+        return res.status(200).json(updated)
+    } catch (error) {
+        return sendServerError(res, error, "edit-message")
+    }
+}
+
+export const deleteMessage = async (req, res) => {
+    try {
+        const message = await getChatMessage(req.params.messageId)
+        if (!message) return res.status(404).json({ message: "Message not found" })
+        if (message.sender.toString() !== req.userId.toString()) {
+            return res.status(403).json({ message: "You can only delete your own message" })
+        }
+        const updated = await softDeleteChatMessage(message._id)
+        io.emit("messageDeleted", { messageId: updated._id, receiver: updated.receiver })
+        return res.status(200).json(updated)
+    } catch (error) {
+        return sendServerError(res, error, "delete-message")
+    }
+}
+
+export const reactToMessage = async (req, res) => {
+    try {
+        const message = await getChatMessage(req.params.messageId)
+        if (!message) return res.status(404).json({ message: "Message not found" })
+        message.reactions = message.reactions || []
+        message.reactions = message.reactions.filter((reaction) =>
+            reaction.user.toString() !== req.userId.toString()
+        )
+        message.reactions.push({ user: req.userId, emoji: req.body.emoji })
+        await message.save()
+        io.emit("messageReaction", message)
+        return res.status(200).json(message)
+    } catch (error) {
+        return sendServerError(res, error, "react-message")
+    }
+}
+
+export const markMessageSeen = async (req, res) => {
+    try {
+        const message = await getChatMessage(req.params.messageId)
+        if (!message) return res.status(404).json({ message: "Message not found" })
+        if (message.receiver?.toString() !== req.userId.toString()) {
+            return res.status(403).json({ message: "Only the recipient can mark this message seen" })
+        }
+        if (!message.seenBy.some((id) => id.toString() === req.userId.toString())) {
+            message.seenBy.push(req.userId)
+            await message.save()
+        }
+        io.emit("messageSeen", { messageId: message._id, userId: req.userId })
+        return res.status(200).json({ seen: true })
+    } catch (error) {
+        return sendServerError(res, error, "mark-message-seen")
+    }
+}
+
+export const createGroupChat = async (req, res) => {
+    try {
+        const uniqueParticipants = [...new Set([req.userId.toString(), ...req.body.participantIds])]
+        const conversation = await openGroupConversation({
+            name: req.body.name,
+            type: "group",
+            admins: [req.userId],
+            participants: uniqueParticipants,
+            messages: []
+        })
+        return res.status(201).json(conversation)
+    } catch (error) {
+        return sendServerError(res, error, "create-group-chat")
     }
 }

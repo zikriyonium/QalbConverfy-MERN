@@ -117,7 +117,8 @@ export const loopCommentParamsSchema = z.object({
 export const userNameParamsSchema = z.object({ userName: username })
 
 export const sendMessageSchema = z.object({
-    message: z.string().max(5000).optional()
+    message: z.string().max(5000).optional(),
+    replyTo: objectId.optional()
 })
 
 export const markAsReadSchema = z.object({
@@ -140,4 +141,27 @@ export const privacySchema = z.object({
 
 export const followRequestSchema = z.object({
     accept: z.boolean()
+})
+
+export const messageEditSchema = z.object({
+    message: z.string().trim().min(1).max(5000)
+})
+export const messageReactionSchema = z.object({
+    emoji: z.string().trim().min(1).max(32)
+})
+export const notificationPreferencesSchema = z.object({
+    push: z.boolean().optional(),
+    email: z.boolean().optional(),
+    quietHours: z.object({
+        enabled: z.boolean(),
+        start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+        end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional()
+    }).optional()
+})
+export const createGroupSchema = z.object({
+    name: z.string().trim().min(1).max(100),
+    participantIds: z.array(objectId).min(1).max(256)
+})
+export const messageParamsSchema = z.object({
+    messageId: objectId
 })

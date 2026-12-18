@@ -205,6 +205,20 @@ export const respondToFollowRequest = async (req, res) => {
             return res.status(404).json({ message: "Follow request not found" })
         }
 
+        export const updateNotificationPreferences = async (req, res) => {
+            try {
+                const user = await User.findByIdAndUpdate(
+                    req.userId,
+                    { $set: { notificationPreferences: req.body } },
+                    { new: true, runValidators: true }
+                )
+                if (!user) return res.status(404).json({ message: "User not found" })
+                return res.status(200).json({ notificationPreferences: user.notificationPreferences })
+            } catch (error) {
+                return sendServerError(res, error, "update-notification-preferences")
+            }
+        }
+
         owner.followRequests = owner.followRequests.filter((id) => id.toString() !== requesterId)
         if (req.body.accept) {
             owner.followers = owner.followers || []

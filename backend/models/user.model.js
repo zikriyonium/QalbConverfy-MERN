@@ -84,6 +84,15 @@ const userSchema=new mongoose.Schema({
             default: "not-required"
         }
     },
+    notificationPreferences:{
+        push:{ type:Boolean, default:true },
+        email:{ type:Boolean, default:true },
+        quietHours:{
+            enabled:{ type:Boolean, default:false },
+            start:{ type:String, maxLength:5 },
+            end:{ type:String, maxLength:5 }
+        }
+    },
     followers:[
     {  type:mongoose.Schema.Types.ObjectId,
         ref:"User"

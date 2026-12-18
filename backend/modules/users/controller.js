@@ -14,4 +14,5 @@ export {
     exportAccount,
     deactivateAccount,
     deleteAccount
+    ,updateNotificationPreferences
 } from "../../controllers/user.controllers.js"

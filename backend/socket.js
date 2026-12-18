@@ -71,6 +71,18 @@ io.on("connection", (socket) => {
     userSocketMap.set(userId, sockets)
     io.emit("getOnlineUsers", Array.from(userSocketMap.keys()))
 
+    socket.on("typing", ({ receiverId }) => {
+        if (!receiverId) return
+        const receiverSocketId = getSocketId(receiverId)
+        if (receiverSocketId) io.to(receiverSocketId).emit("typing", { userId })
+    })
+
+    socket.on("stopTyping", ({ receiverId }) => {
+        if (!receiverId) return
+        const receiverSocketId = getSocketId(receiverId)
+        if (receiverSocketId) io.to(receiverSocketId).emit("stopTyping", { userId })
+    })
+
     socket.on("disconnect", () => {
         const connectedSockets = userSocketMap.get(userId)
         connectedSockets?.delete(socket.id)

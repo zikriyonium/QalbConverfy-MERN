@@ -13,6 +13,7 @@ import {
     exportAccount,
     deactivateAccount,
     deleteAccount
+    ,updateNotificationPreferences
 } from "./controller.js"
 import { getAllNotifications, markAsRead } from "../notifications/controller.js"
 import isAuth from "../../middlewares/isAuth.js"
@@ -25,6 +26,7 @@ import {
     followRequestSchema,
     markAsReadSchema,
     privacySchema,
+    notificationPreferencesSchema,
     searchSchema,
     targetUserParamsSchema,
     userNameParamsSchema
@@ -43,6 +45,7 @@ userRouter.get("/search", isAuth, validateQuery(searchSchema), search)
 userRouter.get("/getAllNotifications", isAuth, getAllNotifications)
 userRouter.post("/markAsRead", isAuth, validateBody(markAsReadSchema), markAsRead)
 userRouter.patch("/privacy", isAuth, authLimiter, validateBody(privacySchema), setPrivateAccount)
+userRouter.patch("/notification-preferences", isAuth, authLimiter, validateBody(notificationPreferencesSchema), updateNotificationPreferences)
 userRouter.post("/followRequests/:requesterId", isAuth, authLimiter, validateParams(z.object({ requesterId: z.string().regex(/^[a-f\d]{24}$/i) })), validateBody(followRequestSchema), respondToFollowRequest)
 userRouter.post("/consent", isAuth, authLimiter, validateBody(consentSchema), saveConsent)
 userRouter.get("/export", isAuth, exportAccount)
