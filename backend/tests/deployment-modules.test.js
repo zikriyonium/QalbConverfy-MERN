@@ -31,7 +31,11 @@ test("Cloudinary signing validates configuration and signs uploads without netwo
         for (const name of names) {
             delete process.env[name]
         }
-        assert.throws(() => signUpload("test-user", "image"), /Cloudinary configuration is missing/)
+        assert.throws(
+            () => signUpload("test-user", "image"),
+            (error) => error.code === "MEDIA_STORAGE_NOT_CONFIGURED"
+                && error.statusCode === 503
+        )
 
         process.env.CLOUDINARY_CLOUD_NAME = "test-cloud"
         process.env.CLOUDINARY_API_KEY = "test-api-key"

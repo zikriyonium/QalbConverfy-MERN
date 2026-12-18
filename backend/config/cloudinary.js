@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary'
 import { rm } from "node:fs/promises"
 import { randomUUID } from "node:crypto"
+import { MediaUploadError, mapMediaProviderError } from "../utils/mediaUploadError.js"
 
 const configureCloudinary = () => {
     if (
@@ -8,7 +9,7 @@ const configureCloudinary = () => {
         !process.env.CLOUDINARY_API_KEY ||
         !process.env.CLOUDINARY_API_SECRET
     ) {
-        throw new Error("Cloudinary configuration is missing")
+        throw new MediaUploadError("MEDIA_STORAGE_NOT_CONFIGURED", 503)
     }
 
     cloudinary.config({
@@ -25,7 +26,15 @@ const uploadOnCloudinary = async (file) => {
         const result = await cloudinary.uploader.upload(file, {
             resource_type: "auto"
         })
+        if (!result?.secure_url) {
+            throw new MediaUploadError("MEDIA_STORAGE_INVALID_RESPONSE", 502)
+        }
         return result.secure_url
+    } catch (error) {
+        if (error instanceof MediaUploadError) {
+            throw error
+        }
+        throw mapMediaProviderError(error)
     } finally {
         await rm(file, { force: true })
     }

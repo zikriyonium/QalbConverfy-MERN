@@ -28,6 +28,7 @@ export const createUploadSignature = (req, res) => {
 }
 
 export const uploadPost = async (req, res) => {
+    let stage = "validate"
     try {
         if (!req.file) {
             return res.status(400).json({ message: "Media is required" })
@@ -44,7 +45,9 @@ export const uploadPost = async (req, res) => {
             return res.status(400).json({ message: "Media type does not match the uploaded file" })
         }
 
+        stage = "media-storage"
         const media = await uploadOnCloudinary(req.file.path)
+        stage = "prepare-post"
         const parsedHashtags = [...new Set((hashtags || "").match(/#[a-zA-Z0-9_]+/g) || [])]
             .map((item) => item.slice(1).toLower())
         const parsedOptions = (pollOptions || "").split("|").map((text) => text.trim()).filter(Boolean).slice(0, 10)
@@ -77,14 +80,17 @@ export const uploadPost = async (req, res) => {
                 originalCredit
             } : undefined
         })
+        stage = "link-post-to-profile"
         await addPostToProfile(req.userId, post._id)
+        stage = "clear-feed-cache"
         await cacheDelete("feed:posts:v1")
 
+        stage = "load-response"
         const populatedPost = await getPost(post._id)
             .populate("author", "name userName profileImage")
         return res.status(201).json(populatedPost)
     } catch (error) {
-        return sendServerError(res, error, "upload-post")
+        return sendServerError(res, error, `upload-post:${stage}`)
     }
 }
 
