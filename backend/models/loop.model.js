@@ -13,6 +13,18 @@ const loopSchema=new mongoose.Schema({
         caption:{
             type:String
         },
+        adaptiveUrl:{ type:String },
+        thumbnails:[{ type:String }],
+        subtitles:[{
+            language:{ type:String, maxLength:10 },
+            url:{ type:String }
+        }],
+        playlist:{ type:mongoose.Schema.Types.ObjectId, ref:"Playlist" },
+        watchHistory:[{
+            user:{ type:mongoose.Schema.Types.ObjectId, ref:"User" },
+            progressSeconds:{ type:Number, min:0, default:0 },
+            watchedAt:{ type:Date, default:Date.now }
+        }],
         likes:[
             {
             type: mongoose.Schema.Types.ObjectId,

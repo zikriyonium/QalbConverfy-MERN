@@ -13,6 +13,7 @@ import storyRouter from "./modules/stories/routes.js"
 import messageRouter from "./modules/chat/routes.js"
 import notificationRouter from "./modules/notifications/routes.js"
 import safetyRouter from "./modules/safety/routes.js"
+import creatorRouter from "./modules/creator/routes.js"
 import { app, server } from "./socket.js"
 import { apiLimiter } from "./middlewares/rateLimit.js"
 import { sanitizeRequest } from "./middlewares/sanitize.js"
@@ -41,6 +42,7 @@ app.use("/api/story", storyRouter)
 app.use("/api/message", messageRouter)
 app.use("/api/notifications", notificationRouter)
 app.use("/api/safety", safetyRouter)
+app.use("/api/creator", creatorRouter)
 
 app.get("/health/live", (_req, res) => res.status(200).json({ status: "live" }))
 app.get("/health/ready", (_req, res) => {
