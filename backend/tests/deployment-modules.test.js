@@ -4,10 +4,14 @@ import * as postRepository from "../modules/posts/repository.js"
 import { signUpload } from "../config/cloudinary.js"
 import postRouter from "../modules/posts/routes.js"
 import userRouter from "../modules/users/routes.js"
+import loopRouter from "../modules/loops/routes.js"
+import storyRouter from "../modules/stories/routes.js"
 
 test("post repository exports are available to the modular post service", () => {
     assert.equal(typeof postRouter, "function", "post routes must import successfully")
     assert.equal(typeof userRouter, "function", "user routes must import successfully")
+    assert.equal(typeof loopRouter, "function", "loop routes must import successfully")
+    assert.equal(typeof storyRouter, "function", "story routes must import successfully")
     for (const name of [
         "findPostById",
         "findPosts",

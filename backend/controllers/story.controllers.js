@@ -5,6 +5,7 @@ import { assignStoryToUser, getUser, getUserByUsername, getFollowingUserIds } fr
 import { getStories, getStory, publishStory, recordStoryView, removeStory } from "../modules/stories/service.js"
 
 export const uploadStory = async (req, res) => {
+    let stage = "validate"
     try {
         if (!req.file) {
             return res.status(400).json({ message: "Media is required" })
@@ -21,7 +22,9 @@ export const uploadStory = async (req, res) => {
             return res.status(404).json({ message: "User not found" })
         }
 
+        stage = "media-storage"
         const media = await uploadOnCloudinary(req.file.path)
+        stage = "save-story"
         const story = await publishStory({
             author: req.userId,
             mediaType: actualMediaType,
@@ -29,16 +32,19 @@ export const uploadStory = async (req, res) => {
         })
 
         if (user.story) {
+            stage = "replace-previous-story"
             await removeStory(user.story)
         }
+        stage = "link-story-to-profile"
         await assignStoryToUser(user._id, story._id)
 
-        const populatedStory = await Story.findById(story._id)
+        stage = "load-response"
+        const populatedStory = await getStory(story._id)
             .populate("author", "name userName profileImage")
             .populate("viewers", "name userName profileImage")
         return res.status(201).json(populatedStory)
     } catch (error) {
-        return sendServerError(res, error, "upload-story")
+        return sendServerError(res, error, `upload-story:${stage}`)
     }
 }
 

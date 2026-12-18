@@ -45,6 +45,15 @@ export const cacheDelete = async (...keys) => {
         return false
     }
 
-    await redisClient.del(...keys)
-    return true
+    try {
+        await redisClient.del(...keys)
+        return true
+    } catch (error) {
+        console.warn(JSON.stringify({
+            level: "warn",
+            event: "cache-invalidation-failed",
+            error: error instanceof Error ? error.name : "UnknownError"
+        }))
+        return false
+    }
 }

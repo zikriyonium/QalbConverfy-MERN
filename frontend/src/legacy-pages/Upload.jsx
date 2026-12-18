@@ -20,7 +20,11 @@ const readableUploadError = (error) => {
         return 'This file is larger than the 25 MB upload limit.'
     }
     if (error.response?.status === 415) return 'This file format is not supported. Choose JPG, PNG, WebP, GIF, MP4, WebM, or MOV.'
-    if (error.response?.status === 500) return 'The server could not finish this upload. Check your profile before retrying; it may already have been saved.'
+    if (error.response?.status === 500) {
+        return error.response.data?.message && error.response.data.message !== 'An unexpected error occurred'
+            ? error.response.data.message
+            : 'The server could not finish this upload. Refresh your profile to check whether it was saved before retrying.'
+    }
     if (error.response?.status === 502 || error.response?.status === 503) {
         return error.response.data?.message || 'Media storage is temporarily unavailable. Please try again later.'
     }

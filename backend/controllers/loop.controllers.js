@@ -7,24 +7,30 @@ import { getLoop, getLoopPage, getLoops, publishLoop } from "../modules/loops/se
 import { cacheDelete, cacheGet, cacheSet } from "../shared/redis.js"
 
 export const uploadLoop = async (req, res) => {
+    let stage = "validate"
     try {
         if (!req.file) {
             return res.status(400).json({ message: "Media is required" })
         }
 
+        stage = "media-storage"
         const media = await uploadOnCloudinary(req.file.path)
+        stage = "save-loop"
         const loop = await publishLoop({
             caption: req.body.caption,
             media,
             author: req.userId
         })
+        stage = "link-loop-to-profile"
         await addLoopToProfile(req.userId, loop._id)
+        stage = "clear-feed-cache"
         await cacheDelete("feed:loops:v1")
+        stage = "load-response"
         const populatedLoop = await getLoop(loop._id)
             .populate("author", "name userName profileImage")
         return res.status(201).json(populatedLoop)
     } catch (error) {
-        return sendServerError(res, error, "upload-loop")
+        return sendServerError(res, error, `upload-loop:${stage}`)
     }
 }
 
