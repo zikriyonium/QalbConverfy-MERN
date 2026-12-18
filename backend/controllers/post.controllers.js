@@ -18,6 +18,7 @@ import {
     removePost
 } from "../modules/posts/service.js"
 import { cacheDelete, cacheGet, cacheSet } from "../shared/redis.js"
+import { parseHashtags } from "../modules/posts/hashtags.js"
 
 export const createUploadSignature = (req, res) => {
     try {
@@ -48,8 +49,7 @@ export const uploadPost = async (req, res) => {
         stage = "media-storage"
         const media = await uploadOnCloudinary(req.file.path)
         stage = "prepare-post"
-        const parsedHashtags = [...new Set((hashtags || "").match(/#[a-zA-Z0-9_]+/g) || [])]
-            .map((item) => item.slice(1).toLower())
+        const parsedHashtags = parseHashtags(hashtags)
         const parsedOptions = (pollOptions || "").split("|").map((text) => text.trim()).filter(Boolean).slice(0, 10)
         const mentionedNames = [...new Set((caption || "").match(/@[a-zA-Z0-9._-]+/g) || [])]
             .map((item) => item.slice(1))

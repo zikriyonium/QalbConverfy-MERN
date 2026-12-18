@@ -59,3 +59,28 @@ test("upload server errors log safe codes and never expose provider messages", (
     assert.match(logged[0], /providerStatus/)
     assert.doesNotMatch(logged[0], /api_secret|access_token/)
 })
+
+test("server logs include Mongo error codes without logging the database message", () => {
+    const logged = []
+    const originalConsoleError = console.error
+    console.error = (entry) => logged.push(entry)
+
+    const response = {
+        status() { return this },
+        json() { return this }
+    }
+
+    try {
+        const error = new Error("sensitive database details")
+        error.name = "MongoServerError"
+        error.code = 11000
+        error.codeName = "DuplicateKey"
+        sendServerError(response, error, "upload-post:prepare-post")
+    } finally {
+        console.error = originalConsoleError
+    }
+
+    assert.match(logged[0], /"databaseCode":11000/)
+    assert.match(logged[0], /"databaseCodeName":"DuplicateKey"/)
+    assert.doesNotMatch(logged[0], /sensitive database details/)
+})

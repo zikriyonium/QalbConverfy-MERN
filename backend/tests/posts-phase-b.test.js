@@ -7,6 +7,15 @@ import {
     postUploadSchema,
     trendingQuerySchema
 } from "../validation/schemas.js"
+import { parseHashtags } from "../modules/posts/hashtags.js"
+
+test("post hashtag parsing lowercases and deduplicates tags", () => {
+    assert.deepEqual(parseHashtags("#DilSeJudo #QalbConverfy #dilsejudo"), [
+        "dilsejudo",
+        "qalbconverfy"
+    ])
+    assert.deepEqual(parseHashtags("no hashtags"), [])
+})
 
 test("post upload accepts additive phase B metadata", () => {
     assert.equal(postUploadSchema.safeParse({

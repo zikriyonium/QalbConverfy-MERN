@@ -10,6 +10,10 @@ export const sendServerError = (res, error, context) => {
         ...(typeof error?.code === "string" && /^[A-Z0-9_-]{1,60}$/.test(error.code)
             ? { code: error.code }
             : {}),
+        ...(Number.isInteger(error?.code) ? { databaseCode: error.code } : {}),
+        ...(typeof error?.codeName === "string" && /^[A-Za-z0-9_-]{1,60}$/.test(error.codeName)
+            ? { databaseCodeName: error.codeName }
+            : {}),
         ...(Number.isInteger(error?.providerStatus)
             ? { providerStatus: error.providerStatus }
             : {})
