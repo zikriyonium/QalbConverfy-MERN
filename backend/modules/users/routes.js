@@ -33,6 +33,7 @@ import {
     notificationPreferencesSchema,
     closeFriendSchema,
     sukoonSchema,
+    letterSchema,
     searchSchema,
     targetUserParamsSchema,
     userNameParamsSchema

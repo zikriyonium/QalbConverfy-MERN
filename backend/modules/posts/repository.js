@@ -15,22 +15,22 @@ export const findPostPage = async (cursor, limit) => {
         posts.pop()
     }
 
-    export const updatePost = (postId, fields) =>
-        Post.findByIdAndUpdate(postId, { $set: fields }, { new: true, runValidators: true })
-    export const deletePost = (postId) => Post.findByIdAndDelete(postId)
-    export const publishDraftPost = (postId) =>
-        Post.findByIdAndUpdate(postId, { $set: { draft: false } }, { new: true })
-    export const findTrendingPosts = (limit) =>
-        Post.find({ draft: false })
-            .sort({ views: -1, likes: -1, createdAt: -1 })
-            .limit(limit)
-    export const findPostsByHashtag = (hashtag, limit) =>
-        Post.find({ draft: false, hashtags: hashtag.toLowerCase() })
-            .sort({ createdAt: -1 })
-            .limit(limit)
-
     return {
         items: posts,
         nextCursor: hasNextPage ? posts[posts.length - 1]._id.toString() : null
     }
 }
+
+export const updatePost = (postId, fields) =>
+    Post.findByIdAndUpdate(postId, { $set: fields }, { new: true, runValidators: true })
+export const deletePost = (postId) => Post.findByIdAndDelete(postId)
+export const publishDraftPost = (postId) =>
+    Post.findByIdAndUpdate(postId, { $set: { draft: false } }, { new: true })
+export const findTrendingPosts = (limit) =>
+    Post.find({ draft: false })
+        .sort({ views: -1, likes: -1, createdAt: -1 })
+        .limit(limit)
+export const findPostsByHashtag = (hashtag, limit) =>
+    Post.find({ draft: false, hashtags: hashtag.toLowerCase() })
+        .sort({ createdAt: -1 })
+        .limit(limit)

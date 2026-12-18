@@ -5,25 +5,34 @@ Render. MongoDB is hosted on MongoDB Atlas and Redis-compatible sessions use
 Upstash. On Render Free, transactional email is sent inline by the API; no
 separate worker or managed Render Redis service is required.
 
-## 1. Configure Render
+## 1. Configure the Render Web Service
 
-1. In Render, create a **Blueprint** from this repository and select `main`.
-   Render reads the root `render.yaml` and creates the API service.
-   If you already created a Node **Web Service**, open its Settings and use:
-   - **Root Directory:** `backend`
-   - **Build Command:** `npm ci`
-   - **Start Command:** `npm start`
-   - **Health Check Path:** `/health/ready`
-2. Provide these values when prompted:
-   - `MONGODB_URL`: the MongoDB Atlas connection string.
-   - `REDIS_URL`: the Upstash Redis `rediss://` connection URL.
-   - `FRONTEND_ORIGIN`: the exact production Vercel origin, without a trailing
-     slash (update it after the first Vercel deploy if needed).
-   - `BREVO_API_KEY` and the verified `BREVO_SENDER_EMAIL`.
-   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
-     `CLOUDINARY_API_SECRET`.
-3. Render generates `JWT_SECRET` automatically. Keep all credentials in the
-   Render environment settings, never in Git.
+For a regular Render **Web Service** (not a Blueprint), open the service's
+Settings and set:
+
+- **Runtime:** Node
+- **Root Directory:** `backend`
+- **Build Command:** `npm ci`
+- **Start Command:** `npm start`
+- **Health Check Path:** `/health/ready`
+
+In the service's **Environment** settings, add:
+
+- `NODE_ENV` = `production`
+- `MONGODB_URL` = MongoDB Atlas connection string
+- `REDIS_URL` = Upstash Redis `rediss://` connection URL
+- `JWT_SECRET` = a randomly generated secret with at least 32 bytes
+- `FRONTEND_ORIGIN` = exact Vercel origin, without a trailing slash
+- `AUTH_COOKIE_SAME_SITE` = `none`
+- `EMAIL_QUEUE_ENABLED` = `false`
+- `BREVO_API_KEY` and verified `BREVO_SENDER_EMAIL`
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+  `CLOUDINARY_API_SECRET` from the Cloudinary Dashboard API credentials
+
+Use the Cloudinary **cloud name**, **API Key**, and **API Secret** in their
+matching fields; do not paste a Cloudinary URL or the API secret into the
+frontend. Save the settings and trigger a new deploy. Keep all credentials in
+Render's environment settings, never in Git.
 
 `EMAIL_QUEUE_ENABLED` is false so Brevo sends happen inside the API request.
 Do not enable it unless a separate BullMQ worker is deployed. Render Free
@@ -41,8 +50,8 @@ services may sleep while idle; the first request can take time to wake up.
    embeds it into the frontend build.
 
 After deployment, set `FRONTEND_ORIGIN` in Render to the exact Vercel production
-origin and redeploy the API. The Render Blueprint configures secure
-cross-site cookies for the default Vercel/Render hostnames.
+origin and redeploy the API. The `AUTH_COOKIE_SAME_SITE=none` setting enables
+secure cross-site cookies for the default Vercel/Render hostnames.
 
 For the most reliable browser cookie behavior, use custom domains under the
 same parent domain, such as `zeaipc.in` for the frontend and
