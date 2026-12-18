@@ -7,4 +7,4 @@ export const incrementSessionVersion = (userId) =>
     User.updateOne({ _id: userId }, { $inc: { sessionVersion: 1 } })
 
 export const findUserForLogin = (userName) =>
-    User.findOne({ userName }).select("+password +sessionVersion")
+    User.findOne({ userName }).select("+password +sessionVersion +passwordAuthEnabled +accountStatus")

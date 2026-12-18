@@ -36,7 +36,7 @@ function Profile() {
     const [youtubeError, setYoutubeError] = useState('')
 
     const isOwnProfile = Boolean(userData && profileData?._id === userData._id)
-    const profileId = profileData?._id
+    const profileId = profileData?._id || profileData?.userName
     const followers = Array.isArray(profileData?.followers) ? profileData.followers : []
     const following = Array.isArray(profileData?.following) ? profileData.following : []
     const isFollowing = Boolean(profileData?.relationship?.following || followers.some((user) => recordId(user) === userData?._id))
@@ -87,7 +87,8 @@ function Profile() {
         setProfileLoading(true)
         setProfileError(false)
         try {
-            const result = await axios.get(`${serverUrl}/api/user/getProfile/${encodeURIComponent(userName)}`, {
+            const endpoint = userData ? '/api/user/getProfile/' : '/api/public/users/'
+            const result = await axios.get(`${serverUrl}${endpoint}${encodeURIComponent(userName)}`, {
                 withCredentials: true,
                 signal
             })
@@ -100,7 +101,7 @@ function Profile() {
         } finally {
             if (!signal?.aborted) setProfileLoading(false)
         }
-    }, [dispatch, userName])
+    }, [dispatch, userName, userData])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -266,9 +267,13 @@ function Profile() {
                         >
                             <FiSettings className="h-5 w-5" />
                         </button>
-                    ) : (
+                    ) : userData ? (
                         <button type="button" className="rounded-full px-3 py-2 text-sm font-medium text-slate-400 hover:text-white" onClick={handleLogOut}>
                             Log out
+                        </button>
+                    ) : (
+                        <button type="button" className="social-primary rounded-xl px-4 py-2 text-sm font-semibold text-white" onClick={() => navigate(`/signin?returnTo=/${encodeURIComponent(profileData?.userName || userName)}`)}>
+                            Sign in
                         </button>
                     )}
                 </header>
@@ -304,12 +309,20 @@ function Profile() {
                                     <dd className="text-xs text-slate-400">Posts</dd>
                                 </div>
                                 <div className="text-center sm:text-left">
-                                    <dt className="text-xl font-bold text-white">{followerCount}</dt>
-                                    <dd className="text-xs text-slate-400">Followers</dd>
+                                    <dt className="text-xl font-bold text-white">
+                                        {isOwnProfile ? <button type="button" className="hover:text-violet-200" onClick={() => navigate('/search?type=followers')}>{followerCount}</button> : followerCount}
+                                    </dt>
+                                    <dd className="text-xs text-slate-400">
+                                        {isOwnProfile ? <button type="button" className="hover:text-violet-200" onClick={() => navigate('/search?type=followers')}>Followers</button> : 'Followers'}
+                                    </dd>
                                 </div>
                                 <div className="text-center sm:text-left">
-                                    <dt className="text-xl font-bold text-white">{followingCount}</dt>
-                                    <dd className="text-xs text-slate-400">Following</dd>
+                                    <dt className="text-xl font-bold text-white">
+                                        {isOwnProfile ? <button type="button" className="hover:text-violet-200" onClick={() => navigate('/search?type=following')}>{followingCount}</button> : followingCount}
+                                    </dt>
+                                    <dd className="text-xs text-slate-400">
+                                        {isOwnProfile ? <button type="button" className="hover:text-violet-200" onClick={() => navigate('/search?type=following')}>Following</button> : 'Following'}
+                                    </dd>
                                 </div>
                             </dl>
 
@@ -323,10 +336,12 @@ function Profile() {
                                             <span className="inline-flex items-center gap-2"><FiYoutube aria-hidden="true" /> YouTube</span>
                                         </button>
                                     </>
-                                ) : (
+                                ) : userData ? (
                                     <>
                                         <FollowButton
                                             targetUserId={profileData._id}
+                                            isPrivate={profileData.isPrivate}
+                                            isRequested={profileData.relationship?.requested}
                                             tailwind="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-slate-950"
                                             onFollowChange={handleProfile}
                                         />
@@ -341,6 +356,14 @@ function Profile() {
                                             Message
                                         </button>
                                     </>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className="social-primary rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
+                                        onClick={() => navigate(`/signin?returnTo=/${encodeURIComponent(profileData.userName)}`)}
+                                    >
+                                        Sign in to follow
+                                    </button>
                                 )}
                                 <button
                                     type="button"
@@ -402,9 +425,9 @@ function Profile() {
                             <section role="tabpanel" id="profile-panel-posts" aria-labelledby="profile-tab-posts" hidden={activeTab !== 'posts'} className="p-3 sm:p-6">
                                 {posts.length ? (
                                     <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
-                                        {posts.map((post) => (
+                                        {posts.map((post, index) => (
                                             <button
-                                                key={post._id}
+                                                key={post._id || `${profileData.userName}-post-${index}`}
                                                 type="button"
                                                 className="group relative aspect-square overflow-hidden rounded-lg bg-slate-200 focus-visible:outline-violet-600"
                                                 aria-label={`Open post${post.caption ? `: ${post.caption.slice(0, 60)}` : ''}`}
@@ -412,7 +435,7 @@ function Profile() {
                                             >
                                                 {post.mediaType === 'video'
                                                     ? <video src={post.media} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-label={post.mediaItems?.[0]?.altText || post.caption || 'Video post'} />
-                                                    : <img src={post.media} alt={post.mediaItems?.[0]?.altText || post.caption || 'Profile post'} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />}
+                                                    : <img src={post.media} alt={post.mediaItems?.[0]?.altText || post.altText || post.caption || 'Profile post'} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />}
                                                 <span className="absolute inset-0 grid place-items-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/35 group-hover:opacity-100">
                                                     {post.mediaType === 'video' && <FiPlay aria-hidden="true" className="h-7 w-7" />}
                                                 </span>
@@ -425,15 +448,15 @@ function Profile() {
                             <section role="tabpanel" id="profile-panel-loops" aria-labelledby="profile-tab-loops" hidden={activeTab !== 'loops'} className="p-3 sm:p-6">
                                 {loops.length ? (
                                     <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
-                                        {loops.map((loop) => (
+                                        {loops.map((loop, index) => (
                                             <button
-                                                key={loop._id}
+                                                key={loop._id || `${profileData.userName}-loop-${index}`}
                                                 type="button"
                                                 aria-label={`Play loop${loop.caption ? `: ${loop.caption.slice(0, 60)}` : ''}`}
                                                 className="group relative aspect-square overflow-hidden rounded-lg bg-slate-900"
                                                 onClick={() => setSelectedContent({ type: 'loop', item: loop })}
                                             >
-                                                <video src={loop.media} poster={loop.thumbnails?.[0]} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                                                <video src={loop.media} poster={loop.thumbnails?.[0] || loop.thumbnail} muted playsInline preload="metadata" className="h-full w-full object-cover" />
                                                 <span className="absolute inset-0 grid place-items-center bg-black/20 text-white transition group-hover:bg-black/45">
                                                     <FiPlay aria-hidden="true" className="h-7 w-7" />
                                                 </span>
@@ -552,9 +575,36 @@ function Profile() {
                 </section>
             </div>
 
-            <Nav />
+            {userData && <Nav />}
 
-            {selectedContent && (
+            {selectedContent && !userData && (
+                <div
+                    className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-sm"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={selectedContent.type === 'post' ? 'Public post preview' : 'Public loop preview'}
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) setSelectedContent(null)
+                    }}
+                >
+                    <div className="w-full max-w-xl overflow-hidden rounded-2xl bg-slate-900">
+                        <button type="button" aria-label="Close media" className="absolute right-4 top-4 rounded-2xl border border-white/20 bg-black/70 px-4 py-2 text-sm font-semibold text-white" onClick={() => setSelectedContent(null)}>Close</button>
+                        {selectedContent.type === 'post' && selectedContent.item.mediaType === 'video'
+                            ? <video src={selectedContent.item.media} controls playsInline className="max-h-[70vh] w-full object-contain" />
+                            : selectedContent.type === 'post'
+                                ? <img src={selectedContent.item.media} alt={selectedContent.item.altText || selectedContent.item.caption || 'Public post'} className="max-h-[70vh] w-full object-contain" />
+                                : <video src={selectedContent.item.media} poster={selectedContent.item.thumbnail} controls playsInline className="max-h-[70vh] w-full object-contain" />}
+                        {selectedContent.item.caption && <p className="p-4 text-sm text-slate-200">{selectedContent.item.caption}</p>}
+                        <div className="border-t border-white/10 p-4">
+                            <button type="button" className="social-primary w-full rounded-xl px-4 py-3 font-semibold text-white" onClick={() => navigate(`/signin?returnTo=/${encodeURIComponent(profileData.userName)}`)}>
+                                Sign in to like, comment, or follow
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {selectedContent && userData && (
                 <div
                     className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm sm:p-6"
                     role="dialog"

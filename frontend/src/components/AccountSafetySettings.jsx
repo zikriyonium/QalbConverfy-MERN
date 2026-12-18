@@ -3,10 +3,13 @@ import axios from 'axios'
 import { serverUrl } from '../config'
 import { useDispatch, useSelector } from 'react-redux'
 import { setUserData } from '../redux/userSlice'
+import { useNavigate } from 'react-router-dom'
+import { forgetAccount, rememberAccount } from '../utils/savedAccounts'
 
 export default function AccountSafetySettings() {
   const { userData } = useSelector((state) => state.user)
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [isPrivate, setIsPrivate] = useState(Boolean(userData?.isPrivate))
@@ -16,10 +19,23 @@ export default function AccountSafetySettings() {
   const [nextYoutubePage, setNextYoutubePage] = useState(null)
   const [youtubePassword, setYoutubePassword] = useState('')
   const [youtubeLoading, setYoutubeLoading] = useState(false)
+  const [savedAccounts, setSavedAccounts] = useState([])
+  const [selectedAccount, setSelectedAccount] = useState('__add__')
+  const [newAccountName, setNewAccountName] = useState('')
+  const [switchPassword, setSwitchPassword] = useState('')
+  const [switchingAccount, setSwitchingAccount] = useState(false)
 
   useEffect(() => {
     setIsPrivate(Boolean(userData?.isPrivate))
   }, [userData?.isPrivate])
+
+  useEffect(() => {
+    if (!userData?.userName) return
+    const stored = rememberAccount(userData.userName)
+    setSavedAccounts(stored.usernames)
+    setSelectedAccount(stored.usernames.find((name) => name.toLowerCase() !== userData.userName.toLowerCase()) || '__add__')
+    if (!stored.storageAvailable) setError('Account switching is available, but this browser cannot save account-name hints.')
+  }, [userData?.userName])
 
   const loadYouTubeStatus = useCallback(async () => {
     try {
@@ -62,6 +78,43 @@ export default function AccountSafetySettings() {
   const savePrivacy = async () => {
     const result = await run(() => axios.patch(`${serverUrl}/api/user/privacy`, { isPrivate }, { withCredentials: true }))
     if (result) dispatch(setUserData({ ...userData, isPrivate: result.isPrivate }))
+  }
+
+  const switchAccount = async (event) => {
+    event.preventDefault()
+    const targetUserName = selectedAccount === '__add__' ? newAccountName.trim() : selectedAccount
+    if (!targetUserName || !switchPassword) {
+      setError('Enter the account username and password to switch.')
+      return
+    }
+
+    setSwitchingAccount(true)
+    setError('')
+    setMessage('')
+    try {
+      const result = await axios.post(
+        `${serverUrl}/api/auth/switch`,
+        { userName: targetUserName, password: switchPassword },
+        { withCredentials: true }
+      )
+      dispatch(setUserData(result.data))
+      const stored = rememberAccount(result.data.userName)
+      setSavedAccounts(stored.usernames)
+      setSwitchPassword('')
+      setMessage(stored.storageAvailable ? 'Account switched.' : 'Account switched. This browser could not save the account-name hint.')
+      navigate('/')
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to switch accounts. Check the credentials and try again.')
+    } finally {
+      setSwitchingAccount(false)
+    }
+  }
+
+  const removeSavedAccount = (userName) => {
+    const result = forgetAccount(userName)
+    setSavedAccounts(result.usernames)
+    if (selectedAccount.toLowerCase() === userName.toLowerCase()) setSelectedAccount('__add__')
+    if (!result.storageAvailable) setError('This browser could not remove the saved account-name hint.')
   }
 
   const connectYouTube = async () => {
@@ -211,6 +264,73 @@ export default function AccountSafetySettings() {
             />
           </div>
           <button className="social-primary mt-3 w-full rounded-xl px-4 py-3 font-semibold text-white" onClick={savePrivacy}>Save privacy setting</button>
+
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <h2 className="text-xl font-bold text-white">Switch account</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">Re-enter the account password each time. This device remembers usernames only, never passwords or session tokens.</p>
+            <form className="mt-4 space-y-3" onSubmit={switchAccount}>
+              <label className="block text-sm font-medium text-slate-200" htmlFor="saved-account">
+                Account
+                <select
+                  id="saved-account"
+                  value={selectedAccount}
+                  onChange={(event) => setSelectedAccount(event.target.value)}
+                  className="social-input mt-2 w-full rounded-xl px-4 py-3"
+                >
+                  {savedAccounts.filter((name) => name.toLowerCase() !== userData?.userName?.toLowerCase()).map((name) => (
+                    <option key={name} value={name}>@{name}</option>
+                  ))}
+                  <option value="__add__">Add another account</option>
+                </select>
+              </label>
+              {selectedAccount === '__add__' && (
+                <label className="block text-sm font-medium text-slate-200" htmlFor="new-account-name">
+                  Username
+                  <input
+                    id="new-account-name"
+                    type="text"
+                    autoComplete="username"
+                    maxLength={30}
+                    value={newAccountName}
+                    onChange={(event) => setNewAccountName(event.target.value)}
+                    className="social-input mt-2 w-full rounded-xl px-4 py-3"
+                  />
+                </label>
+              )}
+              <label className="block text-sm font-medium text-slate-200" htmlFor="switch-password">
+                Password
+                <input
+                  id="switch-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={switchPassword}
+                  onChange={(event) => setSwitchPassword(event.target.value)}
+                  className="social-input mt-2 w-full rounded-xl px-4 py-3"
+                />
+              </label>
+              <button
+                type="submit"
+                className="social-primary w-full rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-60"
+                disabled={switchingAccount}
+              >
+                {switchingAccount ? 'Switching…' : 'Switch securely'}
+              </button>
+            </form>
+            {savedAccounts.filter((name) => name.toLowerCase() !== userData?.userName?.toLowerCase()).length > 0 && (
+              <ul className="mt-3 space-y-2" aria-label="Remembered account names">
+                {savedAccounts.filter((name) => name.toLowerCase() !== userData?.userName?.toLowerCase()).map((name) => (
+                  <li key={name} className="flex items-center justify-between text-sm text-slate-400">
+                    <span>@{name}</span>
+                    <button type="button" className="text-violet-300 hover:text-white" onClick={() => removeSavedAccount(name)}>Forget</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a className="mt-3 inline-block text-sm font-medium text-violet-300 hover:text-white" href={`${serverUrl}/api/auth/google/start`}>
+              Switch with Google
+            </a>
+            <p className="mt-1 text-xs text-slate-500">Use Google for accounts without a QalbConverfy password.</p>
+          </div>
 
           <div className="mt-7 border-t border-white/10 pt-6">
             <h2 id="youtube-settings-heading" className="text-xl font-bold text-white">YouTube channel</h2>

@@ -15,6 +15,7 @@ import notificationRouter from "./modules/notifications/routes.js"
 import safetyRouter from "./modules/safety/routes.js"
 import creatorRouter from "./modules/creator/routes.js"
 import youtubeRouter from "./modules/youtube/routes.js"
+import searchRouter from "./modules/search/routes.js"
 import { startYouTubeSyncScheduler } from "./modules/youtube/service.js"
 import { originGuard } from "./middlewares/originGuard.js"
 import { app, server } from "./socket.js"
@@ -49,6 +50,7 @@ app.use("/api/notifications", notificationRouter)
 app.use("/api/safety", safetyRouter)
 app.use("/api/creator", creatorRouter)
 app.use("/api/youtube", youtubeRouter)
+app.use("/api/search", searchRouter)
 
 app.get("/health/live", (_req, res) => res.status(200).json({ status: "live" }))
 app.get("/health/ready", (_req, res) => {

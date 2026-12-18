@@ -5,6 +5,7 @@ export {
     signIn,
     signOut,
     signUp,
+    switchAccount,
     verifyEmail,
     verifyOtp
 } from "../../controllers/auth.controllers.js"

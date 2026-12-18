@@ -25,6 +25,8 @@ const {loopData}=useSelector(state=>state.loop)
 const [showHeart,setShowHeart]=useState(false)
 const [showComment,setShowComment]=useState(false)
 const [message,setMessage]=useState("")
+const isLiked = Array.isArray(loop.likes) ? loop.likes.includes(userData._id) : Boolean(loop.isLiked)
+const likesCount = Number.isFinite(loop.likesCount) ? loop.likesCount : (loop.likes?.length || 0)
 const dispatch=useDispatch()
 const commentRef=useRef()
 const handleTimeUpdate=()=>{
@@ -37,7 +39,7 @@ const handleTimeUpdate=()=>{
 const handleLikeOnDoubleClick=()=>{
     setShowHeart(true)
     setTimeout(()=>setShowHeart(false),6000)
-    {!loop.likes?.includes(userData._id)?handleLike():null }
+    {!isLiked?handleLike():null }
 }
 
 const handleClick=()=>{
@@ -52,7 +54,7 @@ const handleClick=()=>{
 
 const handleLike=async ()=>{
     try {
-    const alreadyLiked = loop.likes.includes(userData._id)
+    const alreadyLiked = isLiked
     const result=await axios({
       method: alreadyLiked ? 'delete' : 'post',
       url: `${serverUrl}/api/loop/like/${loop._id}`,
@@ -146,10 +148,10 @@ if(showComment){
 
 <div className='w-full h-[350px] overflow-y-auto flex flex-col gap-[20px]'>
 
-    {loop.comments.length==0 && <div className='text-center text-white text-[20px] font-semibold mt-[50px]'>No Comments Yet</div>}
+    {(loop.comments?.length || 0)==0 && <div className='text-center text-white text-[20px] font-semibold mt-[50px]'>No Comments Yet</div>}
 
-{loop.comments?.map((com)=>(
-<div key={com._id} className='w-full  flex flex-col gap-[5px] border-b-[1px] border-gray-800 justify-center pb-[10px] mt-[10px]'>
+{loop.comments?.map((com,index)=>(
+<div key={com._id || index} className='w-full  flex flex-col gap-[5px] border-b-[1px] border-gray-800 justify-center pb-[10px] mt-[10px]'>
 <div className='flex justify-start items-center md:gap-[20px] gap-[10px]'>
           <div className='w-[30px] h-[30px] md:w-[40px] md:h-[40px] border-2 border-black rounded-full cursor-pointer overflow-hidden'>
             <img src={com.author?.profileImage || dp} alt="" className='w-full object-cover' />
@@ -197,14 +199,14 @@ if(showComment){
          <div className='absolute right-0 flex flex-col gap-[20px] text-white  bottom-[150px] justify-center px-[10px] '>
 <div className='flex flex-col items-center cursor-pointer'>
     <div onClick={handleLike}>
-        {!loop.likes.includes(userData._id) && <GoHeart className='w-[25px] cursor-pointer h-[25px]'/>}
-                   {loop.likes.includes(userData._id) && <GoHeartFill className='w-[25px] cursor-pointer h-[25px] text-red-600' />} 
+        {!isLiked && <GoHeart className='w-[25px] cursor-pointer h-[25px]'/>}
+                   {isLiked && <GoHeartFill className='w-[25px] cursor-pointer h-[25px] text-red-600' />}
     </div>
-    <div >{loop.likes.length}</div>
+    <div >{likesCount}</div>
 </div>
 <div className='flex flex-col items-center cursor-pointer' onClick={()=>setShowComment(true)}>
     <div><MdOutlineComment className='w-[25px] cursor-pointer h-[25px]'/></div>
-    <div>{loop.comments.length}</div>
+    <div>{loop.comments?.length || 0}</div>
 </div>
 
          </div>

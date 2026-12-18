@@ -23,6 +23,8 @@ function Post({ post, onPostUpdate }) {
   const [showComment, setShowComment] = useState(false)
   const [message,setMessage]=useState("")
   const navigate=useNavigate()
+  const liked = Array.isArray(post.likes) ? post.likes.includes(userData._id) : Boolean(post.isLiked)
+  const likesCount = Number.isFinite(post.likesCount) ? post.likesCount : (post.likes?.length || 0)
   const sharePost = async () => {
     const url = `${window.location.origin}/post/${post._id}`
     if (navigator.share) {
@@ -34,7 +36,7 @@ function Post({ post, onPostUpdate }) {
 const dispatch=useDispatch()
   const handleLike=async ()=>{
     try {
-    const alreadyLiked = post.likes.includes(userData._id)
+    const alreadyLiked = liked
     const result=await axios({
       method: alreadyLiked ? 'delete' : 'post',
       url: `${serverUrl}/api/post/like/${post._id}`,
@@ -122,9 +124,9 @@ socket?.on("commentedPost",(updatedData)=>{
       <div className='w-full h-[60px] flex justify-between items-center px-[20px] mt-[10px]'>
         <div className='flex justify-center items-center gap-[10px] '>
           <div className='flex justify-center items-center gap-[5px]'>
-            {!post.likes.includes(userData._id) && <GoHeart className='w-[25px] cursor-pointer h-[25px]' onClick={handleLike}/>}
-            {post.likes.includes(userData._id) && <GoHeartFill className='w-[25px] cursor-pointer h-[25px] text-red-600' onClick={handleLike}/>}
-            <span >{post.likes.length}</span>
+            {!liked && <GoHeart className='w-[25px] cursor-pointer h-[25px]' onClick={handleLike}/>}
+            {liked && <GoHeartFill className='w-[25px] cursor-pointer h-[25px] text-red-600' onClick={handleLike}/>}
+            <span >{likesCount}</span>
           </div>
           <div className='flex justify-center items-center gap-[5px]' onClick={()=>setShowComment(prev=>!prev)}>
             <MdOutlineComment className='w-[25px] cursor-pointer h-[25px]' />

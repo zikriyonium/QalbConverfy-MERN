@@ -46,6 +46,7 @@ const loopSchema=new mongoose.Schema({
 
 loopSchema.index({ createdAt: -1 })
 loopSchema.index({ author: 1, createdAt: -1 })
+loopSchema.index({ caption: "text" }, { name: "loop_caption_search_text" })
 
 const Loop=mongoose.model("Loop",loopSchema)
 

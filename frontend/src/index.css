@@ -6,6 +6,9 @@
   --color-gray-800: #222a43;
   --color-blue-500: #3287ff;
   --color-blue-600: #246cf2;
+  --radius-xl: 16px;
+  --radius-2xl: 18px;
+  --radius-3xl: 18px;
 }
 
 * {
@@ -40,6 +43,17 @@ body {
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a[role="button"] {
+  border-radius: 16px;
+}
+
+button.rounded-full,
+a.rounded-full,
+[role="button"].rounded-full {
+  border-radius: 16px !important;
 }
 
 button:not(:disabled) {
@@ -184,6 +198,7 @@ button:not(:disabled):hover {
 }
 
 .social-card {
+  border-radius: 18px;
   border: 1px solid rgb(148 163 184 / 16%);
   background: rgb(15 23 42 / 78%);
   box-shadow: 0 24px 70px rgb(0 0 0 / 22%);
@@ -209,6 +224,18 @@ button:not(:disabled):hover {
 .social-primary {
   background: linear-gradient(105deg, #1688ff 0%, #6447f5 54%, #d52bbb 100%);
   box-shadow: 0 12px 26px rgb(91 73 232 / 25%);
+}
+
+.brand-nav {
+  border-radius: 18px;
+}
+
+.social-page .rounded-3xl {
+  border-radius: 18px;
+}
+
+.social-page .rounded-2xl {
+  border-radius: 16px;
 }
 
 @media (max-width: 1023px) {

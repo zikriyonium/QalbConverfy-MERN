@@ -95,6 +95,29 @@ export const signIn = async (req, res) => {
     }
 }
 
+export const switchAccount = async (req, res) => {
+    try {
+        const { password, userName } = req.body
+        const user = await findLoginUser(userName)
+        if (
+            !user ||
+            user.passwordAuthEnabled === false ||
+            !(await bcrypt.compare(password, user.password))
+        ) {
+            return res.status(401).json({ message: "Invalid username or password" })
+        }
+        if (user.accountStatus && user.accountStatus !== "active") {
+            return res.status(403).json({ message: "This account is unavailable" })
+        }
+
+        const token = await createSessionToken(user._id, user.sessionVersion)
+        setAuthCookie(res, token)
+        return res.status(200).json(user)
+    } catch (error) {
+        return sendServerError(res, error, "switch-account")
+    }
+}
+
 export const signOut = async (req, res) => {
     try {
         await incrementSessionVersion(req.userId)

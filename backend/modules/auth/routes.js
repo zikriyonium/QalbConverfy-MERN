@@ -6,6 +6,7 @@ import {
     signIn,
     signOut,
     signUp,
+    switchAccount,
     verifyEmail,
     verifyOtp
 } from "./controller.js"
@@ -34,6 +35,7 @@ authRouter.get(
 )
 authRouter.post("/signup", authLimiter, validateBody(signUpSchema), signUp)
 authRouter.post("/signin", authLimiter, validateBody(signInSchema), signIn)
+authRouter.post("/switch", isAuth, authLimiter, validateBody(signInSchema), switchAccount)
 authRouter.post("/sendVerificationOtp", isAuth, otpSendLimiter, sendVerificationOtp)
 authRouter.post("/verifyEmail", isAuth, otpVerifyLimiter, validateBody(verifyEmailSchema), verifyEmail)
 authRouter.post("/sendOtp", otpSendLimiter, validateBody(sendOtpSchema), sendOtp)

@@ -5,7 +5,7 @@ import SignIn from './legacy-pages/SignIn'
 import ForgotPassword from './legacy-pages/ForgotPassword'
 import Home from './legacy-pages/Home'
 import { useDispatch, useSelector } from 'react-redux'
-import getCurrentUser from './hooks/getCurrentUser'
+import useCurrentUser from './hooks/getCurrentUser'
 import getSuggestedUsers from './hooks/getSuggestedUsers'
 import Profile from './legacy-pages/Profile'
 import EditProfile from './legacy-pages/EditProfile'
@@ -69,18 +69,15 @@ function SignInRoute() {
   return userData ? <Navigate to={safeReturnTo} replace /> : <SignIn />
 }
 
-function UsernameProfileRoute({ userData }) {
+function UsernameProfileRoute() {
   const { userName } = useParams()
-  if (!userData) {
-    return <Navigate to="/signin" />
-  }
   if (reservedUsernames.has(userName.toLowerCase())) {
     return <Navigate to="/" />
   }
   return <Profile />
 }
 function App() {
-   getCurrentUser()
+   useCurrentUser()
    getSuggestedUsers()
    getAllPost()
    getAllLoops()
@@ -127,17 +124,17 @@ socket?.on("newNotification",(noti)=>{
        <Route path='/verify-email' element={userData?<EmailVerificationRoute/>:<Navigate to={"/signin"}/>}/>
        <Route path='/admin' element={userData?<AdminPanel/>:<Navigate to={"/signin"}/>}/>
        <Route path='/account/safety' element={userData?<AccountSafetySettings/>:<Navigate to={"/signin"}/>}/>
-      <Route path='/profile/:userName' element={userData?<Profile/>:<Navigate to={"/signin"}/>}/>
+      <Route path='/profile/:userName' element={<Profile/>}/>
       <Route path='/story/:userName' element={userData?<Story/>:<Navigate to={"/signin"}/>}/>
        <Route path='/upload' element={userData?<Upload/>:<Navigate to={"/signin"}/>}/>
-        <Route path='/search' element={userData?<Search/>:<Navigate to={"/signin"}/>}/>
+        <Route path='/search' element={<Search/>}/>
           <Route path='/editprofile' element={userData?<EditProfile/>:<Navigate to={"/signin"}/>}/>
             <Route path='/messages' element={userData?<Messages/>:<Navigate to={"/signin"}/>}/>
             <Route path='/messageArea' element={userData?<MessageArea/>:<Navigate to={"/signin"}/>}/>
              <Route path='/notifications' element={userData?<Notifications/>:<Navigate to={"/signin"}/>}/>
           <Route path='/loops' element={userData?<Loops/>:<Navigate to={"/signin"}/>}/>
                  <Route path='/post/:postId' element={userData?<Home/>:<Navigate to={"/signin"}/>}/>
-          <Route path='/:userName' element={<UsernameProfileRoute userData={userData} />}/>
+          <Route path='/:userName' element={<UsernameProfileRoute/>}/>
     </Routes>
   )
 }
