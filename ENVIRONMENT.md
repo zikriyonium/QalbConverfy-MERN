@@ -54,11 +54,15 @@ platform secret managers for production values.
   `YOUTUBE_TOKEN_ENCRYPTION_KEY` only in backend/Render environment settings.
 - `YOUTUBE_TOKEN_ENCRYPTION_KEY` must be a base64 encoding of exactly 32 random
   bytes (or a 64-character hexadecimal key). It encrypts stored refresh tokens.
-- Use `YT_API_KEY_1` only for public metadata, `YT_API_KEY_2` only for YouTube
-  search, and `YT_API_KEY_3` only for channel import/sync. Keys are fixed to
-  their tasks; they are not rotated to evade quota limits. Keys in the same
-  Google Cloud project share that project's quota. Restrict each key to YouTube
-  Data API v3.
+- There is one API to enable: **YouTube Data API v3**. The `YT_API_KEY_*`
+  settings are API keys for that same API, not three different APIs.
+- `YT_API_KEY_1` is used for video metadata requests; `YT_API_KEY_3` is used
+  for channel verification, upload listing, and sync. `YT_API_KEY_2` is reserved
+  for a YouTube search feature and is not used by the current implementation,
+  so it can stay unset for now.
+- Create separate keys for the assigned tasks, restrict each key to YouTube
+  Data API v3, and keep them only on the backend. Keys from the same Google
+  Cloud project share quota; do not rotate them to evade quota limits.
 - OAuth requests only `openid`, `email`, `profile`, and
   `https://www.googleapis.com/auth/youtube.readonly` when connecting YouTube.
 - The in-process refresh job runs while the backend is awake. Render Free may
