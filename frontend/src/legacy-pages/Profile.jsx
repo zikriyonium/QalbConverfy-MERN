@@ -39,7 +39,7 @@ function Profile() {
     const profileId = profileData?._id
     const followers = Array.isArray(profileData?.followers) ? profileData.followers : []
     const following = Array.isArray(profileData?.following) ? profileData.following : []
-    const isFollowing = followers.some((user) => recordId(user) === userData?._id)
+    const isFollowing = Boolean(profileData?.relationship?.following || followers.some((user) => recordId(user) === userData?._id))
     const isPrivatePreview = Boolean(profileData?.isPrivate && !isOwnProfile && !isFollowing)
 
     const posts = useMemo(() => (
@@ -68,15 +68,20 @@ function Profile() {
             }
         }))
         : []
-    const savedIds = useMemo(() => new Set(
-        (Array.isArray(userData?.saved) ? userData.saved : []).map(recordId).filter(Boolean)
-    ), [userData?.saved])
+    const savedIds = useMemo(() => new Set([
+        ...(Array.isArray(userData?.saved) ? userData.saved : []),
+        ...(Array.isArray(profileData?.saved) ? profileData.saved : [])
+    ].map(recordId).filter(Boolean)), [profileData?.saved, userData?.saved])
     const savedPosts = useMemo(() => {
-        const allPosts = [...posts, ...postData].filter((post, index, list) =>
+        const allPosts = [
+            ...(Array.isArray(profileData?.saved) ? profileData.saved : []),
+            ...posts,
+            ...postData
+        ].filter((post, index, list) =>
             post?._id && list.findIndex((candidate) => candidate?._id === post._id) === index
         )
         return allPosts.filter((post) => savedIds.has(post._id))
-    }, [posts, postData, savedIds])
+    }, [posts, postData, profileData?.saved, savedIds])
 
     const handleProfile = useCallback(async (signal) => {
         setProfileLoading(true)
@@ -226,6 +231,9 @@ function Profile() {
     const visibleVideos = availableVideos.filter((video) =>
         isValidVideoId(video.videoId) && Boolean(video.isShort) === (youtubeTab === 'shorts')
     )
+    const postCount = profileData.counts?.posts ?? posts.length
+    const followerCount = profileData.counts?.followers ?? followers.length
+    const followingCount = profileData.counts?.following ?? following.length
     const contentTabs = [
         { id: 'posts', label: 'Posts', Icon: FiGrid },
         { id: 'loops', label: 'Loops', Icon: FiPlay },
@@ -292,15 +300,15 @@ function Profile() {
 
                             <dl className="mt-6 grid grid-cols-3 gap-3 border-y border-white/10 py-4 sm:max-w-lg sm:gap-8">
                                 <div className="text-center sm:text-left">
-                                    <dt className="text-xl font-bold text-white">{posts.length}</dt>
+                                    <dt className="text-xl font-bold text-white">{postCount}</dt>
                                     <dd className="text-xs text-slate-400">Posts</dd>
                                 </div>
                                 <div className="text-center sm:text-left">
-                                    <dt className="text-xl font-bold text-white">{followers.length}</dt>
+                                    <dt className="text-xl font-bold text-white">{followerCount}</dt>
                                     <dd className="text-xs text-slate-400">Followers</dd>
                                 </div>
                                 <div className="text-center sm:text-left">
-                                    <dt className="text-xl font-bold text-white">{following.length}</dt>
+                                    <dt className="text-xl font-bold text-white">{followingCount}</dt>
                                     <dd className="text-xs text-slate-400">Following</dd>
                                 </div>
                             </dl>

@@ -78,13 +78,94 @@ export const editProfile = async (req, res) => {
 
 export const getProfile = async (req, res) => {
     try {
-        const user = await User.findOne({ userName: req.params.userName })
-            .populate("posts loops followers following")
-        if (!user) {
+        const user = await User.findOne({
+            userName: new RegExp(`^${escapeRegex(req.params.userName)}$`, "i")
+        })
+            .select("name userName profileImage bio profession isPrivate followers following +accountStatus +blockedUsers +followRequests")
+            .lean()
+        if (!user || (user.accountStatus && user.accountStatus !== "active")) {
             return res.status(404).json({ message: "User not found" })
         }
 
-        return res.status(200).json(user)
+        const viewerId = req.userId.toString()
+        const profileId = user._id.toString()
+        const isSelf = viewerId === profileId
+        if (!isSelf) {
+            const blocked = await User.exists({
+                $or: [
+                    { _id: req.userId, blockedUsers: user._id },
+                    { _id: user._id, blockedUsers: req.userId }
+                ]
+            })
+            if (blocked) {
+                return res.status(404).json({ message: "User not found" })
+            }
+        }
+
+        const followerIds = Array.isArray(user.followers) ? user.followers : []
+        const followingIds = Array.isArray(user.following) ? user.following : []
+        const followRequestIds = Array.isArray(user.followRequests) ? user.followRequests : []
+        const isFollowing = followerIds.some((id) => id.toString() === viewerId)
+        const isRequested = followRequestIds.some((id) => id.toString() === viewerId)
+        const [postCount, loopCount] = await Promise.all([
+            Post.countDocuments({ author: user._id, draft: false }),
+            Loop.countDocuments({ author: user._id })
+        ])
+
+        const profile = {
+            _id: profileId,
+            name: user.name,
+            userName: user.userName,
+            profileImage: user.profileImage || null,
+            bio: user.bio || "",
+            profession: user.profession || "",
+            isPrivate: Boolean(user.isPrivate),
+            counts: {
+                posts: postCount,
+                loops: loopCount,
+                followers: followerIds.length,
+                following: followingIds.length
+            },
+            relationship: { isSelf, following: isFollowing, requested: isRequested },
+            posts: [],
+            loops: [],
+            saved: []
+        }
+
+        if (profile.isPrivate && !isSelf && !isFollowing) {
+            return res.status(200).json(profile)
+        }
+
+        const [posts, loops] = await Promise.all([
+            Post.find({ author: user._id, draft: false })
+                .sort({ createdAt: -1 })
+                .limit(60)
+                .populate("author", "name userName profileImage")
+                .populate("comments.author", "name userName profileImage")
+                .lean(),
+            Loop.find({ author: user._id })
+                .sort({ createdAt: -1 })
+                .limit(60)
+                .populate("author", "name userName profileImage")
+                .populate("comments.author", "name userName profileImage")
+                .lean()
+        ])
+        profile.posts = posts
+        profile.loops = loops
+
+        if (isSelf) {
+            const owner = await User.findById(req.userId).select("saved").lean()
+            if (owner?.saved?.length) {
+                profile.saved = await Post.find({ _id: { $in: owner.saved }, draft: false })
+                    .sort({ createdAt: -1 })
+                    .limit(60)
+                    .populate("author", "name userName profileImage")
+                    .populate("comments.author", "name userName profileImage")
+                    .lean()
+            }
+        }
+
+        return res.status(200).json(profile)
     } catch (error) {
         return sendServerError(res, error, "get-profile")
     }
