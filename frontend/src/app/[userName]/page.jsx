@@ -86,24 +86,24 @@ export default async function PublicUsernamePage({ params }) {
   }
 
   return (
-    <article className="mx-auto min-h-screen w-full max-w-5xl px-4 py-10 text-slate-900">
-      <header className="flex flex-col items-center gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-violet-950/10 sm:flex-row sm:items-start sm:p-10">
+    <article className="social-page mx-auto min-h-screen w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+      <header className="social-card flex flex-col items-center gap-6 rounded-3xl p-6 sm:flex-row sm:items-start sm:p-10">
         <img
-          className="h-28 w-28 rounded-full border-4 border-violet-100 object-cover sm:h-36 sm:w-36"
+          className="h-28 w-28 rounded-full border-4 border-violet-400/40 object-cover shadow-lg shadow-violet-950/30 sm:h-36 sm:w-36"
           src={profile.profileImage || '/favicon.png'}
           alt={`${profile.name}'s profile`}
         />
-        <div className="flex flex-1 flex-col items-center gap-3 text-center sm:items-start sm:text-left">
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-3 text-center sm:items-start sm:text-left">
           <div>
-            <h1 className="text-2xl font-bold">{profile.name}</h1>
-            <p className="text-slate-500">@{profile.userName}</p>
-            {profile.bio && <p className="mt-3 max-w-2xl whitespace-pre-wrap">{profile.bio}</p>}
+            <h1 className="text-2xl font-bold text-white">{profile.name}</h1>
+            <p className="text-slate-400">@{profile.userName}</p>
+            {profile.bio && <p className="mt-3 max-w-2xl whitespace-pre-wrap text-slate-200">{profile.bio}</p>}
           </div>
-          <dl className="flex flex-wrap justify-center gap-6 text-sm sm:justify-start">
-            <div><dt className="font-semibold">{profile.counts.posts}</dt><dd className="text-slate-500">Posts</dd></div>
-            <div><dt className="font-semibold">{profile.counts.loops}</dt><dd className="text-slate-500">Loops</dd></div>
-            <div><dt className="font-semibold">{profile.counts.followers}</dt><dd className="text-slate-500">Followers</dd></div>
-            <div><dt className="font-semibold">{profile.counts.following}</dt><dd className="text-slate-500">Following</dd></div>
+          <dl className="grid w-full grid-cols-4 gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center text-sm sm:max-w-xl">
+            <div><dt className="font-bold text-white">{profile.counts.posts}</dt><dd className="text-xs text-slate-400">Posts</dd></div>
+            <div><dt className="font-bold text-white">{profile.counts.loops}</dt><dd className="text-xs text-slate-400">Loops</dd></div>
+            <div><dt className="font-bold text-white">{profile.counts.followers}</dt><dd className="text-xs text-slate-400">Followers</dd></div>
+            <div><dt className="font-bold text-white">{profile.counts.following}</dt><dd className="text-xs text-slate-400">Following</dd></div>
           </dl>
           <PublicProfileActions
             userName={profile.userName}
@@ -114,7 +114,7 @@ export default async function PublicUsernamePage({ params }) {
       </header>
 
       {profile.isPrivate ? (
-        <p className="mt-10 rounded-2xl bg-slate-100 p-8 text-center font-semibold text-slate-700">
+        <p className="social-card mt-8 rounded-2xl p-8 text-center font-semibold text-slate-200">
           This account is private
         </p>
       ) : (

@@ -26,8 +26,8 @@ export default function PublicProfileTabs({
       aria-selected={activeTab === id}
       className={`border-b-2 px-4 py-3 font-semibold ${
         activeTab === id
-          ? 'border-violet-600 text-violet-700'
-          : 'border-transparent text-slate-500 hover:text-slate-800'
+          ? 'border-fuchsia-400 text-white'
+          : 'border-transparent text-slate-400 hover:text-white'
       }`}
       onClick={() => setActiveTab(id)}
     >
@@ -37,7 +37,7 @@ export default function PublicProfileTabs({
 
   return (
     <div className="mt-10">
-      <div className="flex justify-center border-b border-slate-200" role="tablist" aria-label="Profile content">
+      <div className="flex justify-center border-b border-white/10" role="tablist" aria-label="Profile content">
         {tabButton('posts', 'Posts')}
         {tabButton('loops', 'Loops')}
         {tabButton('youtube', 'YouTube')}
@@ -53,7 +53,7 @@ export default function PublicProfileTabs({
         {posts.length ? (
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
             {posts.map((post, index) => (
-              <li key={`${post.media}-${index}`} className="aspect-square overflow-hidden rounded-xl bg-slate-100">
+              <li key={`${post.media}-${index}`} className="aspect-square overflow-hidden rounded-xl bg-slate-900 ring-1 ring-white/10">
                 {post.mediaType === 'video' ? (
                   <video className="h-full w-full object-cover" src={post.media} muted playsInline preload="metadata" aria-label={post.altText || post.caption || `Post ${index + 1}`} />
                 ) : (
@@ -63,7 +63,7 @@ export default function PublicProfileTabs({
             ))}
           </ul>
         ) : (
-          <p className="rounded-xl bg-slate-100 p-6 text-slate-600">No public posts yet.</p>
+          <p className="rounded-xl border border-white/10 bg-white/[0.04] p-6 text-slate-300">No public posts yet.</p>
         )}
       </section>
 
@@ -77,13 +77,13 @@ export default function PublicProfileTabs({
         {loops.length ? (
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
             {loops.map((loop, index) => (
-              <li key={`${loop.media}-${index}`} className="aspect-square overflow-hidden rounded-xl bg-slate-100">
+              <li key={`${loop.media}-${index}`} className="aspect-square overflow-hidden rounded-xl bg-slate-900 ring-1 ring-white/10">
                 <img className="h-full w-full object-cover" src={loop.thumbnail} alt={loop.caption || `Loop ${index + 1}`} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="rounded-xl bg-slate-100 p-6 text-slate-600">No public loops yet.</p>
+          <p className="rounded-xl border border-white/10 bg-white/[0.04] p-6 text-slate-300">No public loops yet.</p>
         )}
       </section>
 
@@ -95,7 +95,7 @@ export default function PublicProfileTabs({
         hidden={activeTab !== 'youtube'}
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">{youtubeChannelTitle || 'YouTube'}</h2>
+          <h2 className="text-xl font-bold text-white">{youtubeChannelTitle || 'YouTube'}</h2>
           <div className="flex gap-2" role="group" aria-label="YouTube video type">
             {['videos', 'shorts'].map((tab) => (
               <button
@@ -103,7 +103,7 @@ export default function PublicProfileTabs({
                 type="button"
                 aria-pressed={youtubeTab === tab}
                 className={`rounded-full px-4 py-2 text-sm font-semibold ${
-                  youtubeTab === tab ? 'bg-violet-700 text-white' : 'bg-slate-100 text-slate-700'
+                  youtubeTab === tab                   ? 'bg-red-600 text-white' : 'bg-white/10 text-slate-200'
                 }`}
                 onClick={() => setYoutubeTab(tab)}
               >
@@ -112,13 +112,13 @@ export default function PublicProfileTabs({
             ))}
           </div>
         </div>
-        <p className="mb-4 text-sm text-slate-500">
+        <p className="mb-4 text-sm text-slate-400">
           Shorts are identified from video duration and the channel’s available aspect-ratio metadata.
         </p>
         {visibleYoutubeVideos.length ? (
           <ul className="grid gap-5 sm:grid-cols-2">
             {visibleYoutubeVideos.map((video) => (
-              <li key={video.videoId} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <li key={video.videoId} className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-lg shadow-black/20">
                 <iframe
                   className="aspect-video w-full"
                   src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}`}
@@ -131,7 +131,7 @@ export default function PublicProfileTabs({
                 <div className="p-4">
                   <h3 className="font-semibold">{video.title}</h3>
                   <a
-                    className="mt-2 inline-flex font-medium text-violet-700 underline"
+                    className="mt-2 inline-flex font-medium text-violet-300 underline"
                     href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -143,7 +143,7 @@ export default function PublicProfileTabs({
             ))}
           </ul>
         ) : (
-          <p className="rounded-xl bg-slate-100 p-6 text-slate-600">
+          <p className="rounded-xl border border-white/10 bg-white/[0.04] p-6 text-slate-300">
             {youtubeTab === 'shorts' ? 'No imported Shorts yet.' : 'No imported public videos yet.'}
           </p>
         )}

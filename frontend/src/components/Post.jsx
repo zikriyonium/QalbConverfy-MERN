@@ -16,7 +16,7 @@ import FollowButton from './FollowButton';
 import { useNavigate } from 'react-router-dom';
 import ReportButton from './ReportButton'
 import { FiShare2 } from 'react-icons/fi'
-function Post({ post }) {
+function Post({ post, onPostUpdate }) {
   const { userData } = useSelector(state => state.user)
   const { postData } = useSelector(state => state.post)
   const { socket } = useSelector(state => state.socket)
@@ -42,8 +42,10 @@ const dispatch=useDispatch()
     })
       const updatedPost=result.data
 
-      const updatedPosts=postData.map(p=>p._id==post._id?updatedPost:p)
-      dispatch(setPostData(updatedPosts))
+      if (Array.isArray(postData) && postData.some((item) => item._id === post._id)) {
+        dispatch(setPostData(postData.map((item) => item._id === post._id ? updatedPost : item)))
+      }
+      onPostUpdate?.(updatedPost)
     } catch (error) {
       console.log(error)
     }
@@ -54,8 +56,10 @@ const dispatch=useDispatch()
       const result=await axios.post(`${serverUrl}/api/post/comment/${post._id}`,{message},{withCredentials:true})
       const updatedPost=result.data
 
-      const updatedPosts=postData.map(p=>p._id==post._id?updatedPost:p)
-      dispatch(setPostData(updatedPosts))
+      if (Array.isArray(postData) && postData.some((item) => item._id === post._id)) {
+        dispatch(setPostData(postData.map((item) => item._id === post._id ? updatedPost : item)))
+      }
+      onPostUpdate?.(updatedPost)
     } catch (error) {
       console.log(error.response)
     }

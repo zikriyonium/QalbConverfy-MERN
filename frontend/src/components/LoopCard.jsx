@@ -14,7 +14,7 @@ import { setLoopData } from '../redux/loopSlice';
 import axios from 'axios';
 import { serverUrl } from '../config';
 import { IoSendSharp } from "react-icons/io5";
-function LoopCard({ loop }) {
+function LoopCard({ loop, onLoopUpdate }) {
     const videoRef = useRef()
 const [isPlaying,setIsPlaying]=useState(true)
 const [isMute,setIsMute]=useState(false)
@@ -62,6 +62,7 @@ const handleLike=async ()=>{
 
       const updatedLoops=loopData.map(p=>p._id==loop._id?updatedLoop:p)
       dispatch(setLoopData(updatedLoops))
+      onLoopUpdate?.(updatedLoop)
     } catch (error) {
       console.log(error)
     }
@@ -74,6 +75,7 @@ const handleLike=async ()=>{
 
       const updatedLoops=loopData.map(p=>p._id==loop._id?updatedLoop:p)
       dispatch(setLoopData(updatedLoops))
+      onLoopUpdate?.(updatedLoop)
       setMessage("")
     } catch (error) {
       console.log(error)
@@ -100,24 +102,20 @@ if(showComment){
 
 
     useEffect(() => {
+        const videoElement = videoRef.current
         const observer = new IntersectionObserver(([entry]) => {
-            const video = videoRef.current
             if (entry.isIntersecting) {
-                video.play()
+                videoElement?.play()
                 setIsPlaying(true)
             } else {
-                video.pause()
+                videoElement?.pause()
                 setIsPlaying(false)
             }
         }, { threshold: 0.6 })
-        if (videoRef.current) {
-            observer.observe(videoRef.current)
-        }
+        if (videoElement) observer.observe(videoElement)
 
         return ()=>{
-             if (videoRef.current) {
-            observer.unobserve(videoRef.current)
-        }
+            if (videoElement) observer.unobserve(videoElement)
         }
 
     }, [])
@@ -150,8 +148,8 @@ if(showComment){
 
     {loop.comments.length==0 && <div className='text-center text-white text-[20px] font-semibold mt-[50px]'>No Comments Yet</div>}
 
-{loop.comments?.map((com,index)=>(
-<div className='w-full  flex flex-col gap-[5px] border-b-[1px] border-gray-800 justify-center pb-[10px] mt-[10px]'>
+{loop.comments?.map((com)=>(
+<div key={com._id} className='w-full  flex flex-col gap-[5px] border-b-[1px] border-gray-800 justify-center pb-[10px] mt-[10px]'>
 <div className='flex justify-start items-center md:gap-[20px] gap-[10px]'>
           <div className='w-[30px] h-[30px] md:w-[40px] md:h-[40px] border-2 border-black rounded-full cursor-pointer overflow-hidden'>
             <img src={com.author?.profileImage || dp} alt="" className='w-full object-cover' />

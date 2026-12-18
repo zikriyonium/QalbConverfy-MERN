@@ -1,17 +1,25 @@
 import { useCallback, useEffect, useState } from 'react'
 import axios from 'axios'
 import { serverUrl } from '../config'
+import { useDispatch, useSelector } from 'react-redux'
+import { setUserData } from '../redux/userSlice'
 
 export default function AccountSafetySettings() {
+  const { userData } = useSelector((state) => state.user)
+  const dispatch = useDispatch()
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [isPrivate, setIsPrivate] = useState(false)
+  const [isPrivate, setIsPrivate] = useState(Boolean(userData?.isPrivate))
   const [youtubeStatus, setYoutubeStatus] = useState(null)
   const [youtubeVideos, setYoutubeVideos] = useState([])
   const [selectedYoutubeIds, setSelectedYoutubeIds] = useState([])
   const [nextYoutubePage, setNextYoutubePage] = useState(null)
   const [youtubePassword, setYoutubePassword] = useState('')
   const [youtubeLoading, setYoutubeLoading] = useState(false)
+
+  useEffect(() => {
+    setIsPrivate(Boolean(userData?.isPrivate))
+  }, [userData?.isPrivate])
 
   const loadYouTubeStatus = useCallback(async () => {
     try {
@@ -52,7 +60,8 @@ export default function AccountSafetySettings() {
   }
 
   const savePrivacy = async () => {
-    await run(() => axios.patch(`${serverUrl}/api/user/privacy`, { isPrivate }, { withCredentials: true }))
+    const result = await run(() => axios.patch(`${serverUrl}/api/user/privacy`, { isPrivate }, { withCredentials: true }))
+    if (result) dispatch(setUserData({ ...userData, isPrivate: result.isPrivate }))
   }
 
   const connectYouTube = async () => {
@@ -178,62 +187,77 @@ export default function AccountSafetySettings() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-xl rounded-2xl bg-white p-6 text-slate-900 shadow-xl">
-      <h1 className="mb-5 text-2xl font-bold">Privacy and account safety</h1>
-      {message && <p className="mb-3 rounded-lg bg-emerald-50 p-3 text-emerald-700" role="status" aria-live="polite">{message}</p>}
-      {error && <p className="mb-3 rounded-lg bg-red-50 p-3 text-red-700" role="alert" aria-live="assertive">{error}</p>}
-      <label className="mb-5 flex items-center justify-between gap-4">
-        <span>Private account</span>
-        <input type="checkbox" checked={isPrivate} onChange={(event) => setIsPrivate(event.target.checked)} />
-      </label>
-      <button className="mb-6 w-full rounded-xl bg-slate-900 px-4 py-3 text-white" onClick={savePrivacy}>Save privacy setting</button>
-      <button className="mb-3 w-full rounded-xl border border-slate-300 px-4 py-3" onClick={exportData}>Export my data</button>
-      <button className="mb-3 w-full rounded-xl border border-amber-500 px-4 py-3 text-amber-700" onClick={deactivate}>Deactivate account</button>
-      <button className="w-full rounded-xl bg-red-700 px-4 py-3 text-white" onClick={deleteAccount}>Permanently delete account</button>
+    <main className="social-page min-h-screen px-4 pb-28 pt-6 sm:px-8 sm:pt-10">
+      <div className="mx-auto w-full max-w-3xl">
+        <header className="mb-7">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-300">Settings</p>
+          <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">Privacy & account safety</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Manage your account controls and connected services.</p>
+        </header>
+        <section className="social-card rounded-3xl p-5 sm:p-7">
+          {message && <p className="mb-4 rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-3 text-sm text-emerald-200" role="status" aria-live="polite">{message}</p>}
+          {error && <p className="mb-4 rounded-xl border border-rose-300/20 bg-rose-500/10 p-3 text-sm text-rose-200" role="alert" aria-live="assertive">{error}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <div>
+              <p className="font-semibold text-white">Private account</p>
+              <p className="mt-1 text-sm text-slate-400">Only approved followers can see your posts.</p>
+            </div>
+            <input
+              type="checkbox"
+              aria-label="Private account"
+              checked={isPrivate}
+              onChange={(event) => setIsPrivate(event.target.checked)}
+              className="h-5 w-5 accent-violet-500"
+            />
+          </div>
+          <button className="social-primary mt-3 w-full rounded-xl px-4 py-3 font-semibold text-white" onClick={savePrivacy}>Save privacy setting</button>
 
-      <section className="mt-8 border-t border-slate-200 pt-6" aria-labelledby="youtube-settings-heading">
-        <h2 id="youtube-settings-heading" className="text-xl font-bold">YouTube channel</h2>
-        <p className="mt-2 text-sm text-slate-600">
-          Connect your own channel. Only selected public video metadata is imported; playback stays on YouTube.
-        </p>
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <h2 id="youtube-settings-heading" className="text-xl font-bold text-white">YouTube channel</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">
+              Connect your own channel. You choose which public videos to import, and playback stays on YouTube.
+            </p>
         {youtubeStatus?.connected ? (
           <>
-            <div className="mt-4 flex items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               {youtubeStatus.channelThumbnail && (
-                <img className="h-12 w-12 rounded-full object-cover" src={youtubeStatus.channelThumbnail} alt="" />
+                <img className="h-14 w-14 rounded-full border border-white/10 object-cover" src={youtubeStatus.channelThumbnail} alt="" />
               )}
-              <div>
-                <p className="font-semibold">{youtubeStatus.channelTitle}</p>
-                <p className="text-sm text-slate-500">{youtubeStatus.importedCount} imported videos</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-white">{youtubeStatus.channelTitle}</p>
+                <p className="mt-1 text-sm text-slate-400">{youtubeStatus.importedCount} public videos imported</p>
+                {youtubeStatus.lastSyncedAt && (
+                  <p className="mt-1 text-xs text-slate-500">Last refreshed {new Date(youtubeStatus.lastSyncedAt).toLocaleDateString()}</p>
+                )}
               </div>
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <button type="button" className="rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white disabled:opacity-60" onClick={() => previewYouTubeVideos()} disabled={youtubeLoading}>Preview public videos</button>
-              <button type="button" className="rounded-xl border border-violet-300 px-4 py-3 font-semibold text-violet-800 disabled:opacity-60" onClick={refreshYouTube} disabled={youtubeLoading}>Refresh imported videos</button>
-              <button type="button" className="rounded-xl border border-red-300 px-4 py-3 font-semibold text-red-700 disabled:opacity-60 sm:col-span-2" onClick={disconnectYouTube} disabled={youtubeLoading}>Disconnect YouTube</button>
+              <button type="button" className="social-primary rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-60" onClick={() => previewYouTubeVideos()} disabled={youtubeLoading}>Preview public videos</button>
+              <button type="button" className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-semibold text-slate-100 hover:bg-white/10 disabled:opacity-60" onClick={refreshYouTube} disabled={youtubeLoading}>Refresh imported videos</button>
+              <button type="button" className="rounded-xl border border-rose-300/30 bg-rose-500/5 px-4 py-3 font-semibold text-rose-200 hover:bg-rose-500/10 disabled:opacity-60 sm:col-span-2" onClick={disconnectYouTube} disabled={youtubeLoading}>Disconnect YouTube</button>
             </div>
             {youtubeVideos.length > 0 && (
               <>
                 <ul className="mt-5 grid gap-3 sm:grid-cols-2" aria-label="YouTube video import preview">
                   {youtubeVideos.map((video) => (
-                    <li key={video.videoId} className="flex items-start gap-3 rounded-xl border border-slate-200 p-3">
+                    <li key={video.videoId} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
                       <input
                         id={`youtube-${video.videoId}`}
                         type="checkbox"
                         checked={selectedYoutubeIds.includes(video.videoId)}
                         onChange={() => toggleYoutubeVideo(video.videoId)}
-                        className="mt-1"
+                        className="mt-1 h-4 w-4 accent-violet-500"
                       />
-                      <label htmlFor={`youtube-${video.videoId}`} className="flex min-w-0 cursor-pointer items-start gap-3">
-                        {video.thumbnailUrl && <img className="h-16 w-24 rounded-lg object-cover" src={video.thumbnailUrl} alt="" />}
-                        <span className="font-medium">{video.title}{video.isShort ? ' · Short' : ''}</span>
+                      <label htmlFor={`youtube-${video.videoId}`} className="flex min-w-0 cursor-pointer items-start gap-3 text-slate-100">
+                        {video.thumbnailUrl && <img className="h-16 w-24 shrink-0 rounded-lg object-cover" src={video.thumbnailUrl} alt="" />}
+                        <span className="min-w-0 text-sm font-medium">{video.title}{video.isShort ? ' · Short' : ''}</span>
                       </label>
                     </li>
                   ))}
                 </ul>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" className="rounded-xl bg-slate-900 px-4 py-3 font-semibold text-white disabled:opacity-60" onClick={importSelectedYouTubeVideos} disabled={youtubeLoading || selectedYoutubeIds.length === 0}>Import selected</button>
-                  {nextYoutubePage && <button type="button" className="rounded-xl border border-slate-300 px-4 py-3 font-semibold disabled:opacity-60" onClick={() => previewYouTubeVideos(nextYoutubePage)} disabled={youtubeLoading}>Load more</button>}
+                  <button type="button" className="social-primary rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-60" onClick={importSelectedYouTubeVideos} disabled={youtubeLoading || selectedYoutubeIds.length === 0}>Import selected ({selectedYoutubeIds.length})</button>
+                  {nextYoutubePage && <button type="button" className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-semibold text-slate-100 disabled:opacity-60" onClick={() => previewYouTubeVideos(nextYoutubePage)} disabled={youtubeLoading}>Load more</button>}
                 </div>
               </>
             )}
@@ -248,16 +272,27 @@ export default function AccountSafetySettings() {
                   autoComplete="current-password"
                   value={youtubePassword}
                   onChange={(event) => setYoutubePassword(event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"
+                  className="social-input mt-2 w-full rounded-xl px-4 py-3"
                 />
               </label>
             )}
-            <button type="button" className="mt-4 w-full rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 px-4 py-3 font-semibold text-white disabled:opacity-60" onClick={connectYouTube} disabled={youtubeLoading || !youtubeStatus || (youtubeStatus.requiresPassword && !youtubePassword)}>
+              <button type="button" className="social-primary mt-4 w-full rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-60" onClick={connectYouTube} disabled={youtubeLoading || !youtubeStatus || (youtubeStatus.requiresPassword && !youtubePassword)}>
               {youtubeLoading ? 'Connecting…' : 'Connect YouTube Channel'}
             </button>
+              <p className="mt-3 text-xs leading-relaxed text-slate-500">You can disconnect at any time. Disconnecting removes imported YouTube metadata from your profile.</p>
           </>
         )}
-      </section>
-    </section>
+          </div>
+
+          <div className="mt-8 border-t border-white/10 pt-6">
+              <h2 className="text-lg font-bold text-white">Your account data</h2>
+              <p className="mt-1 text-sm text-slate-400">Download or manage your QalbConverfy account.</p>
+              <button className="mt-4 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-medium text-slate-100 hover:bg-white/10" onClick={exportData}>Export my data</button>
+              <button className="mt-2 w-full rounded-xl border border-amber-300/30 bg-amber-500/5 px-4 py-3 font-medium text-amber-200 hover:bg-amber-500/10" onClick={deactivate}>Deactivate account</button>
+              <button className="mt-2 w-full rounded-xl border border-rose-300/30 bg-rose-500/5 px-4 py-3 font-medium text-rose-200 hover:bg-rose-500/10" onClick={deleteAccount}>Permanently delete account</button>
+          </div>
+        </section>
+      </div>
+    </main>
   )
 }
