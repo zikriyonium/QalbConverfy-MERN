@@ -1,5 +1,6 @@
 export const getAuthCookieOptions = (environment = process.env) => {
-    const sameSite = environment.AUTH_COOKIE_SAME_SITE === "none" ? "none" : "strict"
+    const sameSite = environment.AUTH_COOKIE_SAME_SITE
+        || (environment.NODE_ENV === "production" ? "none" : "strict")
 
     return {
         httpOnly: true,

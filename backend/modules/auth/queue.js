@@ -2,7 +2,10 @@ import { Queue } from "bullmq"
 import { redisClient } from "../../shared/redis.js"
 import { sendEmail } from "../../config/Mail.js"
 
-export const emailQueue = redisClient
+export const isEmailQueueEnabled = (environment = process.env) =>
+    environment.EMAIL_QUEUE_ENABLED === "true"
+
+export const emailQueue = redisClient && isEmailQueueEnabled()
     ? new Queue("qalb-email", { connection: redisClient.duplicate() })
     : null
 

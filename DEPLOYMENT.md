@@ -1,15 +1,17 @@
 # Render and Vercel deployment
 
-The app is split into a Next.js frontend on Vercel and an Express API plus
-email worker on Render. MongoDB is hosted separately on MongoDB Atlas.
+The app is split into a Next.js frontend on Vercel and an Express API on
+Render. MongoDB is hosted on MongoDB Atlas and Redis-compatible sessions use
+Upstash. On Render Free, transactional email is sent inline by the API; no
+separate worker or managed Render Redis service is required.
 
 ## 1. Configure Render
 
 1. In Render, create a **Blueprint** from this repository and select `main`.
-   Render reads the root `render.yaml` and creates the API, Redis-compatible
-   Key Value instance, and email worker.
+   Render reads the root `render.yaml` and creates the API service.
 2. Provide these values when prompted:
    - `MONGODB_URL`: the MongoDB Atlas connection string.
+   - `REDIS_URL`: the Upstash Redis `rediss://` connection URL.
    - `FRONTEND_ORIGIN`: the exact production Vercel origin, without a trailing
      slash (update it after the first Vercel deploy if needed).
    - `BREVO_API_KEY` and the verified `BREVO_SENDER_EMAIL`.
@@ -18,8 +20,9 @@ email worker on Render. MongoDB is hosted separately on MongoDB Atlas.
 3. Render generates `JWT_SECRET` automatically. Keep all credentials in the
    Render environment settings, never in Git.
 
-The Blueprint uses paid Render plans for the API, worker, and Key Value
-service. Review Render's current pricing before confirming resource creation.
+`EMAIL_QUEUE_ENABLED` is false so Brevo sends happen inside the API request.
+Do not enable it unless a separate BullMQ worker is deployed. Render Free
+services may sleep while idle; the first request can take time to wake up.
 
 ## 2. Configure Vercel
 
@@ -48,5 +51,5 @@ their DNS records before switching traffic.
 - Restrict MongoDB Atlas network access to Render's outbound IPs where
   practical, and keep MongoDB and Redis credentials out of frontend settings.
 
-Vercel hosts the frontend only; it does not replace the Render API, worker,
-MongoDB Atlas, or Redis services.
+Vercel hosts the frontend only; it does not replace the Render API, MongoDB
+Atlas, or Upstash Redis services.

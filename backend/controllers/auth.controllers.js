@@ -98,7 +98,7 @@ export const signIn = async (req, res) => {
 export const signOut = async (req, res) => {
     try {
         await incrementSessionVersion(req.userId)
-        res.clearCookie("token", cookieOptions)
+        res.clearCookie("token", getAuthCookieOptions())
         return res.status(200).json({ message: "Signed out" })
     } catch (error) {
         return sendServerError(res, error, "signout")

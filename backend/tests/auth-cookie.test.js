@@ -13,8 +13,7 @@ test("auth cookies default to strict same-site outside production", () => {
 
 test("cross-site auth cookies remain secure", () => {
     assert.deepEqual(getAuthCookieOptions({
-        NODE_ENV: "production",
-        AUTH_COOKIE_SAME_SITE: "none"
+        NODE_ENV: "production"
     }), {
         httpOnly: true,
         secure: true,
