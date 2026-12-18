@@ -28,6 +28,17 @@ passwords, OTPs, or internal stack traces.
 - `GET /api/post/trending`
 - `GET /api/post/explore`
 
+## Public profiles
+
+- `GET /api/public/users/:userName` — case-insensitive, rate-limited, and
+  available without login. Returns only name, username, profile image, bio,
+  privacy state, counts, relationship booleans for an authenticated viewer,
+  and up to 60 public posts and loops. Private accounts return counts and
+  profile summary only; blocked authenticated viewers receive `404`.
+- `POST|DELETE /api/user/follow-by-username/:userName` — authenticated and
+  rate-limited follow/unfollow or follow-request/cancel action. No user ID is
+  included in the public profile payload.
+
 ## Safety and account
 
 - `POST /api/safety/report`

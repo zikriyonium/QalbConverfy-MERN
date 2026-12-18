@@ -8,6 +8,7 @@ import Conversation from "../models/conversation.model.js"
 import Notification from "../models/notification.model.js"
 import { getAuthCookieOptions } from "../config/authCookie.js"
 import Letter from "../models/letter.model.js"
+import { serializePublicProfile } from "../modules/users/public-profile.js"
 import {
     getNotificationsForUser,
     markUserNotificationsAsRead,
@@ -86,6 +87,65 @@ export const getProfile = async (req, res) => {
     }
 }
 
+export const getPublicProfile = async (req, res) => {
+    try {
+        const user = await User.findOne({
+            userName: new RegExp(`^${escapeRegex(req.params.userName)}$`, "i")
+        })
+            .select("name userName profileImage bio isPrivate followers following +accountStatus +blockedUsers +followRequests")
+            .lean()
+
+        if (!user || (user.accountStatus && user.accountStatus !== "active")) {
+            return res.status(404).json({ message: "User not found" })
+        }
+
+        if (req.userId) {
+            const blocked = await User.exists({
+                $or: [
+                    { _id: req.userId, blockedUsers: user._id },
+                    { _id: user._id, blockedUsers: req.userId }
+                ]
+            })
+            if (blocked) {
+                return res.status(404).json({ message: "User not found" })
+            }
+        }
+
+        const [postCount, loopCount] = await Promise.all([
+            Post.countDocuments({ author: user._id, draft: false }),
+            Loop.countDocuments({ author: user._id })
+        ])
+
+        let posts = []
+        let loops = []
+        if (!user.isPrivate) {
+            [posts, loops] = await Promise.all([
+                Post.find({ author: user._id, draft: false })
+                    .select("media mediaType caption createdAt mediaItems")
+                    .sort({ createdAt: -1, _id: -1 })
+                    .limit(60)
+                    .lean(),
+                Loop.find({ author: user._id })
+                    .select("media caption createdAt thumbnails")
+                    .sort({ createdAt: -1, _id: -1 })
+                    .limit(60)
+                    .lean()
+            ])
+        }
+
+        return res.status(200).json(serializePublicProfile({
+            user,
+            postCount,
+            loopCount,
+            posts,
+            loops,
+            viewerId: req.userId
+        }))
+    } catch (error) {
+        return sendServerError(res, error, "get-public-profile")
+    }
+}
+
 export const follow = async (req, res) => {
     try {
         const targetUserId = req.params.targetUserId
@@ -150,6 +210,22 @@ export const follow = async (req, res) => {
         })
     } catch (error) {
         return sendServerError(res, error, "follow-user")
+    }
+}
+
+export const followByUsername = async (req, res) => {
+    try {
+        const user = await User.findOne({
+            userName: new RegExp(`^${escapeRegex(req.params.userName)}$`, "i")
+        }).select("_id")
+        if (!user) {
+            return res.status(404).json({ message: "User not found" })
+        }
+
+        req.params.targetUserId = user._id.toString()
+        return follow(req, res)
+    } catch (error) {
+        return sendServerError(res, error, "follow-user-by-username")
     }
 }
 

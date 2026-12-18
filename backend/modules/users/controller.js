@@ -1,10 +1,12 @@
 export {
     editProfile,
     follow,
+    followByUsername,
     followingList,
     getAllNotifications,
     getCurrentUser,
     getProfile,
+    getPublicProfile,
     markAsRead,
     search,
     suggestedUsers,

@@ -6,7 +6,7 @@ import cors from "cors"
 import helmet from "helmet"
 import multer from "multer"
 import authRouter from "./modules/auth/routes.js"
-import userRouter from "./modules/users/routes.js"
+import userRouter, { publicUserRouter } from "./modules/users/routes.js"
 import postRouter from "./modules/posts/routes.js"
 import loopRouter from "./modules/loops/routes.js"
 import storyRouter from "./modules/stories/routes.js"
@@ -37,6 +37,7 @@ app.use(originGuard)
 app.use("/api", apiLimiter)
 
 app.use("/api/auth", authRouter)
+app.use("/api/public/users", publicUserRouter)
 app.use("/api/user", userRouter)
 app.use("/api/post", postRouter)
 app.use("/api/loop", loopRouter)

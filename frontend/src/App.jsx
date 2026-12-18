@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import SignUp from './legacy-pages/SignUp'
 import SignIn from './legacy-pages/SignIn'
 import ForgotPassword from './legacy-pages/ForgotPassword'
@@ -58,6 +58,17 @@ function EmailVerificationRoute() {
   )
 }
 
+function SignInRoute() {
+  const { userData } = useSelector(state => state.user)
+  const { search } = useLocation()
+  const returnTo = new URLSearchParams(search).get('returnTo')
+  const safeReturnTo = returnTo && /^\/[a-zA-Z0-9._-]{1,30}$/.test(returnTo)
+    ? returnTo
+    : '/'
+
+  return userData ? <Navigate to={safeReturnTo} replace /> : <SignIn />
+}
+
 function UsernameProfileRoute({ userData }) {
   const { userName } = useParams()
   if (!userData) {
@@ -110,7 +121,7 @@ socket?.on("newNotification",(noti)=>{
   return (
     <Routes>
       <Route path='/signup' element={!userData?<SignUp/>:<Navigate to={"/"}/>}/>
-       <Route path='/signin' element={!userData?<SignIn/>:<Navigate to={"/"}/>}/>
+       <Route path='/signin' element={<SignInRoute />}/>
         <Route path='/' element={userData?<Home/>:<Navigate to={"/signin"}/>}/>
        <Route path='/forgot-password' element={!userData?<ForgotPassword/>:<Navigate to={"/"}/>}/>
        <Route path='/verify-email' element={userData?<EmailVerificationRoute/>:<Navigate to={"/signin"}/>}/>

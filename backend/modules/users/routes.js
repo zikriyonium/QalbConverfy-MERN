@@ -2,9 +2,11 @@ import express from "express"
 import {
     editProfile,
     follow,
+    followByUsername,
     followingList,
     getCurrentUser,
     getProfile,
+    getPublicProfile,
     search,
     suggestedUsers,
     setPrivateAccount,
@@ -23,7 +25,8 @@ import { getAllNotifications, markAsRead } from "../notifications/controller.js"
 import isAuth from "../../middlewares/isAuth.js"
 import { imageUpload, validateImageUpload } from "../../middlewares/multer.js"
 import { validateBody, validateParams, validateQuery } from "../../middlewares/validate.js"
-import { authLimiter } from "../../middlewares/rateLimit.js"
+import { authLimiter, publicProfileLimiter } from "../../middlewares/rateLimit.js"
+import optionalAuth from "../../middlewares/optionalAuth.js"
 import {
     editProfileSchema,
     consentSchema,
@@ -41,12 +44,22 @@ import {
 import { z } from "zod"
 
 const userRouter = express.Router()
+export const publicUserRouter = express.Router()
 
+publicUserRouter.get(
+    "/:userName",
+    publicProfileLimiter,
+    optionalAuth,
+    validateParams(userNameParamsSchema),
+    getPublicProfile
+)
 userRouter.get("/current", isAuth, getCurrentUser)
 userRouter.get("/suggested", isAuth, suggestedUsers)
 userRouter.get("/getProfile/:userName", isAuth, validateParams(userNameParamsSchema), getProfile)
 userRouter.post("/follow/:targetUserId", isAuth, validateParams(targetUserParamsSchema), follow)
 userRouter.delete("/follow/:targetUserId", isAuth, validateParams(targetUserParamsSchema), follow)
+userRouter.post("/follow-by-username/:userName", isAuth, authLimiter, validateParams(userNameParamsSchema), followByUsername)
+userRouter.delete("/follow-by-username/:userName", isAuth, authLimiter, validateParams(userNameParamsSchema), followByUsername)
 userRouter.get("/followingList", isAuth, followingList)
 userRouter.get("/search", isAuth, validateQuery(searchSchema), search)
 userRouter.get("/getAllNotifications", isAuth, getAllNotifications)
