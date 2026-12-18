@@ -92,7 +92,6 @@ postSchema.index({ createdAt: -1 })
 postSchema.index({ author: 1, createdAt: -1 })
 postSchema.index({ hashtags: 1, createdAt: -1 })
 postSchema.index({ draft: 1, author: 1, createdAt: -1 })
-postSchema.index({ views: -1, likes: -1, createdAt: -1 })
 postSchema.index(
     { caption: "text", hashtags: "text", "location.name": "text" },
     { weights: { hashtags: 5, caption: 3, "location.name": 2 }, name: "post_content_search_text" }

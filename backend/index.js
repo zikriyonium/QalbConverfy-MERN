@@ -24,11 +24,16 @@ import { sanitizeRequest } from "./middlewares/sanitize.js"
 import { connectRedis, redisClient } from "./shared/redis.js"
 import mongoose from "mongoose"
 import { initializeSocketAdapter } from "./socket.js"
+import { dropUnsupportedPostIndex } from "./modules/posts/migrations.js"
 
 const port = process.env.PORT || 5000
 const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
     .split(",")
     .map((origin) => origin.trim())
+
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1)
+}
 
 app.use(helmet())
 app.use(cors({ origin: allowedOrigins, credentials: true }))
@@ -97,6 +102,13 @@ const startServer = async () => {
         }
         await connectRedis()
         await connectDb()
+        const removedUnsupportedIndex = await dropUnsupportedPostIndex()
+        if (removedUnsupportedIndex) {
+            console.warn(JSON.stringify({
+                level: "warn",
+                event: "removed-unsupported-post-index"
+            }))
+        }
         await initializeSocketAdapter()
         server.listen(port, () => {
             console.log(`Server started on port ${port}`)
