@@ -1,6 +1,6 @@
 import axios from 'axios'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { FiBookmark, FiGrid, FiLink, FiPlay, FiSettings, FiShare2, FiYoutube } from 'react-icons/fi'
+import { FiBookmark, FiGrid, FiLink, FiLogOut, FiPlay, FiSettings, FiShare2, FiYoutube } from 'react-icons/fi'
 import { MdOutlineKeyboardBackspace } from 'react-icons/md'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -11,8 +11,17 @@ import LoopCard from '../components/LoopCard'
 import Nav from '../components/Nav'
 import Post from '../components/Post'
 import { setSelectedUser } from '../redux/messageSlice'
+import { setLoopData } from '../redux/loopSlice'
 import { setPostData } from '../redux/postSlice'
-import { setProfileData, setUserData } from '../redux/userSlice'
+import { setCurrentUserStory, setStoryData, setStoryList } from '../redux/storySlice'
+import {
+    setFollowing,
+    setNotificationData,
+    setProfileData,
+    setSearchData,
+    setSuggestedUsers,
+    setUserData
+} from '../redux/userSlice'
 
 const isValidVideoId = (videoId) => /^[A-Za-z0-9_-]{11}$/.test(videoId || '')
 const recordId = (record) => (typeof record === 'string' ? record : record?._id)
@@ -26,6 +35,7 @@ function Profile() {
     const [activeTab, setActiveTab] = useState('posts')
     const [profileLoading, setProfileLoading] = useState(true)
     const [profileError, setProfileError] = useState(false)
+    const [loggingOut, setLoggingOut] = useState(false)
     const [notice, setNotice] = useState('')
     const [selectedContent, setSelectedContent] = useState(null)
     const [publicProfile, setPublicProfile] = useState(null)
@@ -159,11 +169,27 @@ function Profile() {
     }, [selectedContent])
 
     const handleLogOut = async () => {
+        if (loggingOut) return
+        setLoggingOut(true)
+        setNotice('')
         try {
             await axios.post(`${serverUrl}/api/auth/signout`, {}, { withCredentials: true })
             dispatch(setUserData(null))
-        } catch {
-            setNotice('Unable to sign out right now. Please try again.')
+            dispatch(setProfileData(null))
+            dispatch(setSuggestedUsers(null))
+            dispatch(setSearchData(null))
+            dispatch(setFollowing([]))
+            dispatch(setNotificationData([]))
+            dispatch(setPostData([]))
+            dispatch(setLoopData([]))
+            dispatch(setStoryData([]))
+            dispatch(setStoryList([]))
+            dispatch(setCurrentUserStory(null))
+            navigate('/signin', { replace: true })
+        } catch (error) {
+            setNotice(error.response?.data?.message || 'Unable to sign out right now. Please try again.')
+        } finally {
+            setLoggingOut(false)
         }
     }
 
@@ -223,6 +249,18 @@ function Profile() {
                 <button className="social-primary rounded-xl px-5 py-3 font-semibold text-white" onClick={() => handleProfile()}>
                     Try again
                 </button>
+                {userData && (
+                    <button
+                        type="button"
+                        className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-3 font-semibold text-slate-200 disabled:opacity-60"
+                        onClick={handleLogOut}
+                        disabled={loggingOut}
+                    >
+                        <FiLogOut aria-hidden="true" />
+                        {loggingOut ? 'Signing out…' : 'Log out'}
+                    </button>
+                )}
+                {notice && <p className="text-sm text-rose-300" role="alert">{notice}</p>}
             </main>
         )
     }
@@ -259,17 +297,28 @@ function Profile() {
                         <p className="text-xs text-slate-500">Profile</p>
                     </div>
                     {isOwnProfile ? (
-                        <button
-                            type="button"
-                            aria-label="Account safety and YouTube settings"
-                            className="grid h-10 w-10 place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
-                            onClick={() => navigate('/account/safety')}
-                        >
-                            <FiSettings className="h-5 w-5" />
-                        </button>
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                aria-label="Account safety and YouTube settings"
+                                className="grid h-10 w-10 place-items-center rounded-xl text-slate-300 hover:bg-white/10 hover:text-white"
+                                onClick={() => navigate('/account/safety')}
+                            >
+                                <FiSettings aria-hidden="true" className="h-5 w-5" />
+                            </button>
+                            <button
+                                type="button"
+                                className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-60"
+                                onClick={handleLogOut}
+                                disabled={loggingOut}
+                            >
+                                <FiLogOut aria-hidden="true" className="h-4 w-4" />
+                                {loggingOut ? 'Signing out…' : 'Log out'}
+                            </button>
+                        </div>
                     ) : userData ? (
-                        <button type="button" className="rounded-full px-3 py-2 text-sm font-medium text-slate-400 hover:text-white" onClick={handleLogOut}>
-                            Log out
+                        <button type="button" className="rounded-xl px-3 py-2 text-sm font-medium text-slate-400 hover:bg-white/10 hover:text-white disabled:opacity-60" onClick={handleLogOut} disabled={loggingOut}>
+                            {loggingOut ? 'Signing out…' : 'Log out'}
                         </button>
                     ) : (
                         <button type="button" className="social-primary rounded-xl px-4 py-2 text-sm font-semibold text-white" onClick={() => navigate(`/signin?returnTo=/${encodeURIComponent(profileData?.userName || userName)}`)}>

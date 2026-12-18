@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import ClientShell from '../client-shell'
 import PublicProfileActions from '../../components/PublicProfileActions'
 import PublicProfileTabs from '../../components/PublicProfileTabs'
+import { normalizeApiUrl } from '../../config'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,25 +17,52 @@ const reservedPaths = new Set([
 
 const isReservedPath = (userName) => reservedPaths.has(userName.toLowerCase())
 
+const unavailableProfile = { unavailable: true }
+
 const getPublicProfile = cache(async (userName) => {
-  const apiOrigin = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/+$/, '')
-  const token = (await cookies()).get('token')?.value
-  const response = await fetch(
-    `${apiOrigin}/api/public/users/${encodeURIComponent(userName)}`,
-    {
-      cache: 'no-store',
-      headers: token ? { cookie: `token=${encodeURIComponent(token)}` } : undefined
+  const configuredOrigin = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL)
+  if (!configuredOrigin && process.env.NODE_ENV === 'production') {
+    console.error(JSON.stringify({
+      level: 'error',
+      event: 'public-profile-fetch-failed',
+      reason: 'api-origin-missing'
+    }))
+    return unavailableProfile
+  }
+
+  try {
+    const apiOrigin = (configuredOrigin || 'http://localhost:5000').replace(/\/+$/, '')
+    const token = (await cookies()).get('token')?.value
+    const response = await fetch(
+      `${apiOrigin}/api/public/users/${encodeURIComponent(userName)}`,
+      {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+        headers: token ? { cookie: `token=${encodeURIComponent(token)}` } : undefined
+      }
+    )
+
+    if (response.status === 400 || response.status === 404) {
+      return null
     }
-  )
+    if (!response.ok) {
+      console.error(JSON.stringify({
+        level: 'warn',
+        event: 'public-profile-fetch-failed',
+        status: response.status
+      }))
+      return unavailableProfile
+    }
 
-  if (response.status === 400 || response.status === 404) {
-    return null
+    return await response.json()
+  } catch (error) {
+    console.error(JSON.stringify({
+      level: 'warn',
+      event: 'public-profile-fetch-failed',
+      error: error instanceof Error ? error.name : 'UnknownError'
+    }))
+    return unavailableProfile
   }
-  if (!response.ok) {
-    throw new Error(`Public profile request failed with status ${response.status}`)
-  }
-
-  return response.json()
 })
 
 export async function generateMetadata({ params }) {
@@ -44,6 +72,12 @@ export async function generateMetadata({ params }) {
   }
 
   const profile = await getPublicProfile(userName)
+  if (profile?.unavailable) {
+    return {
+      title: 'Profile temporarily unavailable | QalbConverfy',
+      robots: { index: false, follow: false }
+    }
+  }
   if (!profile) {
     return {
       title: 'Profile not found | QalbConverfy',
@@ -81,6 +115,27 @@ export default async function PublicUsernamePage({ params }) {
   }
 
   const profile = await getPublicProfile(userName)
+  if (profile?.unavailable) {
+    return (
+      <section className="social-page flex min-h-[70vh] flex-col items-center justify-center gap-4 px-4 text-center">
+        <h1 className="text-xl font-semibold text-white">Profile is temporarily unavailable</h1>
+        <p className="max-w-md text-sm text-slate-400">
+          We couldn’t reach the profile service. Your profile link is still valid; please try again shortly.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <a
+            className="social-primary rounded-xl px-5 py-3 font-semibold text-white"
+            href={`/${encodeURIComponent(userName)}`}
+          >
+            Try again
+          </a>
+          <a className="rounded-xl border border-white/15 px-5 py-3 font-semibold text-slate-200" href="/">
+            Home
+          </a>
+        </div>
+      </section>
+    )
+  }
   if (!profile) {
     notFound()
   }

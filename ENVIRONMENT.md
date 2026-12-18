@@ -32,7 +32,7 @@ Never commit `.env` or print secret values.
 
 ## Frontend
 
-- `NEXT_PUBLIC_API_URL`
+- `NEXT_PUBLIC_API_URL` — backend base URL for Next.js/Vercel. Set it to the Render service origin, without an `/api` path, then redeploy the frontend.
 - `VITE_API_URL` for legacy Vite compatibility
 
 Rotate any credential that was ever exposed in a source file or chat. Use
