@@ -33,7 +33,11 @@ export const uploadPost = async (req, res) => {
             return res.status(400).json({ message: "Media is required" })
         }
 
-        const { caption, mediaType, altText, location, draft, hashtags, pollQuestion, pollOptions } = req.body
+        const {
+            caption, mediaType, altText, location, draft, hashtags, pollQuestion, pollOptions,
+            zubaanOriginalLanguage, zubaanHindi, zubaanHinglish, zubaanUrdu,
+            aiGenerated, originalCredit
+        } = req.body
         const actualMediaType = req.file.mimetype.startsWith("video/") ? "video" : "image"
         if (mediaType !== actualMediaType) {
             await rm(req.file.path, { force: true })
@@ -60,6 +64,17 @@ export const uploadPost = async (req, res) => {
             ,poll: pollQuestion && parsedOptions.length >= 2 ? {
                 question: pollQuestion,
                 options: parsedOptions.map((text) => ({ text, voters: [] }))
+            } : undefined,
+            zubaan: zubaanOriginalLanguage ? {
+                originalLanguage: zubaanOriginalLanguage,
+                hindi: zubaanHindi,
+                hinglish: zubaanHinglish,
+                urdu: zubaanUrdu
+            } : undefined,
+            asliBadge: aiGenerated || originalCredit ? {
+                enabled: true,
+                aiGenerated: Boolean(aiGenerated),
+                originalCredit
             } : undefined
         })
         await addPostToProfile(req.userId, post._id)

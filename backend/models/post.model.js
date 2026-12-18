@@ -40,6 +40,17 @@ const postSchema = new mongoose.Schema({
         type:Boolean,
         default:false
     },
+    zubaan:{
+        originalLanguage:{ type:String, enum:["hi","hinglish","ur","en","other"], default:"hinglish" },
+        hindi:{ type:String, maxLength:2200 },
+        hinglish:{ type:String, maxLength:2200 },
+        urdu:{ type:String, maxLength:2200 }
+    },
+    asliBadge:{
+        enabled:{ type:Boolean, default:false },
+        aiGenerated:{ type:Boolean, default:false },
+        originalCredit:{ type:String, maxLength:500 }
+    },
     poll:{
         question:{ type:String, maxLength:500 },
         options:[{

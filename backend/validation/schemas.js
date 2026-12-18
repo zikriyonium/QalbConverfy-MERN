@@ -49,6 +49,12 @@ export const postUploadSchema = z.object({
     hashtags: z.string().max(500).optional(),
     pollQuestion: z.string().max(500).optional(),
     pollOptions: z.string().max(1500).optional()
+    ,zubaanOriginalLanguage: z.enum(["hi","hinglish","ur","en","other"]).optional(),
+    zubaanHindi: z.string().max(2200).optional(),
+    zubaanHinglish: z.string().max(2200).optional(),
+    zubaanUrdu: z.string().max(2200).optional(),
+    aiGenerated: z.enum(["true","false"]).optional().transform((value) => value === "true"),
+    originalCredit: z.string().max(500).optional()
 })
 export const signedUploadSchema = z.object({
     mediaType: z.enum(["image", "video"])
@@ -141,6 +147,29 @@ export const privacySchema = z.object({
 
 export const followRequestSchema = z.object({
     accept: z.boolean()
+})
+
+export const closeFriendSchema = z.object({
+    targetUserId: objectId
+})
+export const sukoonSchema = z.object({
+    enabled: z.boolean(),
+    dailyMinutes: z.number().int().min(1).max(1440)
+})
+export const zubaanSchema = z.object({
+    originalLanguage: z.enum(["hi", "hinglish", "ur", "en", "other"]),
+    hindi: z.string().max(2200).optional(),
+    hinglish: z.string().max(2200).optional(),
+    urdu: z.string().max(2200).optional()
+})
+export const asliSchema = z.object({
+    aiGenerated: z.boolean(),
+    originalCredit: z.string().trim().max(500).optional()
+})
+export const letterSchema = z.object({
+    recipientId: objectId,
+    message: z.string().trim().min(1).max(10000),
+    deliverAt: z.coerce.date().refine((date) => date.getTime() > Date.now(), "Delivery must be in the future")
 })
 
 export const messageEditSchema = z.object({

@@ -93,6 +93,11 @@ const userSchema=new mongoose.Schema({
             end:{ type:String, maxLength:5 }
         }
     },
+    closeFriends:[{ type:mongoose.Schema.Types.ObjectId, ref:"User" }],
+    sukoonMode:{
+        enabled:{ type:Boolean, default:false },
+        dailyMinutes:{ type:Number, min:1, max:1440, default:30 }
+    },
     followers:[
     {  type:mongoose.Schema.Types.ObjectId,
         ref:"User"

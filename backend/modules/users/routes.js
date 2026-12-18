@@ -13,7 +13,11 @@ import {
     exportAccount,
     deactivateAccount,
     deleteAccount
-    ,updateNotificationPreferences
+    ,updateNotificationPreferences,
+    closeFriend,
+    updateSukoonMode,
+    createDilSeLetter,
+    getQalbCard
 } from "./controller.js"
 import { getAllNotifications, markAsRead } from "../notifications/controller.js"
 import isAuth from "../../middlewares/isAuth.js"
@@ -27,6 +31,8 @@ import {
     markAsReadSchema,
     privacySchema,
     notificationPreferencesSchema,
+    closeFriendSchema,
+    sukoonSchema,
     searchSchema,
     targetUserParamsSchema,
     userNameParamsSchema
@@ -46,6 +52,11 @@ userRouter.get("/getAllNotifications", isAuth, getAllNotifications)
 userRouter.post("/markAsRead", isAuth, validateBody(markAsReadSchema), markAsRead)
 userRouter.patch("/privacy", isAuth, authLimiter, validateBody(privacySchema), setPrivateAccount)
 userRouter.patch("/notification-preferences", isAuth, authLimiter, validateBody(notificationPreferencesSchema), updateNotificationPreferences)
+userRouter.post("/close-friends/:targetUserId", isAuth, authLimiter, validateParams(closeFriendSchema), closeFriend)
+userRouter.delete("/close-friends/:targetUserId", isAuth, validateParams(closeFriendSchema), closeFriend)
+userRouter.patch("/sukoon", isAuth, authLimiter, validateBody(sukoonSchema), updateSukoonMode)
+userRouter.post("/letters", isAuth, authLimiter, validateBody(letterSchema), createDilSeLetter)
+userRouter.get("/card/:userName", validateParams(userNameParamsSchema), getQalbCard)
 userRouter.post("/followRequests/:requesterId", isAuth, authLimiter, validateParams(z.object({ requesterId: z.string().regex(/^[a-f\d]{24}$/i) })), validateBody(followRequestSchema), respondToFollowRequest)
 userRouter.post("/consent", isAuth, authLimiter, validateBody(consentSchema), saveConsent)
 userRouter.get("/export", isAuth, exportAccount)

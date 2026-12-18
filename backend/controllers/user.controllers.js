@@ -7,6 +7,7 @@ import Message from "../models/message.model.js"
 import Conversation from "../models/conversation.model.js"
 import Notification from "../models/notification.model.js"
 import { getAuthCookieOptions } from "../config/authCookie.js"
+import Letter from "../models/letter.model.js"
 import {
     getNotificationsForUser,
     markUserNotificationsAsRead,
@@ -205,20 +206,6 @@ export const respondToFollowRequest = async (req, res) => {
             return res.status(404).json({ message: "Follow request not found" })
         }
 
-        export const updateNotificationPreferences = async (req, res) => {
-            try {
-                const user = await User.findByIdAndUpdate(
-                    req.userId,
-                    { $set: { notificationPreferences: req.body } },
-                    { new: true, runValidators: true }
-                )
-                if (!user) return res.status(404).json({ message: "User not found" })
-                return res.status(200).json({ notificationPreferences: user.notificationPreferences })
-            } catch (error) {
-                return sendServerError(res, error, "update-notification-preferences")
-            }
-        }
-
         owner.followRequests = owner.followRequests.filter((id) => id.toString() !== requesterId)
         if (req.body.accept) {
             owner.followers = owner.followers || []
@@ -232,6 +219,81 @@ export const respondToFollowRequest = async (req, res) => {
         return res.status(200).json({ accepted: Boolean(req.body.accept) })
     } catch (error) {
         return sendServerError(res, error, "respond-follow-request")
+    }
+}
+
+export const updateNotificationPreferences = async (req, res) => {
+    try {
+        const user = await User.findByIdAndUpdate(
+            req.userId,
+            { $set: { notificationPreferences: req.body } },
+            { new: true, runValidators: true }
+        )
+        if (!user) return res.status(404).json({ message: "User not found" })
+        return res.status(200).json({ notificationPreferences: user.notificationPreferences })
+    } catch (error) {
+        return sendServerError(res, error, "update-notification-preferences")
+    }
+}
+
+export const closeFriend = async (req, res) => {
+    try {
+        const user = await User.findById(req.userId)
+        if (!user) return res.status(404).json({ message: "User not found" })
+        const targetId = req.params.targetUserId
+        const exists = user.closeFriends.some((id) => id.toString() === targetId)
+        if (req.method === "POST" && !exists) user.closeFriends.push(targetId)
+        if (req.method === "DELETE") user.closeFriends = user.closeFriends.filter((id) => id.toString() !== targetId)
+        await user.save()
+        return res.status(200).json({ closeFriends: user.closeFriends.length })
+    } catch (error) {
+        return sendServerError(res, error, "update-close-friend")
+    }
+}
+
+export const updateSukoonMode = async (req, res) => {
+    try {
+        const user = await User.findByIdAndUpdate(
+            req.userId,
+            { $set: { sukoonMode: req.body } },
+            { new: true, runValidators: true }
+        )
+        if (!user) return res.status(404).json({ message: "User not found" })
+        return res.status(200).json({ sukoonMode: user.sukoonMode })
+    } catch (error) {
+        return sendServerError(res, error, "update-sukoon")
+    }
+}
+
+export const createDilSeLetter = async (req, res) => {
+    try {
+        const recipient = await User.findById(req.body.recipientId).select("_id")
+        if (!recipient) return res.status(404).json({ message: "Recipient not found" })
+        const letter = await Letter.create({
+            sender: req.userId,
+            recipient: recipient._id,
+            message: req.body.message,
+            deliverAt: req.body.deliverAt
+        })
+        return res.status(201).json({ letterId: letter._id, deliverAt: letter.deliverAt })
+    } catch (error) {
+        return sendServerError(res, error, "create-letter")
+    }
+}
+
+export const getQalbCard = async (req, res) => {
+    try {
+        const user = await User.findOne({ userName: req.params.userName })
+            .select("name userName profileImage bio")
+        if (!user) return res.status(404).json({ message: "Profile not found" })
+        return res.status(200).json({
+            title: `${user.name} (@${user.userName})`,
+            profileUrl: `${req.protocol}://${req.get("host")}/profile/${encodeURIComponent(user.userName)}`,
+            profileImage: user.profileImage,
+            bio: user.bio
+        })
+    } catch (error) {
+        return sendServerError(res, error, "get-qalb-card")
     }
 }
 

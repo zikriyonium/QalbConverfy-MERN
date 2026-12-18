@@ -14,5 +14,9 @@ export {
     exportAccount,
     deactivateAccount,
     deleteAccount
-    ,updateNotificationPreferences
+    ,updateNotificationPreferences,
+    closeFriend,
+    updateSukoonMode,
+    createDilSeLetter,
+    getQalbCard
 } from "../../controllers/user.controllers.js"
