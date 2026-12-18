@@ -4,7 +4,7 @@ import { IoIosEyeOff } from "react-icons/io";
 import axios from "axios"
 import { serverUrl } from '../config';
 import { ClipLoader } from "react-spinners";
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 function SignIn() {
@@ -18,7 +18,16 @@ const [userName,setUserName]=useState("")
 const [password,setPassword]=useState("")
 const [err,setErr]=useState("")
 const navigate=useNavigate()
+const { search }=useLocation()
 const dispatch=useDispatch()
+const googleStatus = new URLSearchParams(search).get('google')
+const googleMessages = {
+  'account-exists': 'A QalbConverfy account already uses this email. Sign in with your password, then connect Google from Settings.',
+  'email-unverified': 'Google did not confirm this email address. Verify it with Google and try again.',
+  'state-error': 'Google sign-in expired or could not be verified. Please try again.',
+  'not-configured': 'Google sign-in is not configured yet.',
+  failed: 'Google sign-in could not be completed. Please try again.',
+}
 const handleSignIn=async ()=>{
   setLoading(true)
   setErr("")
@@ -58,8 +67,14 @@ const handleSignIn=async ()=>{
 <div className='w-full text-right text-sm font-medium text-blue-700 cursor-pointer hover:text-fuchsia-700' onClick={()=>navigate("/forgot-password")}>Forgot Password?</div>
 
 {err && <p className='text-red-500'>{err}</p>}
+{googleStatus && <p className='w-full rounded-lg bg-amber-50 p-3 text-sm text-amber-800' role='status'>
+  {googleMessages[googleStatus] || googleMessages.failed}
+</p>}
 
 <button className='brand-button w-full px-[20px] py-[10px] text-white font-semibold h-[52px] cursor-pointer rounded-xl mt-2' onClick={handleSignIn} disabled={loading}>{loading?<ClipLoader size={30} color='white'/>:"Sign In"}</button>
+<a className='w-full rounded-xl border border-slate-300 px-5 py-3 text-center font-semibold text-slate-800 hover:bg-slate-50' href={`${serverUrl}/api/auth/google/start`}>
+  Continue with Google
+</a>
 <p className='cursor-pointer text-center text-sm text-gray-600' onClick={()=>navigate("/signup")}>New to QalbConverfy? <span className='font-semibold text-blue-700 hover:text-fuchsia-700'>Create an account</span></p>
 </div>
 <div className='brand-visual lg:w-[50%] hidden lg:flex justify-center items-center flex-col gap-5 p-10 text-white text-center font-semibold'>

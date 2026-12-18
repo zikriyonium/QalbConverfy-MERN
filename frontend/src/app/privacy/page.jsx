@@ -22,6 +22,17 @@ const sections = [
       'Content is shared according to the features you use and the visibility shown in the product. Infrastructure, media-storage, and email providers may process information to provide those services. We do not sell personal information.',
   },
   {
+    heading: 'Google and YouTube API Services',
+    content: (
+      <>
+        If you choose to connect a YouTube channel, QalbConverfy uses Google OAuth and YouTube API Services to verify your channel and import only the public video metadata you select. We store an encrypted refresh token to keep the connection working; access tokens are used in memory and are not stored. Imported YouTube metadata is refreshed periodically and expires within 30 days if it is not refreshed. Disconnect in Account Safety to revoke access and delete imported metadata.         Disconnect sends Google a revocation request and deletes imported metadata; if revocation cannot be confirmed, revoke access manually at{' '}
+        <a className="underline" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google account permissions</a>.
+        {' '}Google’s privacy information is at{' '}
+        <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.
+      </>
+    ),
+  },
+  {
     heading: 'Cookies and security',
     content:
       'The service uses a secure session cookie to keep you signed in. We apply safeguards intended to protect accounts and data, but no internet service can guarantee absolute security.',

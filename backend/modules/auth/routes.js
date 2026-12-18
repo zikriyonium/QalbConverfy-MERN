@@ -11,7 +11,7 @@ import {
 } from "./controller.js"
 import isAuth from "../../middlewares/isAuth.js"
 import { authLimiter, otpSendLimiter, otpVerifyLimiter } from "../../middlewares/rateLimit.js"
-import { validateBody } from "../../middlewares/validate.js"
+import { validateBody, validateQuery } from "../../middlewares/validate.js"
 import {
     resetPasswordSchema,
     sendOtpSchema,
@@ -20,9 +20,18 @@ import {
     verifyEmailSchema,
     verifyOtpSchema
 } from "./schema.js"
+import { beginGoogleLogin, googleOAuthCallback } from "../google/controller.js"
+import { googleCallbackSchema } from "../youtube/schema.js"
 
 const authRouter = express.Router()
 
+authRouter.get("/google/start", authLimiter, beginGoogleLogin)
+authRouter.get(
+    "/google/callback",
+    authLimiter,
+    validateQuery(googleCallbackSchema),
+    googleOAuthCallback
+)
 authRouter.post("/signup", authLimiter, validateBody(signUpSchema), signUp)
 authRouter.post("/signin", authLimiter, validateBody(signInSchema), signIn)
 authRouter.post("/sendVerificationOtp", isAuth, otpSendLimiter, sendVerificationOtp)

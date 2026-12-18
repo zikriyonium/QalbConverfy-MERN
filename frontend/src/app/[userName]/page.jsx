@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import ClientShell from '../client-shell'
 import PublicProfileActions from '../../components/PublicProfileActions'
+import PublicProfileTabs from '../../components/PublicProfileTabs'
 
 export const dynamic = 'force-dynamic'
 
@@ -117,41 +118,12 @@ export default async function PublicUsernamePage({ params }) {
           This account is private
         </p>
       ) : (
-        <div className="mt-10 space-y-10">
-          <section aria-labelledby="public-posts-heading">
-            <h2 id="public-posts-heading" className="mb-4 text-xl font-bold">Posts</h2>
-            {profile.posts.length ? (
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
-                {profile.posts.map((post, index) => (
-                  <li key={`${post.media}-${index}`} className="aspect-square overflow-hidden rounded-xl bg-slate-100">
-                    {post.mediaType === 'video' ? (
-                      <video className="h-full w-full object-cover" src={post.media} muted playsInline preload="metadata" aria-label={post.altText || post.caption || `Post ${index + 1}`} />
-                    ) : (
-                      <img className="h-full w-full object-cover" src={post.media} alt={post.altText || post.caption || `Post ${index + 1}`} />
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="rounded-xl bg-slate-100 p-6 text-slate-600">No public posts yet.</p>
-            )}
-          </section>
-
-          <section aria-labelledby="public-loops-heading">
-            <h2 id="public-loops-heading" className="mb-4 text-xl font-bold">Loops</h2>
-            {profile.loops.length ? (
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
-                {profile.loops.map((loop, index) => (
-                  <li key={`${loop.media}-${index}`} className="aspect-square overflow-hidden rounded-xl bg-slate-100">
-                    <img className="h-full w-full object-cover" src={loop.thumbnail} alt={loop.caption || `Loop ${index + 1}`} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="rounded-xl bg-slate-100 p-6 text-slate-600">No public loops yet.</p>
-            )}
-          </section>
-        </div>
+        <PublicProfileTabs
+          posts={profile.posts}
+          loops={profile.loops}
+          youtubeChannelTitle={profile.youtubeChannelTitle}
+          youtubeVideos={profile.youtubeVideos}
+        />
       )}
     </article>
   )

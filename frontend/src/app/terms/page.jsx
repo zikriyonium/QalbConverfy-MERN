@@ -17,6 +17,15 @@ const sections = [
       'You retain responsibility for content you submit. You must have the rights and permissions needed to share it. You grant QalbConverfy permission to host, process, and display that content only as needed to operate the features you choose.',
   },
   {
+    heading: 'YouTube content',
+    content: (
+      <>
+        Connecting YouTube is optional. Imported YouTube videos remain hosted by YouTube and play only through the official YouTube player; QalbConverfy does not download or re-upload those video files. Your use of YouTube is also subject to{' '}
+        <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>.
+      </>
+    ),
+  },
+  {
     heading: 'Prohibited conduct',
     content:
       'Do not abuse, threaten, impersonate, harass, or unlawfully monitor others; distribute unlawful or rights-infringing material; attempt to access another account; or interfere with the security or availability of the service.',

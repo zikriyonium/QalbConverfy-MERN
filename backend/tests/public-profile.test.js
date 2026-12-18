@@ -3,6 +3,8 @@ import assert from "node:assert/strict"
 import User from "../models/user.model.js"
 import Post from "../models/post.model.js"
 import Loop from "../models/loop.model.js"
+import YouTubeConnection from "../models/youtube-connection.model.js"
+import YouTubeVideo from "../models/youtube-video.model.js"
 import { getPublicProfile } from "../controllers/user.controllers.js"
 import { userNameParamsSchema } from "../modules/users/schema.js"
 
@@ -17,7 +19,7 @@ const withModelStubs = async (stubs, run) => {
     const originals = Object.fromEntries(
         Object.keys(stubs).map((key) => {
             const [modelName, methodName] = key.split(".")
-            const model = { User, Post, Loop }[modelName]
+            const model = { User, Post, Loop, YouTubeConnection, YouTubeVideo }[modelName]
             return [key, model[methodName]]
         })
     )
@@ -25,14 +27,14 @@ const withModelStubs = async (stubs, run) => {
     try {
         for (const [key, implementation] of Object.entries(stubs)) {
             const [modelName, methodName] = key.split(".")
-            const model = { User, Post, Loop }[modelName]
+            const model = { User, Post, Loop, YouTubeConnection, YouTubeVideo }[modelName]
             model[methodName] = implementation
         }
         await run()
     } finally {
         for (const [key, implementation] of Object.entries(originals)) {
             const [modelName, methodName] = key.split(".")
-            const model = { User, Post, Loop }[modelName]
+            const model = { User, Post, Loop, YouTubeConnection, YouTubeVideo }[modelName]
             model[methodName] = implementation
         }
     }
@@ -101,6 +103,16 @@ test("public profile endpoint returns an allowlisted DTO without ids or private 
             thumbnails: ["https://images.example.test/loop.jpg"],
             caption: "Public loop",
             createdAt: new Date("2026-01-02T00:00:00.000Z")
+        }]),
+        "YouTubeConnection.findOne": () => makeQuery({ channelTitle: "Public channel" }),
+        "YouTubeVideo.find": () => makeQuery([{
+            videoId: "abcdefghijk",
+            title: "Public YouTube video",
+            description: "Video description",
+            thumbnailUrl: "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg",
+            duration: "PT2M",
+            publishedAt: new Date("2026-01-03T00:00:00.000Z"),
+            isShort: false
         }])
     }, async () => {
         await getPublicProfile({ params: { userName: "mixeduser" } }, response)
@@ -111,6 +123,8 @@ test("public profile endpoint returns an allowlisted DTO without ids or private 
     assert.equal(response.body.name, "Public Person")
     assert.equal(response.body.posts[0].altText, "A public image")
     assert.equal(response.body.loops[0].thumbnail, "https://images.example.test/loop.jpg")
+    assert.equal(response.body.youtubeChannelTitle, "Public channel")
+    assert.equal(response.body.youtubeVideos[0].videoId, "abcdefghijk")
     assert.equal(JSON.stringify(response.body).includes("private@example.test"), false)
     for (const key of ["_id", "id", "email", "gender", "role", "accountStatus", "blockedUsers", "followRequests"]) {
         assert.equal(Object.hasOwn(response.body, key), false, `${key} must not be public`)
@@ -119,6 +133,7 @@ test("public profile endpoint returns an allowlisted DTO without ids or private 
         assert.equal(Object.hasOwn(item, "_id"), false)
         assert.equal(Object.hasOwn(item, "author"), false)
     }
+    assert.equal(Object.hasOwn(response.body.youtubeVideos[0], "userId"), false)
 })
 
 test("private profile endpoint returns summary counts but does not query or expose content", async () => {
@@ -148,6 +163,8 @@ test("private profile endpoint returns summary counts but does not query or expo
     assert.deepEqual(response.body.counts, { posts: 4, loops: 2, followers: 2, following: 1 })
     assert.deepEqual(response.body.posts, [])
     assert.deepEqual(response.body.loops, [])
+    assert.deepEqual(response.body.youtubeVideos, [])
+    assert.equal(response.body.youtubeChannelTitle, null)
     assert.equal(response.body.isPrivate, true)
     assert.equal(Object.hasOwn(response.body, "_id"), false)
 })

@@ -25,6 +25,11 @@ const userSchema=new mongoose.Schema({
         required:true,
         select:false
     },
+    passwordAuthEnabled: {
+        type: Boolean,
+        default: true,
+        select: false
+    },
     profileImage:{
         type:String
     },
@@ -171,6 +176,7 @@ const userSchema=new mongoose.Schema({
         transform(_document, result) {
             delete result.email
             delete result.password
+            delete result.passwordAuthEnabled
             delete result.emailVerificationOtpHash
             delete result.emailVerificationOtpExpires
             delete result.emailVerificationOtpAttempts
@@ -194,6 +200,7 @@ const userSchema=new mongoose.Schema({
         transform(_document, result) {
             delete result.email
             delete result.password
+            delete result.passwordAuthEnabled
             delete result.emailVerificationOtpHash
             delete result.emailVerificationOtpExpires
             delete result.emailVerificationOtpAttempts

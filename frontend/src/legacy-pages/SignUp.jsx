@@ -4,7 +4,7 @@ import { IoIosEyeOff } from "react-icons/io";
 import axios from "axios"
 import { serverUrl } from '../config';
 import { ClipLoader } from "react-spinners";
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 import EmailVerificationForm from '../components/EmailVerificationForm'
@@ -27,6 +27,13 @@ const [pendingUser,setPendingUser]=useState(null)
 const [emailDelivery,setEmailDelivery]=useState({verification:"failed",welcome:"failed"})
 const navigate=useNavigate()
 const dispatch=useDispatch()
+const { search }=useLocation()
+const googleStatus = new URLSearchParams(search).get('google')
+const googleMessage = googleStatus === 'account-exists'
+  ? 'A QalbConverfy account already uses this email. Sign in with it, then connect Google from Settings.'
+  : googleStatus
+    ? 'Google sign-up could not be completed. Please try again.'
+    : ''
 const handleSignUp=async ()=>{
   setLoading(true)
   setErr("")
@@ -61,6 +68,7 @@ const continueWithoutVerification=()=>{
     <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-12 rounded-xl'/>
     <span className='bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 bg-clip-text font-bold text-transparent'>Join QalbConverfy</span>
 </div>
+{googleMessage && <p className='w-full rounded-lg bg-amber-50 p-3 text-sm text-amber-800' role='status'>{googleMessage}</p>}
 
 <div className='relative flex items-center justify-start w-full h-[54px] rounded-xl mt-3 border-2 border-slate-200' onClick={()=>setInputClicked({...inputClicked,name:true})}>
     <label htmlFor='name' className={`text-gray-700 absolute left-[20px] p-[5px] bg-white text-[15px] ${inputClicked.name?"top-[-15px]":""}`}> Enter Your Name</label>
@@ -86,6 +94,9 @@ const continueWithoutVerification=()=>{
 
 
 <button className='brand-button w-full px-[20px] py-[10px] text-white font-semibold h-[52px] cursor-pointer rounded-xl mt-2' onClick={handleSignUp} disabled={loading}>{loading?<ClipLoader size={30} color='white'/>:"Create account"}</button>
+<a className='w-full rounded-xl border border-slate-300 px-5 py-3 text-center font-semibold text-slate-800 hover:bg-slate-50' href={`${serverUrl}/api/auth/google/start`}>
+  Continue with Google
+</a>
 <p className='cursor-pointer text-center text-sm text-gray-600' onClick={()=>navigate("/signin")}>Already have an account? <span className='font-semibold text-blue-700 hover:text-fuchsia-700'>Sign in</span></p>
 </> : <>
 <EmailVerificationForm

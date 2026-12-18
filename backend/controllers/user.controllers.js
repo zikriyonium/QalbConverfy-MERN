@@ -15,6 +15,9 @@ import {
     notifyUser
 } from "../modules/notifications/service.js"
 import { sendServerError } from "../utils/http.js"
+import { revokeYouTubeForAccountDeletion } from "../modules/google/controller.js"
+import YouTubeConnection from "../models/youtube-connection.model.js"
+import YouTubeVideo from "../models/youtube-video.model.js"
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
@@ -118,8 +121,10 @@ export const getPublicProfile = async (req, res) => {
 
         let posts = []
         let loops = []
+        let youtubeChannelTitle = null
+        let youtubeVideos = []
         if (!user.isPrivate) {
-            [posts, loops] = await Promise.all([
+            const [publicPosts, publicLoops, connection, videos] = await Promise.all([
                 Post.find({ author: user._id, draft: false })
                     .select("media mediaType caption createdAt mediaItems")
                     .sort({ createdAt: -1, _id: -1 })
@@ -129,8 +134,24 @@ export const getPublicProfile = async (req, res) => {
                     .select("media caption createdAt thumbnails")
                     .sort({ createdAt: -1, _id: -1 })
                     .limit(60)
+                    .lean(),
+                YouTubeConnection.findOne({ userId: user._id })
+                    .select("channelTitle")
+                    .lean(),
+                YouTubeVideo.find({
+                    userId: user._id,
+                    privacyStatus: "public",
+                    expiresAt: { $gt: new Date() }
+                })
+                    .select("videoId title description thumbnailUrl duration publishedAt isShort")
+                    .sort({ publishedAt: -1, _id: -1 })
+                    .limit(60)
                     .lean()
             ])
+            posts = publicPosts
+            loops = publicLoops
+            youtubeChannelTitle = connection?.channelTitle || null
+            youtubeVideos = videos
         }
 
         return res.status(200).json(serializePublicProfile({
@@ -139,6 +160,8 @@ export const getPublicProfile = async (req, res) => {
             loopCount,
             posts,
             loops,
+            youtubeChannelTitle,
+            youtubeVideos,
             viewerId: req.userId
         }))
     } catch (error) {
@@ -405,12 +428,18 @@ export const exportAccount = async (req, res) => {
     try {
         const user = await User.findById(req.userId)
         if (!user) return res.status(404).json({ message: "User not found" })
-        const [posts, loops, stories, messages, notifications] = await Promise.all([
+        const [posts, loops, stories, messages, notifications, youtubeConnection, youtubeVideos] = await Promise.all([
             Post.find({ author: req.userId }).lean(),
             Loop.find({ author: req.userId }).lean(),
             Story.find({ author: req.userId }).lean(),
             Message.find({ sender: req.userId }).lean(),
-            Notification.find({ receiver: req.userId }).lean()
+            Notification.find({ receiver: req.userId }).lean(),
+            YouTubeConnection.findOne({ userId: req.userId })
+                .select("channelId channelTitle channelThumbnail lastSyncedAt")
+                .lean(),
+            YouTubeVideo.find({ userId: req.userId, expiresAt: { $gt: new Date() } })
+                .select("videoId title description thumbnailUrl duration publishedAt privacyStatus isShort")
+                .lean()
         ])
         return res.status(200).json({
             exportedAt: new Date().toISOString(),
@@ -419,7 +448,11 @@ export const exportAccount = async (req, res) => {
             loops,
             stories,
             messages,
-            notifications
+            notifications,
+            youtube: {
+                channel: youtubeConnection || null,
+                videos: youtubeVideos
+            }
         })
     } catch (error) {
         return sendServerError(res, error, "export-account")
@@ -446,6 +479,7 @@ export const deleteAccount = async (req, res) => {
         const user = await User.findById(req.userId)
         if (!user) return res.status(404).json({ message: "User not found" })
 
+        await revokeYouTubeForAccountDeletion(req.userId)
         const [posts, loops, stories] = await Promise.all([
             Post.find({ author: req.userId }).select("media"),
             Loop.find({ author: req.userId }).select("media"),

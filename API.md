@@ -15,6 +15,30 @@ passwords, OTPs, or internal stack traces.
 - `POST /api/auth/verifyOtp`
 - `POST /api/auth/resetPassword`
 - `POST /api/auth/signout`
+- `GET /api/auth/google/start` — Google login/signup via OAuth authorization
+  code flow, PKCE, one-time state, and verified Google email.
+- `GET /api/auth/google/callback` — exact callback URI configured in Google
+  Cloud Console; never expose tokens in the response.
+
+## YouTube channel
+
+- `GET /api/youtube/status` — authenticated connection status.
+- `POST /api/youtube/connect` — authenticated, rate-limited; password accounts
+  must confirm their QalbConverfy password before separate YouTube consent.
+- `GET /api/youtube/videos/preview?pageToken=...` — lists public uploads from
+  the connected user's own channel.
+- `POST /api/youtube/videos/import` — imports up to 50 selected public video
+  metadata records after verifying channel ownership with YouTube.
+- `GET /api/youtube/videos/imported` — imported public metadata with private
+  cache controls and ETag support.
+- `POST /api/youtube/sync` — refreshes only the current user's imported videos.
+- `DELETE /api/youtube/disconnect` — revokes Google access and deletes the
+  connection and imported metadata.
+
+Video playback uses the official YouTube IFrame player. The integration does
+not download or re-upload YouTube video files. Imported metadata expires within
+30 days without a successful refresh. Automatic refresh runs in-process and is
+best-effort while a Render Free service is awake.
 
 ## Posts, discovery, and social
 
@@ -33,8 +57,9 @@ passwords, OTPs, or internal stack traces.
 - `GET /api/public/users/:userName` — case-insensitive, rate-limited, and
   available without login. Returns only name, username, profile image, bio,
   privacy state, counts, relationship booleans for an authenticated viewer,
-  and up to 60 public posts and loops. Private accounts return counts and
-  profile summary only; blocked authenticated viewers receive `404`.
+  and up to 60 public posts, loops, and selected YouTube video metadata.
+  Private accounts return counts and profile summary only; blocked
+  authenticated viewers receive `404`.
 - `POST|DELETE /api/user/follow-by-username/:userName` — authenticated and
   rate-limited follow/unfollow or follow-request/cancel action. No user ID is
   included in the public profile payload.
