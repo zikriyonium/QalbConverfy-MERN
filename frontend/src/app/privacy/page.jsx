@@ -2,6 +2,11 @@ import LegalPage from '../legal-page'
 
 const sections = [
   {
+    heading: 'Age and consent',
+    content:
+      'QalbConverfy is intended for users aged 18 and above. Where a user is under 18 under applicable law, features involving parental consent must remain pending until valid consent is recorded.',
+  },
+  {
     heading: 'Information you provide',
     content:
       'When you create an account or use QalbConverfy, you may provide account details, profile information, messages, photos, videos, and other content. Do not share information you do not want other people to see.',
@@ -24,7 +29,17 @@ const sections = [
   {
     heading: 'Retention and your choices',
     content:
-      'Information is retained as needed to provide the service and meet legitimate operational or legal requirements. You can update profile information and should contact the service operator through zeaipc.in for privacy requests.',
+      'Information is retained as needed to provide the service and meet legitimate operational or legal requirements. You can export account data, deactivate or delete the account through account safety settings, and submit privacy requests through the grievance channel below.',
+  },
+  {
+    heading: 'Grievance officer and takedowns',
+    content:
+      'For privacy complaints, illegal-content notices, copyright requests, account appeals, or data deletion requests, contact the ZEAIPC grievance officer through zeaipc.in. Copyright notices must identify the work, the allegedly infringing location, contact details, and the required statement required by applicable law.',
+  },
+  {
+    heading: 'India IT Rules and DPDP rights',
+    content:
+      'We process personal data for disclosed purposes with appropriate notice and consent choices. Account users may request access, correction, or erasure subject to legal exceptions, dispute a decision, and contact the designated grievance officer. Suspensions and removals include an appeal route where applicable.',
   },
   {
     heading: 'Changes',

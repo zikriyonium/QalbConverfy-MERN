@@ -14,6 +14,7 @@ import { setPostData } from '../redux/postSlice';
 import { setUserData } from '../redux/userSlice';
 import FollowButton from './FollowButton';
 import { useNavigate } from 'react-router-dom';
+import ReportButton from './ReportButton'
 function Post({ post }) {
   const { userData } = useSelector(state => state.user)
   const { postData } = useSelector(state => state.post)
@@ -88,6 +89,7 @@ socket?.on("commentedPost",(updatedData)=>{
           <div className='w-[150px] font-semibold truncate'>{post.author.userName}</div>
         </div>
        {userData._id!=post.author._id &&  <FollowButton tailwind={'px-[10px] minw-[60px] md:min-w-[100px] py-[5px] h-[30px] md:h-[40px] bg-[black] text-white rounded-2xl text-[14px] md:text-[16px]'} targetUserId={post.author._id}/>}
+        {userData._id!=post.author._id && <ReportButton targetType="post" targetId={post._id} />}
        
       </div>
       <div className='w-[90%]   flex  items-center justify-center '>

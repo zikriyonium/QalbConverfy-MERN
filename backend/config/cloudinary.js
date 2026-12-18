@@ -29,6 +29,26 @@ const uploadOnCloudinary = async (file) => {
     } finally {
         await rm(file, { force: true })
     }
+
+    export const deleteCloudinaryMedia = async (secureUrl) => {
+        if (!secureUrl) return false
+        configureCloudinary()
+        try {
+            const url = new URL(secureUrl)
+            const segments = url.pathname.split("/").filter(Boolean)
+            const uploadIndex = segments.findIndex((segment) => segment === "upload")
+            if (uploadIndex < 0) return false
+            const afterUpload = segments.slice(uploadIndex + 1)
+            const first = afterUpload.findIndex((segment) => !/^v\d+$/.test(segment) && !segment.includes("_"))
+            const publicParts = afterUpload.slice(first < 0 ? 0 : first)
+            const publicId = publicParts.join("/").replace(/\.[^.]+$/, "")
+            const resourceType = /\/video\//.test(url.pathname) ? "video" : "image"
+            await cloudinary.uploader.destroy(publicId, { resource_type: resourceType, invalidate: true })
+            return true
+        } catch {
+            return false
+        }
+    }
 }
 
 export const signUpload = (userId, mediaType) => {

@@ -37,6 +37,53 @@ const userSchema=new mongoose.Schema({
     gender:{
         type:String
     },
+    role: {
+        type: String,
+        enum: ["user", "moderator", "admin"],
+        default: "user",
+        select: false
+    },
+    accountStatus: {
+        type: String,
+        enum: ["active", "suspended", "banned", "deactivated", "deleted"],
+        default: "active",
+        select: false
+    },
+    isPrivate: {
+        type: Boolean,
+        default: false
+    },
+    blockedUsers: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        select: false
+    }],
+    mutedUsers: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        select: false
+    }],
+    restrictedUsers: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        select: false
+    }],
+    followRequests: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        select: false
+    }],
+    consent: {
+        ageConfirmed: { type: Boolean, default: false },
+        termsAcceptedAt: { type: Date },
+        privacyAcceptedAt: { type: Date },
+        parentalConsentRequired: { type: Boolean, default: false },
+        parentalConsentStatus: {
+            type: String,
+            enum: ["not-required", "pending", "approved", "rejected"],
+            default: "not-required"
+        }
+    },
     followers:[
     {  type:mongoose.Schema.Types.ObjectId,
         ref:"User"
@@ -119,6 +166,13 @@ const userSchema=new mongoose.Schema({
             delete result.passwordResetTokenHash
             delete result.passwordResetExpires
             delete result.sessionVersion
+            delete result.role
+            delete result.accountStatus
+            delete result.blockedUsers
+            delete result.mutedUsers
+            delete result.restrictedUsers
+            delete result.followRequests
+            delete result.consent
             return result
         }
     },
@@ -135,6 +189,13 @@ const userSchema=new mongoose.Schema({
             delete result.passwordResetTokenHash
             delete result.passwordResetExpires
             delete result.sessionVersion
+            delete result.role
+            delete result.accountStatus
+            delete result.blockedUsers
+            delete result.mutedUsers
+            delete result.restrictedUsers
+            delete result.followRequests
+            delete result.consent
             return result
         }
     }

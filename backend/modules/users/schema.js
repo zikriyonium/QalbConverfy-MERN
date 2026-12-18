@@ -1,6 +1,9 @@
 export {
+    consentSchema,
+    followRequestSchema,
     editProfileSchema,
     markAsReadSchema,
+    privacySchema,
     searchSchema,
     targetUserParamsSchema,
     userNameParamsSchema

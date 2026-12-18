@@ -2,6 +2,11 @@ import LegalPage from '../legal-page'
 
 const sections = [
   {
+    heading: 'Age eligibility',
+    content:
+      'Users must be at least 18 unless valid parental consent is obtained and recorded as required by applicable law. We may request age confirmation or suspend features until consent is resolved.',
+  },
+  {
     heading: 'Using QalbConverfy',
     content:
       'Use the service lawfully and respectfully. You are responsible for activity performed through your account and for keeping your sign-in credentials private.',

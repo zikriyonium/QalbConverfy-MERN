@@ -7,5 +7,11 @@ export {
     getProfile,
     markAsRead,
     search,
-    suggestedUsers
+    suggestedUsers,
+    setPrivateAccount,
+    respondToFollowRequest,
+    saveConsent,
+    exportAccount,
+    deactivateAccount,
+    deleteAccount
 } from "../../controllers/user.controllers.js"

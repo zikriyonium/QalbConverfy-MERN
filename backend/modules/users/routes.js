@@ -6,7 +6,13 @@ import {
     getCurrentUser,
     getProfile,
     search,
-    suggestedUsers
+    suggestedUsers,
+    setPrivateAccount,
+    respondToFollowRequest,
+    saveConsent,
+    exportAccount,
+    deactivateAccount,
+    deleteAccount
 } from "./controller.js"
 import { getAllNotifications, markAsRead } from "../notifications/controller.js"
 import isAuth from "../../middlewares/isAuth.js"
@@ -15,11 +21,15 @@ import { validateBody, validateParams, validateQuery } from "../../middlewares/v
 import { authLimiter } from "../../middlewares/rateLimit.js"
 import {
     editProfileSchema,
+    consentSchema,
+    followRequestSchema,
     markAsReadSchema,
+    privacySchema,
     searchSchema,
     targetUserParamsSchema,
     userNameParamsSchema
 } from "./schema.js"
+import { z } from "zod"
 
 const userRouter = express.Router()
 
@@ -32,6 +42,12 @@ userRouter.get("/followingList", isAuth, followingList)
 userRouter.get("/search", isAuth, validateQuery(searchSchema), search)
 userRouter.get("/getAllNotifications", isAuth, getAllNotifications)
 userRouter.post("/markAsRead", isAuth, validateBody(markAsReadSchema), markAsRead)
+userRouter.patch("/privacy", isAuth, authLimiter, validateBody(privacySchema), setPrivateAccount)
+userRouter.post("/followRequests/:requesterId", isAuth, authLimiter, validateParams(z.object({ requesterId: z.string().regex(/^[a-f\d]{24}$/i) })), validateBody(followRequestSchema), respondToFollowRequest)
+userRouter.post("/consent", isAuth, authLimiter, validateBody(consentSchema), saveConsent)
+userRouter.get("/export", isAuth, exportAccount)
+userRouter.post("/deactivate", isAuth, authLimiter, deactivateAccount)
+userRouter.delete("/account", isAuth, authLimiter, deleteAccount)
 userRouter.post(
     "/editProfile",
     isAuth,

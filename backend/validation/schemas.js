@@ -98,3 +98,18 @@ export const markAsReadSchema = z.object({
         z.array(objectId).min(1).max(100)
     ])
 })
+
+export const consentSchema = z.object({
+    ageConfirmed: z.boolean(),
+    birthYear: z.number().int().min(1900).max(new Date().getFullYear()).optional(),
+    termsAccepted: z.boolean(),
+    privacyAccepted: z.boolean()
+}).refine((value) => value.ageConfirmed && value.termsAccepted && value.privacyAccepted, "Consent required")
+
+export const privacySchema = z.object({
+    isPrivate: z.boolean()
+})
+
+export const followRequestSchema = z.object({
+    accept: z.boolean()
+})

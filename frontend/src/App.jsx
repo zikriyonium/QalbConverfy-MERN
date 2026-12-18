@@ -27,6 +27,8 @@ import Notifications from './legacy-pages/Notifications'
 import { setNotificationData, setUserData } from './redux/userSlice'
 import { serverUrl } from './config'
 import EmailVerificationForm from './components/EmailVerificationForm'
+import AdminPanel from './components/AdminPanel'
+import AccountSafetySettings from './components/AccountSafetySettings'
 
 const reservedUsernames = new Set([
   'admin', 'api', 'auth', 'feed', 'home', 'messages', 'notifications',
@@ -112,6 +114,8 @@ socket?.on("newNotification",(noti)=>{
         <Route path='/' element={userData?<Home/>:<Navigate to={"/signin"}/>}/>
        <Route path='/forgot-password' element={!userData?<ForgotPassword/>:<Navigate to={"/"}/>}/>
        <Route path='/verify-email' element={userData?<EmailVerificationRoute/>:<Navigate to={"/signin"}/>}/>
+       <Route path='/admin' element={userData?<AdminPanel/>:<Navigate to={"/signin"}/>}/>
+       <Route path='/account/safety' element={userData?<AccountSafetySettings/>:<Navigate to={"/signin"}/>}/>
       <Route path='/profile/:userName' element={userData?<Profile/>:<Navigate to={"/signin"}/>}/>
       <Route path='/story/:userName' element={userData?<Story/>:<Navigate to={"/signin"}/>}/>
        <Route path='/upload' element={userData?<Upload/>:<Navigate to={"/signin"}/>}/>

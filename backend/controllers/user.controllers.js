@@ -1,5 +1,12 @@
-import uploadOnCloudinary from "../config/cloudinary.js"
+import uploadOnCloudinary, { deleteCloudinaryMedia } from "../config/cloudinary.js"
 import User from "../models/user.model.js"
+import Post from "../models/post.model.js"
+import Loop from "../models/loop.model.js"
+import Story from "../models/story.model.js"
+import Message from "../models/message.model.js"
+import Conversation from "../models/conversation.model.js"
+import Notification from "../models/notification.model.js"
+import { getAuthCookieOptions } from "../config/authCookie.js"
 import {
     getNotificationsForUser,
     markUserNotificationsAsRead,
@@ -86,17 +93,35 @@ export const follow = async (req, res) => {
         }
 
         const [currentUser, targetUser] = await Promise.all([
-            User.findById(req.userId),
-            User.findById(targetUserId)
+            User.findById(req.userId).select("+blockedUsers"),
+            User.findById(targetUserId).select("+blockedUsers +followRequests")
         ])
         if (!currentUser || !targetUser) {
             return res.status(404).json({ message: "User not found" })
+        }
+        if (
+            targetUser.blockedUsers?.some((id) => id.toString() === req.userId.toString()) ||
+            currentUser.blockedUsers?.some((id) => id.toString() === targetUserId)
+        ) {
+            return res.status(403).json({ message: "You cannot follow this account" })
         }
 
         const isFollowing = currentUser.following.some((id) => id.toString() === targetUserId)
         const shouldFollow = req.method === "POST"
 
         if (shouldFollow && !isFollowing) {
+            if (targetUser.isPrivate) {
+                targetUser.followRequests = targetUser.followRequests || []
+                if (!targetUser.followRequests.some((id) => id.toString() === req.userId.toString())) {
+                    targetUser.followRequests.push(req.userId)
+                    await targetUser.save()
+                }
+                return res.status(202).json({
+                    following: false,
+                    requested: true,
+                    message: "Follow request sent"
+                })
+            }
             currentUser.following.push(targetUserId)
             targetUser.followers.push(req.userId)
             await notifyUser({
@@ -105,9 +130,14 @@ export const follow = async (req, res) => {
                 type: "follow",
                 message: "started following you"
             })
-        } else if (!shouldFollow && isFollowing) {
-            currentUser.following = currentUser.following.filter((id) => id.toString() !== targetUserId)
-            targetUser.followers = targetUser.followers.filter(
+        } else if (!shouldFollow) {
+            if (isFollowing) {
+                currentUser.following = currentUser.following.filter((id) => id.toString() !== targetUserId)
+                targetUser.followers = targetUser.followers.filter(
+                    (id) => id.toString() !== req.userId.toString()
+                )
+            }
+            targetUser.followRequests = (targetUser.followRequests || []).filter(
                 (id) => id.toString() !== req.userId.toString()
             )
         }
@@ -136,6 +166,8 @@ export const search = async (req, res) => {
         const searchPattern = new RegExp(escapeRegex(req.validatedQuery.keyWord), "i")
         const users = await User.find({
             _id: { $ne: req.userId },
+            blockedUsers: { $ne: req.userId },
+            accountStatus: "active",
             $or: [
                 { userName: searchPattern },
                 { name: searchPattern }
@@ -144,6 +176,149 @@ export const search = async (req, res) => {
         return res.status(200).json(users)
     } catch (error) {
         return sendServerError(res, error, "search-users")
+    }
+}
+
+export const setPrivateAccount = async (req, res) => {
+    try {
+        const user = await User.findByIdAndUpdate(
+            req.userId,
+            { $set: { isPrivate: Boolean(req.body.isPrivate) } },
+            { new: true }
+        )
+        if (!user) return res.status(404).json({ message: "User not found" })
+        return res.status(200).json({ isPrivate: user.isPrivate })
+    } catch (error) {
+        return sendServerError(res, error, "set-private-account")
+    }
+}
+
+export const respondToFollowRequest = async (req, res) => {
+    try {
+        const requesterId = req.params.requesterId
+        const [owner, requester] = await Promise.all([
+            User.findById(req.userId).select("+followRequests"),
+            User.findById(requesterId).select("following")
+        ])
+        if (!owner || !requester) return res.status(404).json({ message: "User not found" })
+        if (!owner.followRequests?.some((id) => id.toString() === requesterId)) {
+            return res.status(404).json({ message: "Follow request not found" })
+        }
+
+        owner.followRequests = owner.followRequests.filter((id) => id.toString() !== requesterId)
+        if (req.body.accept) {
+            owner.followers = owner.followers || []
+            requester.following = requester.following || []
+            if (!owner.followers.some((id) => id.toString() === requesterId)) owner.followers.push(requesterId)
+            if (!requester.following.some((id) => id.toString() === req.userId.toString())) requester.following.push(req.userId)
+            await Promise.all([owner.save(), requester.save()])
+        } else {
+            await owner.save()
+        }
+        return res.status(200).json({ accepted: Boolean(req.body.accept) })
+    } catch (error) {
+        return sendServerError(res, error, "respond-follow-request")
+    }
+}
+
+export const saveConsent = async (req, res) => {
+    try {
+        const birthYear = req.body.birthYear
+        const age = birthYear ? new Date().getFullYear() - birthYear : null
+        const parentalConsentRequired = age !== null && age < 18
+        const user = await User.findByIdAndUpdate(
+            req.userId,
+            {
+                $set: {
+                    "consent.ageConfirmed": req.body.ageConfirmed,
+                    "consent.termsAcceptedAt": req.body.termsAccepted ? new Date() : undefined,
+                    "consent.privacyAcceptedAt": req.body.privacyAccepted ? new Date() : undefined,
+                    "consent.parentalConsentRequired": parentalConsentRequired,
+                    "consent.parentalConsentStatus": parentalConsentRequired ? "pending" : "not-required"
+                }
+            },
+            { new: true }
+        )
+        if (!user) return res.status(404).json({ message: "User not found" })
+        return res.status(200).json({
+            consentRecorded: true,
+            parentalConsentRequired
+        })
+    } catch (error) {
+        return sendServerError(res, error, "save-consent")
+    }
+}
+
+export const exportAccount = async (req, res) => {
+    try {
+        const user = await User.findById(req.userId)
+        if (!user) return res.status(404).json({ message: "User not found" })
+        const [posts, loops, stories, messages, notifications] = await Promise.all([
+            Post.find({ author: req.userId }).lean(),
+            Loop.find({ author: req.userId }).lean(),
+            Story.find({ author: req.userId }).lean(),
+            Message.find({ sender: req.userId }).lean(),
+            Notification.find({ receiver: req.userId }).lean()
+        ])
+        return res.status(200).json({
+            exportedAt: new Date().toISOString(),
+            profile: user.toObject(),
+            posts,
+            loops,
+            stories,
+            messages,
+            notifications
+        })
+    } catch (error) {
+        return sendServerError(res, error, "export-account")
+    }
+}
+
+export const deactivateAccount = async (req, res) => {
+    try {
+        const user = await User.findByIdAndUpdate(
+            req.userId,
+            { $set: { accountStatus: "deactivated" }, $inc: { sessionVersion: 1 } },
+            { new: true }
+        ).select("+sessionVersion")
+        if (!user) return res.status(404).json({ message: "User not found" })
+        res.clearCookie("token", getAuthCookieOptions())
+        return res.status(200).json({ message: "Account deactivated" })
+    } catch (error) {
+        return sendServerError(res, error, "deactivate-account")
+    }
+}
+
+export const deleteAccount = async (req, res) => {
+    try {
+        const user = await User.findById(req.userId)
+        if (!user) return res.status(404).json({ message: "User not found" })
+
+        const [posts, loops, stories] = await Promise.all([
+            Post.find({ author: req.userId }).select("media"),
+            Loop.find({ author: req.userId }).select("media"),
+            Story.find({ author: req.userId }).select("media")
+        ])
+        await Promise.all([
+            ...posts.map((item) => deleteCloudinaryMedia(item.media)),
+            ...loops.map((item) => deleteCloudinaryMedia(item.media)),
+            ...stories.map((item) => deleteCloudinaryMedia(item.media)),
+            deleteCloudinaryMedia(user.profileImage)
+        ])
+        await Promise.all([
+            Post.deleteMany({ author: req.userId }),
+            Loop.deleteMany({ author: req.userId }),
+            Story.deleteMany({ author: req.userId }),
+            Message.deleteMany({ $or: [{ sender: req.userId }, { receiver: req.userId }] }),
+            Conversation.deleteMany({ participants: req.userId }),
+            Notification.deleteMany({ $or: [{ sender: req.userId }, { receiver: req.userId }] }),
+            User.updateMany({}, { $pull: { followers: req.userId, following: req.userId, blockedUsers: req.userId, mutedUsers: req.userId, restrictedUsers: req.userId, followRequests: req.userId } }),
+            User.findByIdAndDelete(req.userId)
+        ])
+        res.clearCookie("token", getAuthCookieOptions())
+        return res.status(200).json({ message: "Account and associated data deleted" })
+    } catch (error) {
+        return sendServerError(res, error, "delete-account")
     }
 }
 
