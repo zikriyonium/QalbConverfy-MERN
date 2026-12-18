@@ -1,16 +1,14 @@
 import axios from 'axios'
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { serverUrl } from '../config'
-import { UNSAFE_createClientRoutesWithHMRRevalidationOptOut, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { setProfileData, setUserData } from '../redux/userSlice'
-import { useEffect } from 'react'
 import { MdOutlineKeyboardBackspace } from "react-icons/md";
 import dp from "../assets/dp.webp"
 import Nav from '../components/Nav'
 import FollowButton from '../components/FollowButton'
 import Post from '../components/Post'
-import { useState } from 'react'
 import { setSelectedUser } from '../redux/messageSlice'
 
 function Profile() {
@@ -19,16 +17,37 @@ function Profile() {
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const [postType,setPostType]=useState("posts")
+    const [profileLoading,setProfileLoading]=useState(true)
+    const [profileError,setProfileError]=useState(false)
     const { profileData, userData } = useSelector(state => state.user)
     const { postData } = useSelector(state => state.post)
-    const handleProfile = async () => {
+    const posts = Array.isArray(postData) ? postData : []
+    const followers = Array.isArray(profileData?.followers) ? profileData.followers : []
+    const following = Array.isArray(profileData?.following) ? profileData.following : []
+    const savedPosts = Array.isArray(userData?.saved) ? userData.saved : []
+    const isOwnProfile = Boolean(userData && profileData?._id === userData._id)
+
+    const handleProfile = useCallback(async (signal) => {
+        setProfileLoading(true)
+        setProfileError(false)
         try {
-            const result = await axios.get(`${serverUrl}/api/user/getProfile/${userName}`, { withCredentials: true })
+            const result = await axios.get(`${serverUrl}/api/user/getProfile/${userName}`, {
+                withCredentials: true,
+                signal
+            })
             dispatch(setProfileData(result.data))
         } catch (error) {
-            console.log(error)
+            if (!axios.isCancel(error)) {
+                console.error("Could not load profile", error)
+                dispatch(setProfileData(null))
+                setProfileError(true)
+            }
+        } finally {
+            if (!signal?.aborted) {
+                setProfileLoading(false)
+            }
         }
-    }
+    }, [dispatch, userName])
     const handleLogOut = async () => {
         try {
             await axios.post(`${serverUrl}/api/auth/signout`, {}, { withCredentials: true })
@@ -39,8 +58,27 @@ function Profile() {
     }
 
     useEffect(() => {
-        handleProfile()
-    }, [userName, dispatch])
+        const controller = new AbortController()
+        dispatch(setProfileData(null))
+        handleProfile(controller.signal)
+        return () => controller.abort()
+    }, [dispatch, handleProfile])
+
+    if (profileLoading) {
+        return <div className='flex min-h-screen items-center justify-center bg-black text-white' role='status'>Loading profile...</div>
+    }
+
+    if (profileError || !profileData) {
+        return (
+            <div className='flex min-h-screen flex-col items-center justify-center gap-4 bg-black px-4 text-white' role='alert'>
+                <p>{profileError ? "We couldn't load this profile." : "This profile could not be found."}</p>
+                <button className='rounded-full bg-white px-5 py-2 text-black' onClick={() => handleProfile()}>
+                    Try again
+                </button>
+            </div>
+        )
+    }
+
     return (
         <div className='w-full min-h-screen bg-black'>
             <div className='w-full h-[80px] flex justify-between items-center px-[30px] text-white'>
@@ -63,23 +101,23 @@ function Profile() {
 
             <div className='w-full h-[100px] flex items-center justify-center gap-[40px] md:gap-[60px] px-[20%] pt-[30px] text-white'>
                 <div>
-                    <div className='text-white text-[22px] md:text-[30px] font-semibold'>{profileData?.posts.length}</div>
+                    <div className='text-white text-[22px] md:text-[30px] font-semibold'>{profileData.posts?.length || 0}</div>
                     <div className='text-[18px] md:text-[22px] text-[#ffffffc7]'>Posts</div>
                 </div>
                 <div>
                     <div className='flex items-center justify-center gap-[20px]'>
                         <div className='flex relative'>
-                            {profileData?.followers?.slice(0, 3).map((user, index) => (
+                            {followers.slice(0, 3).map((user, index) => (
 
-                                <div className={`w-[40px] h-[40px]  border-2 border-black rounded-full cursor-pointer overflow-hidden ${index>0?`absolute left-[${index*9}px]`:""}`}>
-                                    <img src={user.profileImage || dp} alt="" className='w-full object-cover' />
+                                <div key={user._id || index} className={`w-[40px] h-[40px]  border-2 border-black rounded-full cursor-pointer overflow-hidden ${index>0?`absolute left-[${index*9}px]`:""}`}>
+                                    <img src={user?.profileImage || dp} alt="" className='w-full object-cover' />
                                 </div>
                             ))}
 
 
                         </div>
                         <div className='text-white text-[22px] md:text-[30px] font-semibold'>
-                            {profileData?.followers.length}
+                            {followers.length}
                         </div>
                     </div>
                     <div className='text-[18px] md:text-[22px] text-[#ffffffc7]'>Followers</div>
@@ -88,17 +126,17 @@ function Profile() {
                     <div className='flex items-center justify-center gap-[20px]'>
                         <div className='flex relative'>
 
-                             {profileData?.following?.slice(0, 3).map((user, index) => (
+                             {following.slice(0, 3).map((user, index) => (
                                
 
-                                <div className={`w-[40px] h-[40px]  border-2 border-black rounded-full cursor-pointer overflow-hidden ${index>0?`absolute left-[${index*10}px]`:""}`}>
+                                <div key={user?._id || index} className={`w-[40px] h-[40px]  border-2 border-black rounded-full cursor-pointer overflow-hidden ${index>0?`absolute left-[${index*10}px]`:""}`}>
                                     <img src={user?.profileImage || dp} alt="" className='w-full object-cover' />
                                 </div>
                             ))}
 
                         </div>
                         <div className='text-white text-[22px] md:text-[30px] font-semibold'>
-                            {profileData?.following.length}
+                            {following.length}
                         </div>
                     </div>
                     <div className='text-[18px] md:text-[22px] text-[#ffffffc7]'>Following</div>
@@ -106,11 +144,11 @@ function Profile() {
             </div>
 
             <div className='w-full h-[80px] flex justify-center items-center gap-[20px] mt-[10px]'>
-                {profileData?._id == userData._id
+                {isOwnProfile
                     &&
                     <button className='px-[10px] min-w-[150px] py-[5px] h-[40px] bg-[white] cursor-pointer rounded-2xl' onClick={() => navigate("/editprofile")}>Edit Profile</button>}
 
-                {profileData?._id != userData._id
+                {!isOwnProfile
                     &&
                     <>
 
@@ -125,7 +163,7 @@ function Profile() {
 
             <div className='w-full min-h-[100vh]  flex justify-center'>
                 <div className='w-full max-w-[900px] flex flex-col items-center rounded-t-[30px] bg-white relative gap-[20px] pt-[30px] pb-[100px]'>
-                    {profileData?._id==userData._id && <div className='w-[90%] max-w-[500px] h-[80px] bg-[white] rounded-full flex justify-center items-center gap-[10px]' >
+                    {isOwnProfile && <div className='w-[90%] max-w-[500px] h-[80px] bg-[white] rounded-full flex justify-center items-center gap-[10px]' >
 
                 <div className={`${postType == "posts" ? "bg-black text-white shadow-2xl shadow-black" : ""}  w-[28%] h-[80%] flex justify-center items-center text-[19px] font-semibold hover:bg-black rounded-full hover:text-white cursor-pointer hover:shadow-2xl hover:shadow-black`} onClick={() => setPostType("posts")}>Posts</div>
 
@@ -135,18 +173,18 @@ function Profile() {
 
                     <Nav />
 
-{profileData?._id==userData._id && <>
-                   { postType=="posts" && postData.map((post,index)=>(
-    post.author?._id==profileData?._id && <Post post={post}/>
+{isOwnProfile && <>
+                   { postType=="posts" && posts.map((post,index)=>(
+    post?.author?._id==profileData?._id && <Post key={post?._id || index} post={post}/>
 ))}
-{postType=="saved" && postData.map((post,index)=>(
-    userData.saved.includes(post._id) && <Post post={post}/>
+{postType=="saved" && posts.map((post,index)=>(
+    savedPosts.includes(post?._id) && <Post key={post?._id || index} post={post}/>
 ))}
 </> 
 }
-{profileData?._id!=userData._id &&
-                   postData.map((post,index)=>(
-    post.author?._id==profileData?._id && <Post post={post}/>
+{!isOwnProfile &&
+                   posts.map((post,index)=>(
+    post?.author?._id==profileData?._id && <Post key={post?._id || index} post={post}/>
 ))
 }
 

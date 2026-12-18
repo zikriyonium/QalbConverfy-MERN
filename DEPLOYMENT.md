@@ -9,6 +9,11 @@ separate worker or managed Render Redis service is required.
 
 1. In Render, create a **Blueprint** from this repository and select `main`.
    Render reads the root `render.yaml` and creates the API service.
+   If you already created a Node **Web Service**, open its Settings and use:
+   - **Root Directory:** `backend`
+   - **Build Command:** `npm ci`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/health/ready`
 2. Provide these values when prompted:
    - `MONGODB_URL`: the MongoDB Atlas connection string.
    - `REDIS_URL`: the Upstash Redis `rediss://` connection URL.
@@ -27,11 +32,13 @@ services may sleep while idle; the first request can take time to wake up.
 ## 2. Configure Vercel
 
 1. Import the same GitHub repository as a new Vercel project.
-2. Set **Root Directory** to `frontend`.
+2. Set **Root Directory** to `frontend` and leave the Next.js build and output
+   settings at their defaults.
 3. Add `NEXT_PUBLIC_API_URL` to the Production environment, using the Render
-   API URL (for example, `https://<api-service>.onrender.com`, with no trailing
-   slash).
-4. Deploy the project.
+   API origin (for example, `https://<api-service>.onrender.com`, with no
+   trailing slash). This is a public API URL, not a secret.
+4. Deploy the project. Redeploy after changing this variable because Next.js
+   embeds it into the frontend build.
 
 After deployment, set `FRONTEND_ORIGIN` in Render to the exact Vercel production
 origin and redeploy the API. The Render Blueprint configures secure
