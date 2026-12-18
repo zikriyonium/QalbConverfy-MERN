@@ -2,9 +2,17 @@ import '../index.css'
 import PwaRegistration from './pwa-registration'
 
 export const metadata = {
+  metadataBase: new URL('https://qalbconverfy.zeaipc.in'),
   title: 'QalbConverfy | Dil Se Judo',
   description: 'QalbConverfy by ZEAIPC — Dil Se Judo.',
   manifest: '/manifest.webmanifest',
+}
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#246cf2',
 }
 
 export default function RootLayout({ children }) {

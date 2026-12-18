@@ -40,20 +40,22 @@ export default function PublicHome() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+      <header className="mx-auto flex w-full max-w-7xl flex-col items-stretch gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <a href="/" className="text-xl font-extrabold tracking-tight" aria-label="QalbConverfy home">
           <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-fuchsia-400 bg-clip-text text-transparent">
             QalbConverfy
           </span>
           <span className="ml-2 hidden text-sm font-medium text-slate-400 sm:inline">Dil Se Judo</span>
         </a>
-        <nav aria-label="Main navigation" className="flex items-center gap-2 text-sm sm:gap-3">
-          <a className="rounded-2xl px-4 py-2 text-slate-200 hover:bg-white/10" href="/search">Explore</a>
-          <a className="rounded-2xl border border-white/15 px-4 py-2 font-semibold text-white hover:bg-white/10" href="/signin">
+        <nav aria-label="Main navigation" className="flex items-center justify-between gap-2 text-xs sm:justify-end sm:gap-3 sm:text-sm">
+          <a className="rounded-2xl px-3 py-2 text-slate-200 hover:bg-white/10 sm:px-4" href="/search">Explore</a>
+          <a className="rounded-2xl px-3 py-2 text-slate-200 hover:bg-white/10 sm:px-4" href="/pp">Privacy</a>
+          <a className="rounded-2xl border border-white/15 px-3 py-2 font-semibold text-white hover:bg-white/10 sm:px-4" href="/signin">
             Sign in
           </a>
-          <a className="rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-fuchsia-600 px-4 py-2 font-semibold text-white hover:brightness-110" href="/signup">
-            Join QalbConverfy
+          <a aria-label="Join QalbConverfy" className="rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-fuchsia-600 px-3 py-2 font-semibold text-white hover:brightness-110 sm:px-4" href="/signup">
+            <span className="sm:hidden">Join</span>
+            <span className="hidden sm:inline">Join QalbConverfy</span>
           </a>
         </nav>
       </header>
@@ -74,6 +76,14 @@ export default function PublicHome() {
               QalbConverfy is a social platform by ZEAIPC for sharing photos, videos, stories and conversations,
               discovering public profiles, and keeping up with the people you choose to follow.
             </p>
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400">
+              Google sign-in is optional and uses basic account details. The optional YouTube connection requests
+              read-only access to show public videos you choose. Read our{' '}
+              <a className="font-semibold text-violet-200 underline underline-offset-4" href="/pp">
+                Privacy Policy
+              </a>{' '}
+              for data use, sharing, retention and deletion details.
+            </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a className="rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-fuchsia-600 px-6 py-3 font-semibold text-white hover:brightness-110" href="/signup">
                 Create an account
@@ -89,7 +99,7 @@ export default function PublicHome() {
             <ul className="mt-6 space-y-5 text-slate-200">
               <li><strong className="text-white">Share your moments</strong><span className="mt-1 block text-sm leading-6 text-slate-400">Publish posts, stories and short videos for the audience you choose.</span></li>
               <li><strong className="text-white">Find your community</strong><span className="mt-1 block text-sm leading-6 text-slate-400">Explore public profiles and manage follows, privacy and account safety.</span></li>
-              <li><strong className="text-white">Connect YouTube, optionally</strong><span className="mt-1 block text-sm leading-6 text-slate-400">Choose whether to display public channel videos using the official YouTube player.</span></li>
+              <li><strong className="text-white">Connect YouTube, optionally</strong><span className="mt-1 block text-sm leading-6 text-slate-400">Choose public videos from your channel to display using the official YouTube player. We do not upload, edit or delete YouTube videos.</span></li>
             </ul>
           </aside>
         </section>
@@ -103,7 +113,7 @@ export default function PublicHome() {
 
       <footer className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-5 py-7 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>Zikriyonium Technology · Operated by ZEAIPC</p>
+          <p>Zikriyonium Technology · Operated by ZEAIPC, India</p>
           <nav aria-label="Legal and support links" className="flex flex-wrap gap-x-5 gap-y-2">
             <a className="hover:text-white" href="/pp">Privacy Policy</a>
             <a className="hover:text-white" href="/terms">Terms of Service</a>

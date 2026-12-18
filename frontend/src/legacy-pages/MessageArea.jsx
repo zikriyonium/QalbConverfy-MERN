@@ -76,44 +76,44 @@ return ()=>{
 },[messages,setMessages,selectedUser,socket,dispatch])
 
   return (
-    <div className='w-full h-[100vh] bg-black relative'>
+    <div className='relative h-screen h-[100dvh] w-full overflow-hidden bg-black'>
       
-      <div className=' w-full flex items-center gap-[15px] px-[20px]  py-[10px] fixed top-0 z-[100] bg-black '>
+      <div className='fixed inset-x-0 top-0 z-[100] flex h-[calc(80px+env(safe-area-inset-top))] items-center gap-3 bg-black px-3 pt-[env(safe-area-inset-top)] sm:px-5'>
 
-<div className=' h-[80px]  flex items-center gap-[20px] px-[20px]'>
+<div className='flex h-full shrink-0 items-center'>
   <MdOutlineKeyboardBackspace className='text-white cursor-pointer w-[25px]  h-[25px] ' onClick={() => navigate(`/`)} />
    </div>
 
-<div className='w-[40px] h-[40px] border-2 border-black rounded-full cursor-pointer overflow-hidden' onClick={()=>navigate(`/profile/${selectedUser.userName}`)}>
+<div className='h-10 w-10 shrink-0 border-2 border-black rounded-full cursor-pointer overflow-hidden' onClick={()=>navigate(`/profile/${selectedUser.userName}`)}>
           <img src={selectedUser.profileImage || dp} alt="" className='w-full object-cover'/>
       </div>
 
-      <div className='text-white text-[18px] font-semibold'>
+      <div className='min-w-0 truncate text-white text-[18px] font-semibold'>
         <div>{selectedUser.userName}</div>
            <div className='text-[14px] text-gray-400'>{isTyping ? 'Typing...' : selectedUser.name}</div>
       </div>
    
       </div>
 
-      <div className='w-full h-[80%] pt-[100px]  px-[40px] flex flex-col gap-[50px] overflow-auto bg-black'>
+      <div className='absolute inset-x-0 top-[calc(80px+env(safe-area-inset-top))] bottom-[calc(72px+env(safe-area-inset-bottom))] flex flex-col gap-5 overflow-y-auto bg-black px-3 py-4 sm:px-8'>
 {messages && messages?.map((mess,index)=>
-  mess.sender==userData._id?<SenderMessage message={mess}/>:<ReceiverMessage message={mess}/>
+  mess.sender==userData._id?<SenderMessage key={mess._id || index} message={mess}/>:<ReceiverMessage key={mess._id || index} message={mess}/>
 )}
       </div>
 
-<div className='w-full h-[80px] fixed bottom-0 flex justify-center items-center bg-black z-[100]'>
-<form className='w-[90%] max-w-[800px] h-[80%] rounded-full bg-[#131616] flex items-center gap-[10px] px-[20px] relative' onSubmit={handleSendMessage}>
-  {frontendImage && <div className='w-[100px] rounded-2xl h-[100px] absolute top-[-120px] right-[10px] overflow-hidden'>
+<div className='fixed inset-x-0 bottom-0 z-[100] flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-center bg-black px-3 pb-[env(safe-area-inset-bottom)]'>
+<form className='relative flex h-14 w-full max-w-[800px] items-center gap-2 rounded-2xl bg-[#131616] px-3 sm:gap-3 sm:px-4' onSubmit={handleSendMessage}>
+  {frontendImage && <div className='absolute bottom-[calc(100%+12px)] right-2 h-24 w-24 overflow-hidden rounded-2xl'>
     <img src={frontendImage} alt="" className='h-full object-cover'/>
   </div>}
   
   <input type="file" accept='image/*' hidden ref={imageInput} onChange={handleImage}/>
-  <input type="text" placeholder='Message' className='w-full h-full px-[20px] text-[18px] text-white outline-0' onChange={(e)=>{
+  <input type="text" placeholder='Message' className='h-full min-w-0 flex-1 bg-transparent px-2 text-base text-white outline-0' onChange={(e)=>{
     setInput(e.target.value)
     socket?.emit('typing', { receiverId: selectedUser._id })
   }} onBlur={()=>socket?.emit('stopTyping', { receiverId: selectedUser._id })} value={input}/>
-  <div onClick={()=>imageInput.current.click()}><LuImage className='w-[28px] h-[28px] text-white'/></div>
-  {(input || frontendImage) &&  <button className='w-[60px] h-[40px] rounded-full bg-gradient-to-br from-[#9500ff] to-[#ff0095] flex items-center justify-center cursor-pointer'><IoMdSend className='w-[25px] h-[25px] text-white'/></button>}
+  <button type="button" aria-label="Attach image" className='grid h-10 w-10 shrink-0 place-items-center text-white' onClick={()=>imageInput.current?.click()}><LuImage className='h-6 w-6'/></button>
+  {(input || frontendImage) &&  <button type="submit" aria-label="Send message" className='grid h-10 w-10 shrink-0 place-items-center bg-gradient-to-br from-[#9500ff] to-[#ff0095] text-white'><IoMdSend className='h-5 w-5'/></button>}
  
 </form>
 </div>

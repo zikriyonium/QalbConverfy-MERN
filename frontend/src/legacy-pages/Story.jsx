@@ -28,7 +28,7 @@ function Story() {
 
     },[userName])
   return (
-    <div className='w-full  h-[100vh] bg-black flex justify-center items-center'>
+    <div className='flex h-screen h-[100dvh] w-full items-center justify-center bg-black'>
       <StoryCard storyData={storyData}/>
     </div>
   )

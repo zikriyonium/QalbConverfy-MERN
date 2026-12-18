@@ -5,7 +5,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import NotificationCard from '../components/NotificationCard';
 import axios from 'axios';
 import { serverUrl } from '../config';
-import getAllNotifications from '../hooks/getAllNotifications';
 import { setNotificationData } from '../redux/userSlice';
 function Notifications() {
     const navigate=useNavigate()
@@ -14,7 +13,7 @@ function Notifications() {
     const dispatch=useDispatch()
     const markAsRead=async ()=>{
         try {
-            const result=await axios.post(`${serverUrl}/api/user/markAsRead`,{notificationId:ids},{withCredentials:true})
+            await axios.post(`${serverUrl}/api/user/markAsRead`,{notificationId:ids},{withCredentials:true})
           await fetchNotifications()
         } catch (error) {
             console.log(error)
@@ -35,13 +34,13 @@ const fetchNotifications=async ()=>{
    
     },[])
   return (
-    <div className='w-full h-[100vh] bg-black overflow-auto'>
-       <div className='w-full h-[80px]  flex items-center gap-[20px] px-[20px] lg:hidden'>
+    <div className='h-screen min-h-[100dvh] w-full overflow-auto bg-black pb-[env(safe-area-inset-bottom)]'>
+       <div className='flex h-[calc(80px+env(safe-area-inset-top))] items-center gap-5 px-4 pt-[env(safe-area-inset-top)] lg:hidden sm:px-5'>
                       <MdOutlineKeyboardBackspace className='text-white cursor-pointer w-[25px]  h-[25px] ' onClick={() => navigate(`/`)} />
                       <h1 className='text-white text-[20px] font-semibold'>Notifications</h1>
                   </div>
 
-                  <div className='w-full flex flex-col gap-[20px] h-100%]  px-[10px]'>
+                  <div className='flex w-full flex-col gap-4 px-3 sm:gap-5 sm:px-5'>
 {notificationData?.map((noti,index)=>(
     <NotificationCard noti={noti} key={index}/>
 ))}

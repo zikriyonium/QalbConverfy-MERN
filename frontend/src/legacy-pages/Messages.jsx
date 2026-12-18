@@ -10,11 +10,11 @@ function Messages() {
     const navigate=useNavigate()
     const {userData}=useSelector(state=>state.user)
      const {onlineUsers}=useSelector(state=>state.socket)
-      const {prevChatUsers,selectedUsers}=useSelector(state=>state.message)
+      const {prevChatUsers}=useSelector(state=>state.message)
 const dispatch=useDispatch()
   return (
 
-    <div className='w-full min-h-[100vh] flex flex-col bg-black gap-[20px] p-[10px]'>
+    <div className='w-full min-h-screen min-h-[100dvh] flex flex-col bg-black gap-4 p-3 pb-[calc(24px+env(safe-area-inset-bottom))] sm:gap-5 sm:p-5'>
        <div className='w-full h-[80px]  flex items-center gap-[20px] px-[20px]'>
 
                       <MdOutlineKeyboardBackspace className='text-white cursor-pointer lg:hidden w-[25px]  h-[25px] ' onClick={() => navigate(`/`)} />
@@ -22,16 +22,16 @@ const dispatch=useDispatch()
                   </div>
 
                   <div className='w-full h-[80px] flex gap-[20px] justify-start items-center overflow-x-auto p-[20px] border-b-2 border-gray-800'>
-{userData.following?.map((user,index)=>(
+{userData.following?.map((user)=>(
  
-  (onlineUsers?.includes(user._id)) && <OnlineUser user={user}/>
+  (onlineUsers?.includes(user._id)) && <OnlineUser key={user._id} user={user}/>
 ))}
                   </div>
 
 
         <div className='w-full h-full overflow-auto flex flex-col gap-[20px]'>
-{prevChatUsers?.map((user,index)=>(
-  <div className='text-white cursor-pointer w-full flex  items-center gap-[10px]' onClick={()=>{
+{prevChatUsers?.map((user)=>(
+  <div key={user._id} className='text-white cursor-pointer w-full flex items-center gap-[10px]' onClick={()=>{
 dispatch(setSelectedUser(user))
 navigate("/messageArea")
   }}>

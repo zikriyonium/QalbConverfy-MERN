@@ -95,7 +95,7 @@ socket?.on("commentedPost",(updatedData)=>{
                socket?.off("CommentedPost")}
   },[socket,postData,dispatch])
   return (
-    <div className='w-[90%]   flex flex-col gap-[10px] bg-white items-center shadow-2xl shadow-[#00000058] rounded-2xl pb-[20px]'>
+    <div className='w-full max-w-[640px] flex min-w-0 flex-col gap-[10px] bg-white items-center shadow-2xl shadow-[#00000058] rounded-2xl pb-[20px]'>
       <div className='w-full h-[80px] flex justify-between items-center px-[10px]'>
         <div className='flex justify-center items-center md:gap-[20px] gap-[10px]' onClick={()=>navigate(`/profile/${post.author?.userName}`)}>
           <div className='w-[40px] h-[40px] md:w-[60px] md:h-[60px] border-2 border-black rounded-full cursor-pointer overflow-hidden'>
@@ -107,12 +107,12 @@ socket?.on("commentedPost",(updatedData)=>{
         {userData._id!=post.author._id && <ReportButton targetType="post" targetId={post._id} />}
        
       </div>
-      <div className='w-[90%]   flex  items-center justify-center '>
-        {post.mediaType == "image" && <div className='w-[90%]    flex  items-center justify-center   '>
-          <img src={post.media} alt="" className='w-[80%] rounded-2xl  object-cover' />
+      <div className='w-full px-2 sm:px-4 flex items-center justify-center'>
+        {post.mediaType == "image" && <div className='w-full flex items-center justify-center'>
+          <img src={post.media} alt={post.altText || ""} className='w-full max-h-[75dvh] rounded-2xl object-contain' />
         </div>}
 
-        {post.mediaType == "video" && <div className='w-[80%]    flex flex-col items-center justify-center   '>
+        {post.mediaType == "video" && <div className='w-full max-w-[560px] flex flex-col items-center justify-center'>
           <VideoPlayer media={post.media} />
         </div>}
 
@@ -142,9 +142,9 @@ socket?.on("commentedPost",(updatedData)=>{
           <span>Share</span>
         </button>
       </div>
-      {post.caption && <div className='w-full px-[20px] gap-[10px] flex justify-start items-center '>
-        <h1>{post.author.userName}</h1>
-        <div>{post.caption}</div>
+      {post.caption && <div className='w-full min-w-0 px-4 sm:px-5 gap-2 flex justify-start items-start'>
+        <h1 className="shrink-0">{post.author.userName}</h1>
+        <div className="min-w-0 break-words">{post.caption}</div>
       </div>}
 
       {showComment &&

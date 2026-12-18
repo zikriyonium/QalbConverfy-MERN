@@ -137,16 +137,16 @@ if(showComment){
                    socket?.off("commentedLoop")}
       },[socket,loopData,dispatch])
     return (
-        <div className='w-full lg:w-[480px] h-[100vh] flex items-center justify-center border-l-2 border-r-2 border-gray-800  relative overflow-hidden'>
+        <div className='relative flex h-full min-h-0 w-full max-w-[480px] items-center justify-center overflow-hidden border-l border-r border-gray-800'>
 
 {showHeart && <div className='absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 heart-animation  z-50'>
    <GoHeartFill className='w-[100px]  h-[100px] text-white drop-shadow-2xl' /> 
 </div>}
 
-<div ref={commentRef} className={`absolute z-[200] bottom-0 w-full h-[500px] p-[10px]  rounded-t-4xl bg-[#0e1718] transform transition-transform duration-500 ease-in-out left-0 shadow-2xl shadow-black ${showComment?"translate-y-0":"translate-y-[100%] "}`}>
+<div ref={commentRef} className={`absolute z-[200] bottom-0 left-0 flex w-full h-[min(500px,80dvh)] flex-col p-[10px] pb-[calc(10px+env(safe-area-inset-bottom))] rounded-t-2xl bg-[#0e1718] transform transition-transform duration-500 ease-in-out shadow-2xl shadow-black ${showComment?"translate-y-0":"translate-y-[100%] "}`}>
 <h1 className='text-white text-[20px] text-center font-semibold'>Comments</h1>
 
-<div className='w-full h-[350px] overflow-y-auto flex flex-col gap-[20px]'>
+<div className='w-full min-h-0 flex-1 overflow-y-auto flex flex-col gap-[20px]'>
 
     {(loop.comments?.length || 0)==0 && <div className='text-center text-white text-[20px] font-semibold mt-[50px]'>No Comments Yet</div>}
 
@@ -162,19 +162,19 @@ if(showComment){
 </div>
 ))}
 </div>
- <div className='w-full fixed bottom-0 h-[80px] flex items-center justify-between px-[20px] py-[20px] '>
+ <div className='w-full h-[64px] flex shrink-0 items-center justify-between gap-2 px-2 pt-2'>
           <div className='w-[30px] h-[30px] md:w-[40px] md:h-[40px] border-2 border-black rounded-full cursor-pointer overflow-hidden '>
             <img src={loop.author?.profileImage || dp} alt="" className='w-full object-cover ' />
           </div>
-          <input type="text" className='px-[10px] border-b-2 border-b-gray-500 w-[90%] text-white placeholder:text-white outline-none h-[40px]' placeholder='Write comment...' onChange={(e)=>setMessage(e.target.value)} value={message}/>
-          {message &&  <button className='absolute right-[20px] cursor-pointer' onClick={handleComment}><IoSendSharp className='w-[25px] h-[25px] text-white'/></button>}
+          <input type="text" className='min-w-0 flex-1 px-2 border-b-2 border-b-gray-500 text-white placeholder:text-white outline-none h-[40px]' placeholder='Write comment...' onChange={(e)=>setMessage(e.target.value)} value={message}/>
+          {message &&  <button type="button" className='shrink-0 cursor-pointer' onClick={handleComment}><IoSendSharp className='w-[25px] h-[25px] text-white'/></button>}
          
           </div>
 </div>
 
 
 
-            <video ref={videoRef} autoPlay muted={isMute} loop src={loop?.media} className='w-full max-h-full' onClick={handleClick} onTimeUpdate={handleTimeUpdate} onDoubleClick={handleLikeOnDoubleClick}/>
+            <video ref={videoRef} autoPlay muted={isMute} loop playsInline src={loop?.media} className='h-full w-full object-contain' onClick={handleClick} onTimeUpdate={handleTimeUpdate} onDoubleClick={handleLikeOnDoubleClick}/>
             <div className='absolute top-[20px] z-[100] right-[20px] ' onClick={()=>setIsMute(prev=>!prev)}>
    {!isMute?<FiVolume2 className='w-[20px] h-[20px] text-white font-semibold'/>:<FiVolumeX className='w-[20px] h-[20px] text-white font-semibold'/>}
             </div>
@@ -183,7 +183,7 @@ if(showComment){
 </div>
             </div>
 
-            <div className='w-full absolute h-[100px] bottom-[10px] p-[10px] flex flex-col gap-[10px]'>
+            <div className='w-full absolute h-[100px] bottom-[calc(10px+env(safe-area-inset-bottom))] p-[10px] flex flex-col gap-[10px]'>
 <div className='flex items-center gap-[5px]'>
           <div className='w-[30px] h-[30px] md:w-[40px] md:h-[40px] border-2 border-black rounded-full cursor-pointer overflow-hidden' >
             <img src={loop.author?.profileImage || dp} alt="" className='w-full object-cover' />
@@ -196,7 +196,7 @@ if(showComment){
             {loop.caption}
          </div>
 
-         <div className='absolute right-0 flex flex-col gap-[20px] text-white  bottom-[150px] justify-center px-[10px] '>
+         <div className='absolute right-0 flex flex-col gap-[20px] text-white bottom-[calc(150px+env(safe-area-inset-bottom))] justify-center px-[10px] '>
 <div className='flex flex-col items-center cursor-pointer'>
     <div onClick={handleLike}>
         {!isLiked && <GoHeart className='w-[25px] cursor-pointer h-[25px]'/>}

@@ -11,6 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+*.keystore
+*.jks
+android-twa/.gradle/
+android-twa/local.properties
+android-twa/**/build/
 
 # Editor directories and files
 .vscode/*

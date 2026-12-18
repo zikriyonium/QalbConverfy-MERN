@@ -48,27 +48,38 @@ const sections = [
     content: (
       <>
         <p>
-          Google sign-in uses the OpenID Connect identity, email and basic profile scopes. Connecting YouTube is
-          optional and requests read-only YouTube access. If you connect a channel, we use that access to verify
-          the channel you control and to import the public videos you select. Imported metadata can include the
-          channel name, video ID, title, description, thumbnail, duration, publication time and public privacy
-          status. Video playback stays on YouTube through its official embedded player; we do not download or
-          re-upload YouTube video files.
+          Google sign-in requests only the <code>openid</code>, <code>email</code> and <code>profile</code>
+          scopes. We use the Google account identifier to associate sign-ins with your QalbConverfy account and
+          the verified email and name to create or sign in to that account. We do not request access to Gmail,
+          Google Drive, contacts or calendars.
         </p>
         <p className="mt-3">
-          We encrypt the YouTube refresh token before storing it; access tokens are used in memory and are not
-          stored in the database. YouTube metadata is refreshed or expires within 30 days. Disconnect YouTube in
-          account safety settings to revoke the connection and delete imported YouTube data. You can also review
-          or revoke Google access at{' '}
+          Connecting YouTube is optional and adds only the{' '}
+          <code>https://www.googleapis.com/auth/youtube.readonly</code> scope. We use it to identify your
+          connected channel and fetch public videos that you select to import. We store the channel identifier,
+          title and thumbnail, plus selected public video IDs and metadata such as title, description, thumbnail,
+          duration and publication date. We do not use this permission to upload, edit, rate or delete YouTube
+          content. Playback is provided by YouTube's official player; video files are not downloaded or re-hosted
+          by QalbConverfy.
+        </p>
+        <p className="mt-3">
+          The YouTube refresh token is encrypted before storage; short-lived access tokens are used to call
+          Google's APIs and are not stored in the database. Imported metadata is refreshed periodically and
+          expires after 30 days without a successful refresh. Disconnect YouTube in account safety settings to
+          revoke the token and delete the channel connection and imported metadata. You can also revoke access at{' '}
           <a className="underline" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">
             Google Account permissions
           </a>.
         </p>
         <p className="mt-3">
-          Google user data is used only to provide the sign-in or YouTube features you request. We do not sell
-          Google user data, use it for advertising, or use it to train generalized AI or machine-learning models.
-          It is shared only with service providers needed to operate those features, when you direct us to, or
-          when law requires it. Read the{' '}
+          Our access, use and transfer of information received from Google APIs complies with the{' '}
+          <a className="underline" href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
+            Google API Services User Data Policy
+          </a>
+          , including its Limited Use requirements. We use Google data only to provide the sign-in or YouTube
+          features you request. We do not sell it, use it for advertising, or use it to train generalized AI or
+          machine-learning models. It is processed only by service providers needed to operate these features,
+          when you direct us to, or when law requires it. Read the{' '}
           <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
             Google Privacy Policy
           </a>{' '}
@@ -98,7 +109,7 @@ const sections = [
   {
     heading: 'Your choices and privacy requests',
     content:
-      'You can manage profile visibility and notification preferences in the service, disconnect YouTube, and use account safety settings to export, deactivate or delete your account. You may request access, correction or deletion of personal information, withdraw consent where applicable, or raise a grievance by emailing admin@zeaipc.info from an address you control and identifying your username and request. We may ask for reasonable verification before acting and may retain information where the law permits or requires it.'
+      'You can manage profile visibility and notification preferences in the service, disconnect YouTube to revoke its token and remove imported YouTube data, and use Account Safety settings to export, deactivate or permanently delete your account and associated content. Account deletion also removes the linked Google identity and requests revocation of any YouTube connection. You may request access, correction or deletion of personal information, withdraw consent where applicable, or raise a grievance by emailing admin@zeaipc.info from an address you control and identifying your username and request. We may ask for reasonable verification before acting and may retain limited information in protected backups or where the law permits or requires it.'
   },
   {
     heading: 'Children and age',
@@ -118,6 +129,7 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       intro="This policy explains what information QalbConverfy handles, why it is used, how it may be shared, and the choices available to you."
       sections={sections}
+      updated="December 19, 2026"
     />
   )
 }

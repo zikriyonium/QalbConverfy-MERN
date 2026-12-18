@@ -20,7 +20,7 @@ function Nav() {
   return (
     <nav
       aria-label="Primary navigation"
-      className="brand-nav fixed bottom-4 left-1/2 z-[100] flex h-[60px] w-[calc(100%-32px)] max-w-[500px] -translate-x-1/2 items-center justify-around px-2"
+      className="brand-nav fixed left-1/2 z-[100] flex h-[60px] w-[calc(100%-24px)] max-w-[500px] -translate-x-1/2 items-center justify-around px-2"
     >
       {navigationItems.map(({ path, label, Icon }) => (
         <button

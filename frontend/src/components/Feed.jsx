@@ -12,7 +12,7 @@ function Feed() {
      const {storyList,currentUserStory}=useSelector(state=>state.story)
      const navigate=useNavigate()
   return (
-    <div className='lg:w-[50%] w-full bg-black min-h-[100vh]   lg:h-[100vh] relative lg:overflow-y-auto '>
+    <div className='lg:w-[50%] w-full bg-black min-h-screen min-h-[100dvh] lg:h-[100dvh] relative lg:overflow-y-auto '>
         <div className='w-full h-[100px] flex items-center justify-between p-[20px] lg:hidden'>
               <div className='flex items-center gap-2'>
                 <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-10 rounded-lg'/>
