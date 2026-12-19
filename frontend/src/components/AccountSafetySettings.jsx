@@ -5,6 +5,13 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setUserData } from '../redux/userSlice'
 import { useNavigate } from 'react-router-dom'
 import { forgetAccount, rememberAccount } from '../utils/savedAccounts'
+import ReportButton from './ReportButton'
+
+const SAFETY_RELATIONSHIPS = [
+  { key: 'blocked', action: 'block', label: 'Blocked accounts' },
+  { key: 'muted', action: 'mute', label: 'Muted accounts' },
+  { key: 'restricted', action: 'restrict', label: 'Restricted accounts' }
+]
 
 export default function AccountSafetySettings() {
   const { userData } = useSelector((state) => state.user)
@@ -24,6 +31,12 @@ export default function AccountSafetySettings() {
   const [newAccountName, setNewAccountName] = useState('')
   const [switchPassword, setSwitchPassword] = useState('')
   const [switchingAccount, setSwitchingAccount] = useState(false)
+  const [relationships, setRelationships] = useState({ blocked: [], muted: [], restricted: [] })
+  const [safetySearch, setSafetySearch] = useState('')
+  const [safetyMatches, setSafetyMatches] = useState([])
+  const [safetyLoading, setSafetyLoading] = useState(false)
+  const [appealReason, setAppealReason] = useState('')
+  const [appealReportId, setAppealReportId] = useState('')
 
   useEffect(() => {
     setIsPrivate(Boolean(userData?.isPrivate))
@@ -46,6 +59,15 @@ export default function AccountSafetySettings() {
     }
   }, [])
 
+  const loadRelationships = useCallback(async () => {
+    try {
+      const result = await axios.get(`${serverUrl}/api/safety/relationships`, { withCredentials: true })
+      setRelationships(result.data)
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to load your safety controls')
+    }
+  }, [])
+
   useEffect(() => {
     loadYouTubeStatus()
     const outcome = new URLSearchParams(window.location.search).get('youtube')
@@ -62,6 +84,10 @@ export default function AccountSafetySettings() {
     }
     if (outcome) setMessage(messages[outcome] || messages.failed)
   }, [loadYouTubeStatus])
+
+  useEffect(() => {
+    loadRelationships()
+  }, [loadRelationships])
 
   const run = async (request) => {
     setError('')
@@ -115,6 +141,74 @@ export default function AccountSafetySettings() {
     setSavedAccounts(result.usernames)
     if (selectedAccount.toLowerCase() === userName.toLowerCase()) setSelectedAccount('__add__')
     if (!result.storageAvailable) setError('This browser could not remove the saved account-name hint.')
+  }
+
+  const searchSafetyAccounts = async (event) => {
+    event.preventDefault()
+    const query = safetySearch.trim()
+    if (!query) {
+      setError('Enter a username or name to find an account.')
+      return
+    }
+    setSafetyLoading(true)
+    setError('')
+    try {
+      const result = await axios.get(`${serverUrl}/api/search`, {
+        params: { type: 'accounts', query, limit: 10 },
+        withCredentials: true
+      })
+      setSafetyMatches((result.data.items || []).filter((account) => account._id !== userData?._id))
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to search accounts')
+    } finally {
+      setSafetyLoading(false)
+    }
+  }
+
+  const changeRelationship = async (action, account) => {
+    const relationship = SAFETY_RELATIONSHIPS.find((item) => item.action === action)
+    if (!relationship || !account?._id) return
+    const enabled = relationships[relationship.key].some((item) => item._id === account._id)
+    setSafetyLoading(true)
+    setError('')
+    setMessage('')
+    try {
+      await axios({
+        method: enabled ? 'delete' : 'post',
+        url: `${serverUrl}/api/safety/${action}/${account._id}`,
+        withCredentials: true
+      })
+      setMessage(`${enabled ? 'Removed' : 'Added'} @${account.userName} ${enabled ? 'from' : 'to'} ${relationship.label.toLowerCase()}.`)
+      await loadRelationships()
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to update this safety control')
+    } finally {
+      setSafetyLoading(false)
+    }
+  }
+
+  const submitAppeal = async (event) => {
+    event.preventDefault()
+    const reason = appealReason.trim()
+    if (!reason) {
+      setError('Describe why you are appealing.')
+      return
+    }
+    setSafetyLoading(true)
+    setError('')
+    setMessage('')
+    const payload = { reason }
+    if (appealReportId.trim()) payload.reportId = appealReportId.trim()
+    try {
+      await axios.post(`${serverUrl}/api/safety/appeal`, payload, { withCredentials: true })
+      setAppealReason('')
+      setAppealReportId('')
+      setMessage('Your appeal was submitted for review.')
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to submit your appeal')
+    } finally {
+      setSafetyLoading(false)
+    }
   }
 
   const connectYouTube = async () => {
@@ -264,6 +358,94 @@ export default function AccountSafetySettings() {
             />
           </div>
           <button className="social-primary mt-3 w-full rounded-xl px-4 py-3 font-semibold text-white" onClick={savePrivacy}>Save privacy setting</button>
+
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <h2 className="text-xl font-bold text-white">Safety controls</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">Find an account to block, mute, or restrict it. Your lists are private to you.</p>
+            <form className="mt-4 flex flex-col gap-2 sm:flex-row" onSubmit={searchSafetyAccounts}>
+              <label className="sr-only" htmlFor="safety-account-search">Search accounts for safety controls</label>
+              <input
+                id="safety-account-search"
+                className="social-input h-11 min-w-0 flex-1 rounded-xl px-4"
+                value={safetySearch}
+                maxLength={80}
+                onChange={(event) => setSafetySearch(event.target.value)}
+                placeholder="Search by name or username"
+              />
+              <button type="submit" className="social-primary rounded-xl px-5 py-2 font-semibold text-white disabled:opacity-60" disabled={safetyLoading}>
+                {safetyLoading ? 'Searching…' : 'Search'}
+              </button>
+            </form>
+            {safetyMatches.length > 0 && (
+              <ul className="mt-4 space-y-3" aria-label="Safety account search results">
+                {safetyMatches.map((account) => (
+                  <li key={account._id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                    <div className="flex items-center gap-3">
+                      <img src={account.profileImage || '/favicon.png'} alt="" className="h-10 w-10 rounded-full object-cover" />
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-white">@{account.userName}</p>
+                        <p className="truncate text-sm text-slate-400">{account.name}</p>
+                      </div>
+                      <div className="ml-auto"><ReportButton targetType="user" targetId={account._id} /></div>
+                    </div>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {SAFETY_RELATIONSHIPS.map((item) => {
+                        const active = relationships[item.key].some((entry) => entry._id === account._id)
+                        return (
+                          <button
+                            key={item.action}
+                            type="button"
+                            className={`rounded-xl border px-2 py-2 text-xs font-semibold disabled:opacity-50 ${active ? 'border-rose-300/30 bg-rose-500/10 text-rose-200' : 'border-white/10 bg-white/5 text-slate-200'}`}
+                            onClick={() => changeRelationship(item.action, account)}
+                            disabled={safetyLoading}
+                          >
+                            {active ? `Remove ${item.action}` : item.action}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-5 space-y-4">
+              {SAFETY_RELATIONSHIPS.map((item) => (
+                <section key={item.key} aria-label={item.label}>
+                  <h3 className="text-sm font-semibold text-slate-200">{item.label}</h3>
+                  {relationships[item.key].length === 0 ? (
+                    <p className="mt-1 text-sm text-slate-500">No accounts in this list.</p>
+                  ) : (
+                    <ul className="mt-2 space-y-2">
+                      {relationships[item.key].map((account) => (
+                        <li key={account._id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 px-3 py-2">
+                          <span className="min-w-0 truncate text-sm text-slate-200">@{account.userName}</span>
+                          <button type="button" className="shrink-0 text-xs font-semibold text-violet-300 hover:text-white disabled:opacity-50" onClick={() => changeRelationship(item.action, account)} disabled={safetyLoading}>Remove</button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <h2 className="text-xl font-bold text-white">Submit an appeal</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">If you believe a moderation decision was made in error, explain your request. Include a report ID if available.</p>
+            <form className="mt-4 space-y-3" onSubmit={submitAppeal}>
+              <label className="block text-sm font-medium text-slate-200" htmlFor="appeal-reason">
+                Appeal details
+                <textarea id="appeal-reason" className="social-input mt-2 w-full rounded-xl px-4 py-3" rows={4} maxLength={2000} value={appealReason} onChange={(event) => setAppealReason(event.target.value)} required />
+              </label>
+              <label className="block text-sm font-medium text-slate-200" htmlFor="appeal-report-id">
+                Report ID (optional)
+                <input id="appeal-report-id" className="social-input mt-2 w-full rounded-xl px-4 py-3 font-mono" maxLength={24} value={appealReportId} onChange={(event) => setAppealReportId(event.target.value)} />
+              </label>
+              <button type="submit" className="social-primary w-full rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-60" disabled={safetyLoading || !appealReason.trim()}>
+                {safetyLoading ? 'Submitting…' : 'Submit appeal'}
+              </button>
+            </form>
+          </div>
 
           <div className="mt-7 border-t border-white/10 pt-6">
             <h2 className="text-xl font-bold text-white">Switch account</h2>

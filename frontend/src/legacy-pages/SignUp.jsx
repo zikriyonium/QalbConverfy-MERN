@@ -25,6 +25,9 @@ const [password,setPassword]=useState("")
 const [step,setStep]=useState("details")
 const [pendingUser,setPendingUser]=useState(null)
 const [emailDelivery,setEmailDelivery]=useState({verification:"failed",welcome:"failed"})
+const [ageConfirmed,setAgeConfirmed]=useState(false)
+const [termsAccepted,setTermsAccepted]=useState(false)
+const [privacyAccepted,setPrivacyAccepted]=useState(false)
 const navigate=useNavigate()
 const dispatch=useDispatch()
 const { search }=useLocation()
@@ -34,18 +37,61 @@ const googleMessage = googleStatus === 'account-exists'
   : googleStatus
     ? 'Google sign-up could not be completed. Please try again.'
     : ''
+const recordConsent=async (user)=>{
+  await axios.post(
+    `${serverUrl}/api/user/consent`,
+    {ageConfirmed:true,termsAccepted:true,privacyAccepted:true},
+    {withCredentials:true}
+  )
+  const acceptedAt=new Date().toISOString()
+  return {
+    ...user,
+    consent:{
+      ...user.consent,
+      ageConfirmed:true,
+      termsAcceptedAt:acceptedAt,
+      privacyAcceptedAt:acceptedAt,
+      parentalConsentRequired:false,
+      parentalConsentStatus:"not-required"
+    }
+  }
+}
 const handleSignUp=async ()=>{
+  if(!ageConfirmed || !termsAccepted || !privacyAccepted){
+    setErr("Confirm your age eligibility and accept the Terms and Privacy Policy to continue.")
+    return
+  }
   setLoading(true)
   setErr("")
 
   try {
     const result=await axios.post(`${serverUrl}/api/auth/signup`,{name,userName,email,password},{withCredentials:true})
-    setPendingUser(result.data.user)
     setEmailDelivery(result.data.emailDelivery)
-    setStep("verify")
+    try {
+      setPendingUser(await recordConsent(result.data.user))
+      setStep("verify")
+    } catch (consentError) {
+      setPendingUser(result.data.user)
+      setErr(consentError.response?.data?.message || "Your account was created, but consent could not be saved. Retry to continue.")
+      setStep("consent")
+    }
     setLoading(false)
   } catch (error) {
     setErr(error.response?.data?.message || "Unable to create your account")
+    setLoading(false)
+  }
+}
+
+const retryConsent=async ()=>{
+  if(!pendingUser) return
+  setLoading(true)
+  setErr("")
+  try {
+    setPendingUser(await recordConsent(pendingUser))
+    setStep("verify")
+  } catch (error) {
+    setErr(error.response?.data?.message || "Consent could not be saved. Please retry.")
+  } finally {
     setLoading(false)
   }
 }
@@ -92,8 +138,21 @@ const continueWithoutVerification=()=>{
 </div>
 {err && <p className='text-red-500'>{err}</p>}
 
-
-<button className='brand-button w-full px-[20px] py-[10px] text-white font-semibold h-[52px] cursor-pointer rounded-xl mt-2' onClick={handleSignUp} disabled={loading}>{loading?<ClipLoader size={30} color='white'/>:"Create account"}</button>
+<div className="w-full space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left text-sm text-slate-700">
+  <label className="flex items-start gap-3">
+    <input type="checkbox" className="mt-1 h-4 w-4 accent-violet-600" checked={ageConfirmed} onChange={(event)=>setAgeConfirmed(event.target.checked)}/>
+    <span>I meet the minimum age required to use QalbConverfy where I live.</span>
+  </label>
+  <label className="flex items-start gap-3">
+    <input type="checkbox" className="mt-1 h-4 w-4 accent-violet-600" checked={termsAccepted} onChange={(event)=>setTermsAccepted(event.target.checked)}/>
+    <span>I agree to the <a className="font-semibold text-blue-700 underline" href="/terms" target="_blank" rel="noreferrer">Terms of Service</a>.</span>
+  </label>
+  <label className="flex items-start gap-3">
+    <input type="checkbox" className="mt-1 h-4 w-4 accent-violet-600" checked={privacyAccepted} onChange={(event)=>setPrivacyAccepted(event.target.checked)}/>
+    <span>I have read the <a className="font-semibold text-blue-700 underline" href="/pp" target="_blank" rel="noreferrer">Privacy Policy</a>.</span>
+  </label>
+</div>
+<button className='brand-button w-full px-[20px] py-[10px] text-white font-semibold h-[52px] cursor-pointer rounded-xl mt-2 disabled:cursor-not-allowed disabled:opacity-60' onClick={handleSignUp} disabled={loading || !ageConfirmed || !termsAccepted || !privacyAccepted}>{loading?<ClipLoader size={30} color='white'/>:"Create account"}</button>
 <a className='w-full rounded-xl border border-slate-300 px-5 py-3 text-center font-semibold text-slate-800 hover:bg-slate-50' href={`${serverUrl}/api/auth/google/start`}>
   Continue with Google
 </a>
@@ -103,6 +162,16 @@ const continueWithoutVerification=()=>{
   {' '}and <a className="font-medium text-blue-700 underline" href="/terms">Terms</a>.
 </p>
 <p className='cursor-pointer text-center text-sm text-gray-600' onClick={()=>navigate("/signin")}>Already have an account? <span className='font-semibold text-blue-700 hover:text-fuchsia-700'>Sign in</span></p>
+</> : step === "consent" ? <>
+  <div className="w-full rounded-2xl bg-white p-6 text-center shadow-lg">
+    <img src="/favicon.png" alt="QalbConverfy heart logo" className="mx-auto mb-4 w-14 rounded-xl"/>
+    <h2 className="text-xl font-bold text-slate-900">Finish account setup</h2>
+    <p className="mt-2 text-sm leading-6 text-slate-600">Your account was created. We still need to record the Terms and Privacy acceptance before you continue.</p>
+    {err && <p className="mt-4 text-sm text-red-600" role="alert">{err}</p>}
+    <button className="brand-button mt-5 w-full rounded-xl px-5 py-3 font-semibold text-white disabled:opacity-60" onClick={retryConsent} disabled={loading}>
+      {loading ? <ClipLoader size={24} color="white"/> : "Retry consent"}
+    </button>
+  </div>
 </> : <>
 <EmailVerificationForm
     email={email}

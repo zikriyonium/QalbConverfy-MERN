@@ -30,6 +30,7 @@ import EmailVerificationForm from './components/EmailVerificationForm'
 import AdminPanel from './components/AdminPanel'
 import AccountSafetySettings from './components/AccountSafetySettings'
 import Explore from './legacy-pages/Explore'
+import ConsentGate from './components/ConsentGate'
 
 const reservedUsernames = new Set([
   'admin', 'api', 'auth', 'feed', 'home', 'messages', 'notifications',
@@ -90,6 +91,11 @@ function App() {
    
     const {socket}=useSelector(state=>state.socket)
     const dispatch=useDispatch()
+    const hasAcceptedPolicies = Boolean(
+      userData?.consent?.ageConfirmed &&
+      userData?.consent?.termsAcceptedAt &&
+      userData?.consent?.privacyAcceptedAt
+    )
  useEffect(()=>{
   if(userData){
     const socketIo=io(serverUrl,{withCredentials:true})
@@ -111,6 +117,9 @@ return ()=>socketIo.close()
   }
  },[userData])
 
+  if (userData && !hasAcceptedPolicies) {
+    return <ConsentGate userData={userData} onAccepted={(updatedUser) => dispatch(setUserData(updatedUser))} />
+  }
 
 socket?.on("newNotification",(noti)=>{
   dispatch(setNotificationData([...notificationData,noti]))

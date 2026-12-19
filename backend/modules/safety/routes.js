@@ -9,6 +9,7 @@ import {
     createReportController,
     listAppealsController,
     listAuditLogsController,
+    listRelationshipsController,
     listReportsController,
     moderateUserController,
     reviewReportController
@@ -28,6 +29,7 @@ const reportParams = z.object({ reportId: objectId })
 
 const safetyRouter = express.Router()
 
+safetyRouter.get("/relationships", isAuth, authLimiter, listRelationshipsController)
 safetyRouter.post("/report", isAuth, authLimiter, validateBody(reportSchema), createReportController)
 safetyRouter.post("/block/:targetUserId", isAuth, authLimiter, validateParams(relationshipSchema), blockUser("blockedUsers"))
 safetyRouter.delete("/block/:targetUserId", isAuth, validateParams(relationshipSchema), blockUser("blockedUsers"))

@@ -3,6 +3,7 @@ import {
     createAuditLog,
     createReport,
     findUserForSafety,
+    findUserRelationships,
     getAppeals,
     getAuditLogs,
     getReport,
@@ -15,6 +16,23 @@ import {
 
 export const setRelationship = (userId, field, targetUserId, action) =>
     updateRelationship(userId, field, targetUserId, action)
+export const serializeRelationshipUsers = (users = []) => users
+    .filter(Boolean)
+    .map((user) => ({
+        _id: String(user._id),
+        name: user.name || "",
+        userName: user.userName || "",
+        profileImage: user.profileImage || null
+    }))
+export const getRelationships = async (userId) => {
+    const user = await findUserRelationships(userId)
+    if (!user) return null
+    return {
+        blocked: serializeRelationshipUsers(user.blockedUsers),
+        muted: serializeRelationshipUsers(user.mutedUsers),
+        restricted: serializeRelationshipUsers(user.restrictedUsers)
+    }
+}
 export const submitReport = (reporter, data) => createReport({ ...data, reporter })
 export const listReports = (status) => getReports(status)
 export const reviewReport = async (reportId, reviewer, data) => {

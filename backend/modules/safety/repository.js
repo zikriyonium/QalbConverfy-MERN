@@ -5,6 +5,13 @@ import Story from "../../models/story.model.js"
 import { Appeal, AuditLog, Report } from "../../models/safety.model.js"
 
 export const findUserForSafety = (userId) => User.findById(userId).select("+role +accountStatus")
+export const findUserRelationships = (userId) =>
+    User.findById(userId)
+        .select("+blockedUsers +mutedUsers +restrictedUsers")
+        .populate("blockedUsers", "name userName profileImage")
+        .populate("mutedUsers", "name userName profileImage")
+        .populate("restrictedUsers", "name userName profileImage")
+        .lean()
 export const updateRelationship = (userId, field, targetUserId, action) =>
     action === "add"
         ? User.findByIdAndUpdate(userId, { $addToSet: { [field]: targetUserId } }, { new: true })

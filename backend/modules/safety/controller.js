@@ -1,6 +1,7 @@
 import {
     listAppeals,
     listAuditLogs,
+    getRelationships,
     listReports,
     moderateUser,
     removeReportedContent,
@@ -26,6 +27,16 @@ export const blockUser = (field) => async (req, res) => {
         return res.status(200).json({ message: req.method === "POST" ? "Added successfully" : "Removed successfully" })
     } catch (error) {
         return sendServerError(res, error, "update-relationship")
+    }
+}
+
+export const listRelationshipsController = async (req, res) => {
+    try {
+        const relationships = await getRelationships(req.userId)
+        if (!relationships) return res.status(404).json({ message: "User not found" })
+        return res.status(200).json(relationships)
+    } catch (error) {
+        return sendServerError(res, error, "list-safety-relationships")
     }
 }
 

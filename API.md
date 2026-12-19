@@ -70,6 +70,8 @@ best-effort while a Render Free service is awake.
 - `POST|DELETE /api/safety/block/:targetUserId`
 - `POST|DELETE /api/safety/mute/:targetUserId`
 - `POST|DELETE /api/safety/restrict/:targetUserId`
+- `GET /api/safety/relationships` — authenticated safe summaries of your
+  blocked, muted, and restricted accounts.
 - `POST /api/safety/appeal`
 - `GET /api/safety/admin/reports`
 - `PATCH /api/safety/admin/reports/:reportId`
