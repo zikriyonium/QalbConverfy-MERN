@@ -4,6 +4,7 @@ import StoryDp from './StoryDp';
 import { useSelector } from 'react-redux';
 import { BiMessageAltDetail } from "react-icons/bi";
 import Post from './Post';
+import ThemeToggle from './ThemeToggle';
 import { useNavigate } from 'react-router-dom';
 function Feed() {
   const {postData}=useSelector(state=>state.post)
@@ -11,19 +12,20 @@ function Feed() {
      const {storyList,currentUserStory}=useSelector(state=>state.story)
      const navigate=useNavigate()
   return (
-    <div className='lg:w-[65%] w-full bg-white min-h-screen min-h-[100dvh] lg:h-[100dvh] relative lg:overflow-y-auto '>
+    <div className='lg:w-[65%] w-full bg-(--q-card) min-h-screen min-h-[100dvh] lg:h-[100dvh] relative lg:overflow-y-auto '>
         <div className='w-full h-[100px] flex items-center justify-between p-[20px] lg:hidden'>
               <div className='flex items-center gap-2'>
                 <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-10 rounded-lg'/>
-                <span className='text-sm font-bold text-slate-900'>QalbConverfy</span>
+                <span className='text-sm font-bold text-(--q-text)'>QalbConverfy</span>
               </div>
               <div className='flex items-center gap-[10px]'>
+              <ThemeToggle />
             <div className='relative' onClick={()=>navigate("/notifications")}>
-                 <FaRegHeart className='text-slate-700 w-[25px] h-[25px]'/>
+                 <FaRegHeart className='text-(--q-text) w-[25px] h-[25px]'/>
                  {notificationData?.length>0 && notificationData.some((noti)=>noti.isRead===false) && (<div className='w-[10px] h-[10px] bg-blue-600 rounded-full absolute top-0 right-[-5px]'></div>)}
                 
                    </div>
-            <BiMessageAltDetail className='text-slate-700 w-[25px] h-[25px]' onClick={()=>navigate("/messages")}/>
+            <BiMessageAltDetail className='text-(--q-text) w-[25px] h-[25px]' onClick={()=>navigate("/messages")}/>
               </div>
             </div>
 
