@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { FiArrowLeft, FiArrowUpRight, FiClock, FiHash, FiImage, FiSearch, FiUsers, FiVideo, FiX } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowUpRight, FiClock, FiHash, FiImage, FiMessageCircle, FiSearch, FiUsers, FiVideo, FiX } from 'react-icons/fi'
 import axios from 'axios'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { serverUrl } from '../config'
 import dp from '../assets/dp.webp'
 import FollowButton from '../components/FollowButton'
 import Post from '../components/Post'
 import LoopCard from '../components/LoopCard'
 import CreatorActions from '../components/CreatorActions'
+import { setSelectedUser } from '../redux/messageSlice'
 
 const RECENT_SEARCHES_KEY = 'qalbconverfy:recent-searches'
 const TABS = [
@@ -23,8 +24,9 @@ const TABS = [
 function Search() {
     const navigate = useNavigate()
     const location = useLocation()
+    const dispatch = useDispatch()
     const { userData } = useSelector((state) => state.user)
-    const [input, setInput] = useState('')
+    const [input, setInput] = useState(() => new URLSearchParams(location.search).get('q') || '')
     const [activeTab, setActiveTab] = useState(() => {
         const requested = new URLSearchParams(location.search).get('type')
         return TABS.some((tab) => tab.id === requested) ? requested : 'accounts'
@@ -145,6 +147,11 @@ function Search() {
 
     const removeItem = (itemId) => {
         setItems((current) => current.filter((item) => item._id !== itemId))
+    }
+
+    const startMessage = (user) => {
+        dispatch(setSelectedUser(user))
+        navigate('/messageArea')
     }
 
     const selectTab = (tab) => {
@@ -322,6 +329,14 @@ function Search() {
                                     </button>
                                     {userData && user._id !== userData._id && (
                                         <div className="flex flex-col items-stretch gap-2 sm:items-end">
+                                            <button
+                                                type="button"
+                                                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-sm font-semibold text-blue-100 hover:bg-blue-500/20"
+                                                onClick={() => startMessage(user)}
+                                            >
+                                                <FiMessageCircle aria-hidden="true" />
+                                                Message
+                                            </button>
                                             <FollowButton
                                                 targetUserId={user._id}
                                                 isPrivate={user.isPrivate}
