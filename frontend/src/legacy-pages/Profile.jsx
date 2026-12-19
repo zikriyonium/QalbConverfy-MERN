@@ -590,7 +590,7 @@ function Profile() {
                                 )}
 
                                 {youtubeLoading ? (
-                                    <p className="rounded-2xl bg-(--q-card) p-6 text-sm text-slate-500" role="status">Loading channel videos…</p>
+                                    <p className="rounded-2xl bg-(--q-card) p-6 text-sm text-(--q-muted)" role="status">Loading channel videos…</p>
                                 ) : youtubeError ? (
                                     <p className="rounded-2xl bg-rose-50 p-5 text-sm text-rose-700" role="alert">{youtubeError}</p>
                                 ) : visibleVideos.length ? (
