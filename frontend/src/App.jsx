@@ -31,6 +31,7 @@ import AdminPanel from './components/AdminPanel'
 import AccountSafetySettings from './components/AccountSafetySettings'
 import Explore from './legacy-pages/Explore'
 import ConsentGate from './components/ConsentGate'
+import CreatorStudio from './legacy-pages/CreatorStudio'
 
 const reservedUsernames = new Set([
   'admin', 'api', 'auth', 'feed', 'home', 'messages', 'notifications',
@@ -135,6 +136,7 @@ socket?.on("newNotification",(noti)=>{
        <Route path='/admin' element={userData?<AdminPanel/>:<Navigate to={"/signin"}/>}/>
        <Route path='/account/safety' element={userData?<AccountSafetySettings/>:<Navigate to={"/signin"}/>}/>
        <Route path='/explore' element={userData?<Explore/>:<Navigate to={"/signin"}/>}/>
+       <Route path='/creator' element={userData?<CreatorStudio/>:<Navigate to={"/signin"}/>}/>
       <Route path='/profile/:userName' element={<Profile/>}/>
       <Route path='/story/:userName' element={userData?<Story/>:<Navigate to={"/signin"}/>}/>
        <Route path='/upload' element={userData?<Upload/>:<Navigate to={"/signin"}/>}/>

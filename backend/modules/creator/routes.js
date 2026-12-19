@@ -6,6 +6,7 @@ import {
     creatorAnalytics,
     createPlaylist,
     createTip,
+    getSubscriptionStatus,
     recordWatch,
     requestPayout,
     subscribe,
@@ -18,6 +19,7 @@ const objectId = z.string().regex(/^[a-f\d]{24}$/i)
 const creatorRouter = express.Router()
 
 creatorRouter.post("/subscriptions", isAuth, authLimiter, validateBody(subscriptionSchema), subscribe)
+creatorRouter.get("/subscriptions/:creatorId", isAuth, authLimiter, validateParams(z.object({ creatorId: objectId })), getSubscriptionStatus)
 creatorRouter.delete("/subscriptions/:creatorId", isAuth, validateParams(z.object({ creatorId: objectId })), unsubscribe)
 creatorRouter.post("/tips", isAuth, authLimiter, validateBody(tipSchema), createTip)
 creatorRouter.post("/playlists", isAuth, authLimiter, validateBody(playlistSchema), createPlaylist)

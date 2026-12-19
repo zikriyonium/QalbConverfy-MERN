@@ -1,6 +1,6 @@
 import React from 'react'
 import { GoHomeFill } from "react-icons/go"
-import { FiCompass, FiSearch, FiPlusSquare } from "react-icons/fi"
+import { FiBarChart2, FiCompass, FiSearch, FiPlusSquare } from "react-icons/fi"
 import { RxVideo } from "react-icons/rx"
 import dp from "../assets/dp.webp"
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -15,7 +15,8 @@ function Nav() {
     { path: '/explore', label: 'Explore', Icon: FiCompass },
     { path: '/search', label: 'Search', Icon: FiSearch },
     { path: '/upload', label: 'Create', Icon: FiPlusSquare },
-    { path: '/loops', label: 'Loops', Icon: RxVideo }
+    { path: '/loops', label: 'Loops', Icon: RxVideo },
+    { path: '/creator', label: 'Creator Studio', Icon: FiBarChart2 }
   ]
 
   return (

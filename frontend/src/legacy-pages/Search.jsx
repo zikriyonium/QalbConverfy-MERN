@@ -8,6 +8,7 @@ import dp from '../assets/dp.webp'
 import FollowButton from '../components/FollowButton'
 import Post from '../components/Post'
 import LoopCard from '../components/LoopCard'
+import CreatorActions from '../components/CreatorActions'
 
 const RECENT_SEARCHES_KEY = 'qalbconverfy:recent-searches'
 const TABS = [
@@ -306,7 +307,7 @@ function Search() {
                     {items.length > 0 && activeTab === 'accounts' && (
                         <div className="space-y-3">
                             {items.map((user) => (
-                                <article key={user._id} className="social-card flex items-center gap-3 rounded-2xl p-3 transition hover:border-violet-400/40 sm:gap-4 sm:p-4">
+                                <article key={user._id} className="social-card flex flex-col items-stretch gap-3 rounded-2xl p-3 transition hover:border-violet-400/40 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
                                     <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-4" onClick={() => navigate(`/${encodeURIComponent(user.userName)}`)}>
                                         <img src={user.profileImage || dp} alt="" className="h-12 w-12 shrink-0 rounded-2xl border border-white/15 object-cover sm:h-14 sm:w-14" />
                                         <span className="min-w-0">
@@ -320,12 +321,15 @@ function Search() {
                                         <FiArrowUpRight aria-hidden="true" className="ml-auto h-5 w-5 shrink-0 text-slate-500" />
                                     </button>
                                     {userData && user._id !== userData._id && (
-                                        <FollowButton
-                                            targetUserId={user._id}
-                                            isPrivate={user.isPrivate}
-                                            isRequested={user.isRequested}
-                                            tailwind="rounded-2xl border border-violet-300/30 bg-violet-500/10 px-3 py-2 text-sm font-semibold text-violet-100 hover:bg-violet-500/20"
-                                        />
+                                        <div className="flex flex-col items-stretch gap-2 sm:items-end">
+                                            <FollowButton
+                                                targetUserId={user._id}
+                                                isPrivate={user.isPrivate}
+                                                isRequested={user.isRequested}
+                                                tailwind="rounded-2xl border border-violet-300/30 bg-violet-500/10 px-3 py-2 text-sm font-semibold text-violet-100 hover:bg-violet-500/20"
+                                            />
+                                            <CreatorActions creatorId={user._id} creatorName={user.userName} />
+                                        </div>
                                     )}
                                 </article>
                             ))}

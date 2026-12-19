@@ -13,6 +13,16 @@ import {
     softDeleteChatMessage
 } from "../modules/chat/service.js"
 
+const notifyMessageParticipants = (event, message, payload) => {
+    const participants = new Set([message.sender, message.receiver]
+        .filter(Boolean)
+        .map((participant) => String(participant._id || participant)))
+    for (const userId of participants) {
+        const socketId = getSocketId(userId)
+        if (socketId) io.to(socketId).emit(event, payload)
+    }
+}
+
 export const sendMessage = async (req, res) => {
     try {
         const senderId = req.userId
@@ -105,7 +115,7 @@ export const editMessage = async (req, res) => {
             message: req.body.message,
             editedAt: new Date()
         })
-        io.emit("messageEdited", updated)
+        notifyMessageParticipants("messageEdited", updated, updated)
         return res.status(200).json(updated)
     } catch (error) {
         return sendServerError(res, error, "edit-message")
@@ -120,7 +130,7 @@ export const deleteMessage = async (req, res) => {
             return res.status(403).json({ message: "You can only delete your own message" })
         }
         const updated = await softDeleteChatMessage(message._id)
-        io.emit("messageDeleted", { messageId: updated._id, receiver: updated.receiver })
+        notifyMessageParticipants("messageDeleted", updated, { messageId: updated._id, deletedAt: updated.deletedAt })
         return res.status(200).json(updated)
     } catch (error) {
         return sendServerError(res, error, "delete-message")
@@ -131,13 +141,19 @@ export const reactToMessage = async (req, res) => {
     try {
         const message = await getChatMessage(req.params.messageId)
         if (!message) return res.status(404).json({ message: "Message not found" })
+        if (
+            message.sender.toString() !== req.userId.toString() &&
+            message.receiver?.toString() !== req.userId.toString()
+        ) {
+            return res.status(403).json({ message: "You are not part of this conversation" })
+        }
         message.reactions = message.reactions || []
         message.reactions = message.reactions.filter((reaction) =>
             reaction.user.toString() !== req.userId.toString()
         )
         message.reactions.push({ user: req.userId, emoji: req.body.emoji })
         await message.save()
-        io.emit("messageReaction", message)
+        notifyMessageParticipants("messageReaction", message, message)
         return res.status(200).json(message)
     } catch (error) {
         return sendServerError(res, error, "react-message")
@@ -155,7 +171,7 @@ export const markMessageSeen = async (req, res) => {
             message.seenBy.push(req.userId)
             await message.save()
         }
-        io.emit("messageSeen", { messageId: message._id, userId: req.userId })
+        notifyMessageParticipants("messageSeen", message, { messageId: message._id, userId: req.userId })
         return res.status(200).json({ seen: true })
     } catch (error) {
         return sendServerError(res, error, "mark-message-seen")

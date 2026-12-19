@@ -30,6 +30,21 @@ export const unsubscribe = async (req, res) => {
     }
 }
 
+export const getSubscriptionStatus = async (req, res) => {
+    try {
+        const subscription = await Subscription.findOne({
+            creator: req.params.creatorId,
+            subscriber: req.userId
+        }).select("status")
+        return res.status(200).json({
+            subscribed: subscription?.status === "active",
+            status: subscription?.status || "none"
+        })
+    } catch (error) {
+        return sendServerError(res, error, "creator-subscription-status")
+    }
+}
+
 export const createTip = async (req, res) => {
     try {
         if (!process.env.RAZORPAY_KEY_ID && req.body.provider === "razorpay") {

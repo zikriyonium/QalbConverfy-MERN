@@ -88,11 +88,17 @@ best-effort while a Render Free service is awake.
 - `POST /api/message/:messageId/reactions`
 - `POST /api/message/:messageId/seen`
 - `POST /api/message/groups`
+- Group creation is supported, but there are no group-message history or send
+  endpoints yet.
 - `POST /api/creator/subscriptions`
+- `GET /api/creator/subscriptions/:creatorId` — current account's subscription
+  status for that creator.
 - `POST /api/creator/tips`
 - `POST /api/creator/playlists`
 - `GET /api/creator/analytics`
 - `POST /api/creator/payouts`
+- Tips and payout requests are recorded as pending only; the API does not
+  process payments or transfers.
 
 ## Health
 
