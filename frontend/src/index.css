@@ -217,10 +217,34 @@ button:not(:disabled):hover {
 }
 
 .brand-nav {
+  border-radius: 20px;
   border: 1px solid rgb(151 166 255 / 22%);
   background: linear-gradient(110deg, rgb(14 25 51 / 96%), rgb(33 19 62 / 96%), rgb(48 17 51 / 96%));
   box-shadow: 0 14px 40px rgb(2 7 22 / 48%), 0 0 24px rgb(66 99 255 / 12%);
   backdrop-filter: blur(18px);
+}
+
+.brand-nav__item {
+  color: #b7c8e8;
+}
+
+.brand-nav__item:hover {
+  color: #fff;
+  background: rgb(59 130 246 / 14%);
+}
+
+.brand-nav__item--active {
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 58%, #d6249f 100%);
+  box-shadow: 0 5px 18px rgb(67 92 255 / 35%);
+}
+
+.brand-nav__avatar {
+  border-color: rgb(153 178 255 / 55%);
+}
+
+.brand-nav__item--active .brand-nav__avatar {
+  border-color: #fff;
 }
 
 .feed-content {
@@ -293,14 +317,6 @@ button:not(:disabled):hover {
 .social-primary {
   background: linear-gradient(105deg, #1688ff 0%, #6447f5 54%, #d52bbb 100%);
   box-shadow: 0 12px 26px rgb(91 73 232 / 25%);
-}
-
-.brand-nav {
-  border-radius: 18px;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  border-color: #e2e8f0;
-  background: rgb(255 255 255 / 96%);
-  box-shadow: 0 12px 32px rgb(15 23 42 / 12%);
 }
 
 .social-page .rounded-3xl {
