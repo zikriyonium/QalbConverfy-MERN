@@ -9,7 +9,10 @@ function RightHome() {
   return (
     <div className='w-[35%] min-h-[100vh] bg-(--q-card) border-l border-(--q-border) hidden lg:block overflow-y-auto'>
       <section className="px-5 py-5">
-        <h2 className="mb-3 text-sm font-bold text-slate-900">Suggested for you</h2>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-bold text-(--q-text)">Suggested for you</h2>
+          <ThemeToggle />
+        </div>
         <div className="space-y-1">
           {suggestedUsers.slice(0, 3).map((user) => <OtherUser key={user._id} user={user} />)}
         </div>
