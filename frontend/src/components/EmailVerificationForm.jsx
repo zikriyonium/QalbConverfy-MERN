@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import axios from 'axios'
-import { ClipLoader } from 'react-spinners'
+import { ClipLoader } from './QalbLoader'
 import { serverUrl } from '../config'
 
 function EmailVerificationForm({ email, emailDelivery = {}, onVerified, onContinue }) {
