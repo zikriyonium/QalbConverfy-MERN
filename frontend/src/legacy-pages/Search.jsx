@@ -142,6 +142,10 @@ function Search() {
         setItems((current) => current.map((item) => item._id === updatedItem._id ? updatedItem : item))
     }
 
+    const removeItem = (itemId) => {
+        setItems((current) => current.filter((item) => item._id !== itemId))
+    }
+
     const selectTab = (tab) => {
         setActiveTab(tab)
         setSelectedLoop(null)
@@ -330,7 +334,7 @@ function Search() {
 
                     {items.length > 0 && activeTab === 'posts' && (
                         <div className="flex flex-col items-center gap-5">
-                            {items.map((post) => <Post key={post._id} post={post} onPostUpdate={updateItem} />)}
+                            {items.map((post) => <Post key={post._id} post={post} onPostUpdate={updateItem} onPostDelete={removeItem} />)}
                         </div>
                     )}
 

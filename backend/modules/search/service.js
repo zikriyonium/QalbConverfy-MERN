@@ -35,6 +35,15 @@ const getViewerContext = async (viewerId) => {
     return { followingIds, followerIds, blockedIds, viewerId }
 }
 
+export const getVisibleContentAuthors = async (viewerId) => {
+    const context = await getViewerContext(viewerId)
+    const authors = await findVisibleAuthors(viewerId, context.followingIds, context.blockedIds)
+    return {
+        authorIds: authors.map(idString),
+        blockedIds: context.blockedIds
+    }
+}
+
 const safeAccount = (account, context) => ({
     ...(context.viewerId ? { _id: idString(account) } : {}),
     name: account.name || "",

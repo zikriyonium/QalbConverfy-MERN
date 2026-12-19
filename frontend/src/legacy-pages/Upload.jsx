@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { FiArrowUp, FiImage, FiUploadCloud, FiVideo, FiX } from 'react-icons/fi'
+import { FiArrowUp, FiImage, FiPlus, FiUploadCloud, FiVideo, FiX } from 'react-icons/fi'
 import { MdOutlineKeyboardBackspace } from 'react-icons/md'
 import axios from 'axios'
 import { useDispatch, useSelector } from 'react-redux'
@@ -46,6 +46,8 @@ function Upload() {
     const [altText, setAltText] = useState('')
     const [location, setLocation] = useState('')
     const [hashtags, setHashtags] = useState('')
+    const [pollQuestion, setPollQuestion] = useState('')
+    const [pollOptions, setPollOptions] = useState(['', ''])
     const [loading, setLoading] = useState(false)
     const [progress, setProgress] = useState(0)
     const [errorMessage, setErrorMessage] = useState('')
@@ -98,6 +100,11 @@ function Upload() {
 
     const uploadMedia = async () => {
         if (!backendMedia || loading) return
+        const pollChoices = pollOptions.map((option) => option.trim()).filter(Boolean)
+        if (uploadType === 'post' && pollQuestion.trim() && pollChoices.length < 2) {
+            setErrorMessage('Add at least two poll options or clear the poll question.')
+            return
+        }
 
         setLoading(true)
         setProgress(0)
@@ -113,6 +120,10 @@ function Upload() {
             formData.append('altText', altText.trim())
             formData.append('location', location.trim())
             formData.append('hashtags', hashtags.trim())
+            if (pollQuestion.trim()) {
+                formData.append('pollQuestion', pollQuestion.trim())
+                formData.append('pollOptions', pollChoices.join('|'))
+            }
         } else if (uploadType === 'story') {
             endpoint = '/api/story/upload'
             formData.append('mediaType', mediaType)
@@ -323,6 +334,60 @@ function Upload() {
                                         onChange={(event) => setHashtags(event.target.value)}
                                     />
                                 </label>
+                                <fieldset className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                                    <legend className="px-2 text-sm font-semibold text-slate-200">Optional poll</legend>
+                                    <label className="block text-sm font-medium text-slate-200" htmlFor="poll-question">
+                                        Question
+                                        <input
+                                            id="poll-question"
+                                            type="text"
+                                            value={pollQuestion}
+                                            maxLength={500}
+                                            placeholder="Ask your community..."
+                                            className="social-input mt-2 h-11 w-full rounded-xl px-4 text-sm"
+                                            onChange={(event) => setPollQuestion(event.target.value)}
+                                        />
+                                    </label>
+                                    {pollQuestion.trim() && (
+                                        <div className="mt-3 space-y-2">
+                                            {pollOptions.map((option, index) => (
+                                                <div key={index} className="flex items-center gap-2">
+                                                    <label htmlFor={`poll-option-${index}`} className="sr-only">Poll option {index + 1}</label>
+                                                    <input
+                                                        id={`poll-option-${index}`}
+                                                        type="text"
+                                                        value={option}
+                                                        maxLength={140}
+                                                        placeholder={`Option ${index + 1}`}
+                                                        className="social-input h-11 min-w-0 flex-1 rounded-xl px-4 text-sm"
+                                                        onChange={(event) => setPollOptions((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))}
+                                                    />
+                                                    {pollOptions.length > 2 && (
+                                                        <button
+                                                            type="button"
+                                                            aria-label={`Remove option ${index + 1}`}
+                                                            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white"
+                                                            onClick={() => setPollOptions((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                                                        >
+                                                            <FiX aria-hidden="true" />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            ))}
+                                            {pollOptions.length < 10 && (
+                                                <button
+                                                    type="button"
+                                                    className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-violet-200 hover:text-white"
+                                                    onClick={() => setPollOptions((current) => [...current, ''])}
+                                                >
+                                                    <FiPlus aria-hidden="true" className="h-4 w-4" />
+                                                    Add option
+                                                </button>
+                                            )}
+                                            <p className="text-xs text-slate-500">Choose between 2 and 10 options. You can change your vote later.</p>
+                                        </div>
+                                    )}
+                                </fieldset>
                             </div>
                         )}
 

@@ -31,7 +31,7 @@ function Profile() {
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const { profileData, userData } = useSelector((state) => state.user)
-    const { postData = [] } = useSelector((state) => state.post)
+    const postData = useSelector((state) => Array.isArray(state.post.postData) ? state.post.postData : [])
     const [activeTab, setActiveTab] = useState('posts')
     const [profileLoading, setProfileLoading] = useState(true)
     const [profileError, setProfileError] = useState(false)
@@ -217,6 +217,15 @@ function Profile() {
         if (postData.some((post) => post._id === updatedPost._id)) {
             dispatch(setPostData(postData.map((post) => post._id === updatedPost._id ? updatedPost : post)))
         }
+    }
+
+    const removeProfilePost = (postId) => {
+        dispatch(setProfileData({
+            ...profileData,
+            posts: (profileData.posts || []).filter((post) => post._id !== postId)
+        }))
+        dispatch(setPostData(postData.filter((post) => post._id !== postId)))
+        setSelectedContent(null)
     }
 
     const updateProfileLoop = (updatedLoop) => {
@@ -673,7 +682,7 @@ function Profile() {
                     </button>
                     {selectedContent.type === 'post' ? (
                         <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl">
-                            <Post post={selectedContent.item} onPostUpdate={updateProfilePost} />
+                            <Post post={selectedContent.item} onPostUpdate={updateProfilePost} onPostDelete={removeProfilePost} />
                         </div>
                     ) : (
                         <div className="h-[85vh] w-full max-w-[480px] overflow-hidden rounded-2xl">

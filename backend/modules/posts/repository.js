@@ -26,11 +26,15 @@ export const updatePost = (postId, fields) =>
 export const deletePost = (postId) => Post.findByIdAndDelete(postId)
 export const publishDraftPost = (postId) =>
     Post.findByIdAndUpdate(postId, { $set: { draft: false } }, { new: true })
-export const findTrendingPosts = (limit) =>
-    Post.find({ draft: false })
+export const findTrendingPosts = (limit, authorIds) =>
+    Post.find({ draft: false, author: { $in: authorIds } })
         .sort({ views: -1, likes: -1, createdAt: -1 })
         .limit(limit)
-export const findPostsByHashtag = (hashtag, limit) =>
-    Post.find({ draft: false, hashtags: hashtag.toLowerCase() })
+        .populate("author", "name userName profileImage isPrivate")
+        .populate("comments.author", "name userName profileImage")
+export const findPostsByHashtag = (hashtag, limit, authorIds) =>
+    Post.find({ draft: false, author: { $in: authorIds }, hashtags: hashtag.toLowerCase() })
         .sort({ createdAt: -1 })
         .limit(limit)
+        .populate("author", "name userName profileImage isPrivate")
+        .populate("comments.author", "name userName profileImage")

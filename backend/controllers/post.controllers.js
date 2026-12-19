@@ -338,7 +338,7 @@ export const voteInPoll = async (req, res) => {
 
 export const getTrendingPosts = async (req, res) => {
     try {
-        const posts = await getTrendingPostsRecord(req.validatedQuery?.limit || 20)
+        const posts = await getTrendingPostsRecord(req.validatedQuery?.limit || 20, req.userId)
         return res.status(200).json(posts)
     } catch (error) {
         return sendServerError(res, error, "get-trending-posts")
@@ -347,7 +347,7 @@ export const getTrendingPosts = async (req, res) => {
 
 export const getExplorePosts = async (req, res) => {
     try {
-        const posts = await getPostsByHashtag(req.validatedQuery?.hashtag, req.validatedQuery?.limit || 20)
+        const posts = await getPostsByHashtag(req.validatedQuery?.hashtag, req.validatedQuery?.limit || 20, req.userId)
         return res.status(200).json(posts)
     } catch (error) {
         return sendServerError(res, error, "get-explore-posts")

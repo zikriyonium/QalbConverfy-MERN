@@ -29,11 +29,12 @@ import { serverUrl } from './config'
 import EmailVerificationForm from './components/EmailVerificationForm'
 import AdminPanel from './components/AdminPanel'
 import AccountSafetySettings from './components/AccountSafetySettings'
+import Explore from './legacy-pages/Explore'
 
 const reservedUsernames = new Set([
   'admin', 'api', 'auth', 'feed', 'home', 'messages', 'notifications',
   'profile', 'search', 'settings', 'signin', 'signup', 'story', 'upload',
-  'loops', 'forgot-password', 'terms', 'privacy', 'pp', 'copyright', 'verify-email'
+  'loops', 'explore', 'creator', 'forgot-password', 'terms', 'privacy', 'pp', 'copyright', 'verify-email'
 ])
 
 function EmailVerificationRoute() {
@@ -124,6 +125,7 @@ socket?.on("newNotification",(noti)=>{
        <Route path='/verify-email' element={userData?<EmailVerificationRoute/>:<Navigate to={"/signin"}/>}/>
        <Route path='/admin' element={userData?<AdminPanel/>:<Navigate to={"/signin"}/>}/>
        <Route path='/account/safety' element={userData?<AccountSafetySettings/>:<Navigate to={"/signin"}/>}/>
+       <Route path='/explore' element={userData?<Explore/>:<Navigate to={"/signin"}/>}/>
       <Route path='/profile/:userName' element={<Profile/>}/>
       <Route path='/story/:userName' element={userData?<Story/>:<Navigate to={"/signin"}/>}/>
        <Route path='/upload' element={userData?<Upload/>:<Navigate to={"/signin"}/>}/>
