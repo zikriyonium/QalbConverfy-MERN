@@ -8,7 +8,7 @@ export const subscribe = async (req, res) => {
         const subscription = await Subscription.findOneAndUpdate(
             { creator: req.body.creatorId, subscriber: req.userId },
             { $set: { status: "active" } },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: "after" }
         )
         return res.status(201).json(subscription)
     } catch (error) {
@@ -21,7 +21,7 @@ export const unsubscribe = async (req, res) => {
         const subscription = await Subscription.findOneAndUpdate(
             { creator: req.params.creatorId, subscriber: req.userId },
             { $set: { status: "cancelled" } },
-            { new: true }
+            { returnDocument: "after" }
         )
         if (!subscription) return res.status(404).json({ message: "Subscription not found" })
         return res.status(200).json(subscription)

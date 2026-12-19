@@ -183,7 +183,7 @@ export const verifyEmail = async (req, res) => {
                     emailVerificationOtpExpires: ""
                 }
             },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         )
 
         if (!user) {
@@ -196,7 +196,7 @@ export const verifyEmail = async (req, res) => {
                     emailVerificationOtpAttempts: { $lt: OTP_MAX_ATTEMPTS }
                 },
                 { $inc: { emailVerificationOtpAttempts: 1 } },
-                { new: true }
+                { returnDocument: "after" }
             ).select("+emailVerificationOtpAttempts")
 
             if (attemptedUser && shouldClearOtp(attemptedUser.emailVerificationOtpAttempts)) {
@@ -351,7 +351,7 @@ export const resetPassword = async (req, res) => {
                 expiresAt: { $gt: new Date() }
             },
             { $set: { consumedAt: new Date() } },
-            { new: true }
+            { returnDocument: "after" }
         )
         if (!consumed) {
             return res.status(400).json({ message: "Invalid or expired reset token" })

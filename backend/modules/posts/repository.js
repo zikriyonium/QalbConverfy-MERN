@@ -23,10 +23,10 @@ export const findPostPage = async (cursor, limit) => {
 }
 
 export const updatePost = (postId, fields) =>
-    Post.findByIdAndUpdate(postId, { $set: fields }, { new: true, runValidators: true })
+    Post.findByIdAndUpdate(postId, { $set: fields }, { returnDocument: "after", runValidators: true })
 export const deletePost = (postId) => Post.findByIdAndDelete(postId)
 export const publishDraftPost = (postId) =>
-    Post.findByIdAndUpdate(postId, { $set: { draft: false } }, { new: true })
+    Post.findByIdAndUpdate(postId, { $set: { draft: false } }, { returnDocument: "after" })
 export const findTrendingPosts = async (limit, authorIds) => {
     const objectIds = authorIds.map((authorId) => new mongoose.Types.ObjectId(authorId))
     const posts = await Post.aggregate([

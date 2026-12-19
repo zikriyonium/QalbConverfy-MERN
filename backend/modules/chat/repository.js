@@ -9,7 +9,7 @@ export const createConversation = (fields) => Conversation.create(fields)
 export const createMessage = (fields) => Message.create(fields)
 export const findMessageById = (messageId) => Message.findById(messageId)
 export const updateMessage = (messageId, fields) =>
-    Message.findByIdAndUpdate(messageId, { $set: fields }, { new: true, runValidators: true })
+    Message.findByIdAndUpdate(messageId, { $set: fields }, { returnDocument: "after", runValidators: true })
 export const deleteMessage = (messageId) =>
-    Message.findByIdAndUpdate(messageId, { $set: { deletedAt: new Date(), message: "", mediaUrl: "" } }, { new: true })
+    Message.findByIdAndUpdate(messageId, { $set: { deletedAt: new Date(), message: "", mediaUrl: "" } }, { returnDocument: "after" })
 export const createGroupConversation = (fields) => Conversation.create(fields)

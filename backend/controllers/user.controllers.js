@@ -456,7 +456,7 @@ export const setPrivateAccount = async (req, res) => {
         const user = await User.findByIdAndUpdate(
             req.userId,
             { $set: { isPrivate: Boolean(req.body.isPrivate) } },
-            { new: true }
+            { returnDocument: "after" }
         )
         if (!user) return res.status(404).json({ message: "User not found" })
         return res.status(200).json({ isPrivate: user.isPrivate })
@@ -498,7 +498,7 @@ export const updateNotificationPreferences = async (req, res) => {
         const user = await User.findByIdAndUpdate(
             req.userId,
             { $set: { notificationPreferences: req.body } },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         )
         if (!user) return res.status(404).json({ message: "User not found" })
         return res.status(200).json({ notificationPreferences: user.notificationPreferences })
@@ -527,7 +527,7 @@ export const updateSukoonMode = async (req, res) => {
         const user = await User.findByIdAndUpdate(
             req.userId,
             { $set: { sukoonMode: req.body } },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         )
         if (!user) return res.status(404).json({ message: "User not found" })
         return res.status(200).json({ sukoonMode: user.sukoonMode })
@@ -584,7 +584,7 @@ export const saveConsent = async (req, res) => {
                     "consent.parentalConsentStatus": parentalConsentRequired ? "pending" : "not-required"
                 }
             },
-            { new: true }
+            { returnDocument: "after" }
         )
         if (!user) return res.status(404).json({ message: "User not found" })
         return res.status(200).json({
@@ -636,7 +636,7 @@ export const deactivateAccount = async (req, res) => {
         const user = await User.findByIdAndUpdate(
             req.userId,
             { $set: { accountStatus: "deactivated" }, $inc: { sessionVersion: 1 } },
-            { new: true }
+            { returnDocument: "after" }
         ).select("+sessionVersion")
         if (!user) return res.status(404).json({ message: "User not found" })
         res.clearCookie("token", getAuthCookieOptions())

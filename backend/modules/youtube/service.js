@@ -77,14 +77,14 @@ const recordQuotaUsage = async (keyName) => {
                 $set: { lastKeyName: keyName },
                 $setOnInsert: { expiresAt }
             },
-            { upsert: true, new: true, runValidators: true }
+            { upsert: true, returnDocument: "after", runValidators: true }
         )
     } catch (error) {
         if (error?.code !== 11000) throw error
         quota = await YouTubeQuota.findOneAndUpdate(
             { day },
             { $inc: { units: 1 }, $set: { lastKeyName: keyName } },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         )
     }
     if (!quota) {
@@ -361,7 +361,7 @@ export const connectYouTubeChannel = async ({ userId, googleAccount, tokens }) =
                 },
                 $setOnInsert: { userId }
             },
-            { upsert: true, new: true, runValidators: true }
+            { upsert: true, returnDocument: "after", runValidators: true }
         )
     } catch (error) {
         if (error?.code === 11000) {
