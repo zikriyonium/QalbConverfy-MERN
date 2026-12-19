@@ -3,7 +3,7 @@ import { IoIosEye } from "react-icons/io";
 import { IoIosEyeOff } from "react-icons/io";
 import axios from "axios"
 import { serverUrl } from '../config';
-import { ClipLoader } from "react-spinners";
+import { ClipLoader } from '../components/QalbLoader'
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
