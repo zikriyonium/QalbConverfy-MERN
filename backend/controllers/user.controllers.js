@@ -19,6 +19,7 @@ import { revokeYouTubeForAccountDeletion } from "../modules/google/controller.js
 import YouTubeConnection from "../models/youtube-connection.model.js"
 import YouTubeVideo from "../models/youtube-video.model.js"
 import { deliverEmail } from "../modules/auth/queue.js"
+import { serializeAuthenticatedUser } from "../modules/users/serialization.js"
 import { generateOtp, hashOtp, OTP_MAX_ATTEMPTS, OTP_TTL_MS } from "../utils/otp.js"
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
@@ -120,7 +121,7 @@ export const getCurrentUser = async (req, res) => {
             return res.status(404).json({ message: "User not found" })
         }
 
-        return res.status(200).json(user)
+        return res.status(200).json(serializeAuthenticatedUser(user))
     } catch (error) {
         return sendServerError(res, error, "get-current-user")
     }

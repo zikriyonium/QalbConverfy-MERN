@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import User from "../models/user.model.js"
 import Post from "../models/post.model.js"
 import Loop from "../models/loop.model.js"
-import { getProfile } from "../controllers/user.controllers.js"
+import { getCurrentUser, getProfile } from "../controllers/user.controllers.js"
 
 const makeQuery = (value) => ({
     select() { return this },
@@ -47,6 +47,39 @@ const makeResponse = () => ({
         this.body = body
         return this
     }
+})
+
+test("current user response includes saved policy consent without exposing private fields", async () => {
+    const acceptedAt = new Date("2026-12-19T00:00:00.000Z")
+    const user = new User({
+        name: "Current User",
+        userName: "current_user",
+        email: "private@example.test",
+        consent: {
+            ageConfirmed: true,
+            termsAcceptedAt: acceptedAt,
+            privacyAcceptedAt: acceptedAt,
+            parentalConsentRequired: false,
+            parentalConsentStatus: "not-required"
+        }
+    })
+    const response = makeResponse()
+
+    await withModelStubs({
+        "User.findById": () => ({
+            populate() {
+                return Promise.resolve(user)
+            }
+        })
+    }, async () => {
+        await getCurrentUser({ userId: user._id }, response)
+    })
+
+    assert.equal(response.statusCode, 200)
+    assert.equal(response.body.consent.ageConfirmed, true)
+    assert.equal(response.body.consent.termsAcceptedAt.toISOString(), acceptedAt.toISOString())
+    assert.equal(response.body.consent.privacyAcceptedAt.toISOString(), acceptedAt.toISOString())
+    assert.equal(Object.hasOwn(response.body, "email"), false)
 })
 
 test("private profile viewers receive counts without content or account-private fields", async () => {

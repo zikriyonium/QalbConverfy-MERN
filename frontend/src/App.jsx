@@ -80,8 +80,7 @@ function UsernameProfileRoute() {
   }
   return <Profile />
 }
-function App() {
-   useCurrentUser()
+function ApplicationRoutes() {
    getSuggestedUsers()
    getAllPost()
    getAllLoops()
@@ -154,6 +153,35 @@ socket?.on("newNotification",(noti)=>{
     {userData && <Nav />}
     </>
   )
+}
+
+function App() {
+  const { status, retry } = useCurrentUser()
+
+  if (status === 'loading') {
+    return (
+      <main className="auth-page flex min-h-screen items-center justify-center px-4 py-8">
+        <div className="rounded-2xl bg-slate-950/70 px-6 py-5 text-center text-white shadow-xl" role="status">
+          <img src="/favicon.png" alt="" className="mx-auto mb-3 h-12 w-12 rounded-xl" />
+          <p>Checking your session...</p>
+        </div>
+      </main>
+    )
+  }
+  if (status === 'error') {
+    return (
+      <main className="auth-page flex min-h-screen items-center justify-center px-4 py-8">
+        <div className="max-w-sm rounded-2xl bg-slate-950/70 px-6 py-5 text-center text-white shadow-xl" role="alert">
+          <p>We couldn't verify your session. Check your connection and try again.</p>
+          <button type="button" className="brand-button mt-4 rounded-xl px-5 py-3 font-semibold" onClick={retry}>
+            Try again
+          </button>
+        </div>
+      </main>
+    )
+  }
+
+  return <ApplicationRoutes />
 }
 
 export default App

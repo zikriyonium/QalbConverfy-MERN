@@ -6,6 +6,7 @@ import {
 } from "@simplewebauthn/server"
 import { z } from "zod"
 import User from "../../models/user.model.js"
+import { serializeAuthenticatedUser } from "../users/serialization.js"
 import { createSessionToken } from "./service.js"
 import { getAuthCookieOptions } from "../../config/authCookie.js"
 import { sendServerError } from "../../utils/http.js"
@@ -211,7 +212,7 @@ export const verifyPasskeyAuthentication = async (req, res) => {
         await user.save()
         const token = await createSessionToken(user._id, user.sessionVersion)
         setAuthCookie(res, token)
-        return res.status(200).json(user)
+        return res.status(200).json(serializeAuthenticatedUser(user))
     } catch (error) {
         return sendServerError(res, error, "verify-passkey-authentication")
     }

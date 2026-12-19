@@ -6,6 +6,7 @@ import { getAuthCookieOptions } from "../config/authCookie.js"
 import { createSessionToken, findLoginUser } from "../modules/auth/service.js"
 import { incrementSessionVersion } from "../modules/auth/repository.js"
 import { deliverEmail } from "../modules/auth/queue.js"
+import { serializeAuthenticatedUser } from "../modules/users/serialization.js"
 import { sendServerError } from "../utils/http.js"
 import {
     generateOtp,
@@ -88,7 +89,7 @@ export const signIn = async (req, res) => {
 
         const token = await createSessionToken(user._id, user.sessionVersion)
         setAuthCookie(res, token)
-        return res.status(200).json(user)
+        return res.status(200).json(serializeAuthenticatedUser(user))
     } catch (error) {
         return sendServerError(res, error, "signin")
     }
@@ -111,7 +112,7 @@ export const switchAccount = async (req, res) => {
 
         const token = await createSessionToken(user._id, user.sessionVersion)
         setAuthCookie(res, token)
-        return res.status(200).json(user)
+        return res.status(200).json(serializeAuthenticatedUser(user))
     } catch (error) {
         return sendServerError(res, error, "switch-account")
     }

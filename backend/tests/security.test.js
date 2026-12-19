@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import express from "express"
 import User from "../models/user.model.js"
+import { serializeAuthenticatedUser } from "../modules/users/serialization.js"
 import { sanitizeRequest } from "../middlewares/sanitize.js"
 import {
     generateOtp,
@@ -73,6 +74,31 @@ test("serialized users never contain credentials or recovery data", () => {
         assert.equal(Object.hasOwn(result, key), false, `${key} must not be serialized`)
         assert.equal(Object.hasOwn(objectResult, key), false, `${key} must not be converted to an object`)
     }
+})
+
+test("authenticated user serialization preserves consent without exposing private data", () => {
+    const acceptedAt = new Date("2026-12-19T00:00:00.000Z")
+    const user = new User({
+        name: "Test User",
+        userName: "test_user",
+        email: "private@example.test",
+        password: "password-hash",
+        consent: {
+            ageConfirmed: true,
+            termsAcceptedAt: acceptedAt,
+            privacyAcceptedAt: acceptedAt,
+            parentalConsentRequired: false,
+            parentalConsentStatus: "not-required"
+        }
+    })
+
+    const result = serializeAuthenticatedUser(user)
+
+    assert.equal(result.consent.ageConfirmed, true)
+    assert.equal(result.consent.termsAcceptedAt, acceptedAt)
+    assert.equal(result.consent.privacyAcceptedAt, acceptedAt)
+    assert.equal(Object.hasOwn(result, "email"), false)
+    assert.equal(Object.hasOwn(result, "password"), false)
 })
 
 test("request sanitization removes MongoDB operators from body, params and query", () => {
