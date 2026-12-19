@@ -12,7 +12,7 @@ import {
 import isAuth from "../../middlewares/isAuth.js"
 import { imageUpload, validateImageUpload } from "../../middlewares/multer.js"
 import { validateBody, validateParams } from "../../middlewares/validate.js"
-import { authLimiter } from "../../middlewares/rateLimit.js"
+import { authLimiter, messageLimiter } from "../../middlewares/rateLimit.js"
 import {
     createGroupSchema,
     messageEditSchema,
@@ -24,7 +24,7 @@ import {
 
 const messageRouter = express.Router()
 
-messageRouter.post("/send/:receiverId", isAuth, authLimiter, validateParams(receiverParamsSchema), imageUpload.single("image"), validateImageUpload, validateBody(sendMessageSchema), sendMessage)
+messageRouter.post("/send/:receiverId", isAuth, messageLimiter, validateParams(receiverParamsSchema), imageUpload.single("image"), validateImageUpload, validateBody(sendMessageSchema), sendMessage)
 messageRouter.get("/getAll/:receiverId", isAuth, validateParams(receiverParamsSchema), getAllMessages)
 messageRouter.get("/prevChats", isAuth, getPrevUserChats)
 messageRouter.patch("/:messageId", isAuth, authLimiter, validateParams(messageParamsSchema), validateBody(messageEditSchema), editMessage)

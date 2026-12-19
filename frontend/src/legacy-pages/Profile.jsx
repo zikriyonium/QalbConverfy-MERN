@@ -260,7 +260,7 @@ function Profile() {
                 {userData && (
                     <button
                         type="button"
-                        className="inline-flex items-center gap-2 rounded-xl border border-fuchsia-400/25 bg-gradient-to-r from-blue-500/10 via-violet-500/10 to-fuchsia-500/10 px-5 py-3 font-semibold text-fuchsia-100 disabled:opacity-60"
+                        className="brand-control inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 via-violet-700 to-fuchsia-700 px-5 py-3 font-semibold text-white shadow-md shadow-violet-900/20 disabled:opacity-60"
                         onClick={handleLogOut}
                         disabled={loggingOut}
                     >
@@ -295,7 +295,7 @@ function Profile() {
                     <button
                         type="button"
                         aria-label="Go back"
-                        className="grid h-10 w-10 place-items-center rounded-xl border border-blue-400/25 bg-blue-500/10 text-blue-100 transition hover:bg-blue-500/20 hover:text-white"
+                        className="brand-control grid h-10 w-10 place-items-center rounded-xl border border-blue-700 bg-blue-800 text-white shadow-sm shadow-blue-900/20 transition hover:bg-blue-700"
                         onClick={() => navigate('/')}
                     >
                         <MdOutlineKeyboardBackspace className="h-6 w-6" />
@@ -309,14 +309,14 @@ function Profile() {
                             <button
                                 type="button"
                                 aria-label="Account safety and YouTube settings"
-                                className="grid h-10 w-10 place-items-center rounded-xl border border-blue-400/30 bg-blue-500/10 text-blue-100 hover:bg-blue-500/20 hover:text-white"
+                                className="brand-control grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-900/20 hover:brightness-110"
                                 onClick={() => navigate('/account/safety')}
                             >
                                 <FiSettings aria-hidden="true" className="h-5 w-5" />
                             </button>
                             <button
                                 type="button"
-                                className="inline-flex h-10 items-center gap-2 rounded-xl border border-fuchsia-400/25 bg-gradient-to-r from-blue-500/10 via-violet-500/10 to-fuchsia-500/10 px-3 text-sm font-medium text-fuchsia-100 hover:border-fuchsia-300/50 hover:bg-fuchsia-500/15 disabled:opacity-60"
+                                className="brand-control inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 via-violet-700 to-fuchsia-700 px-3 text-sm font-semibold text-white shadow-md shadow-violet-900/20 hover:brightness-110 disabled:opacity-60"
                                 onClick={handleLogOut}
                                 disabled={loggingOut}
                             >
@@ -385,10 +385,10 @@ function Profile() {
                                         <button type="button" className="social-primary rounded-xl px-5 py-2.5 text-sm font-semibold text-white" onClick={() => navigate('/editprofile')}>
                                             Edit profile
                                         </button>
-                                        <button type="button" className="rounded-xl border border-blue-400/30 bg-blue-500/10 px-4 py-2.5 text-sm font-semibold text-blue-100 hover:bg-blue-500/20" onClick={() => navigate('/upload')}>
+                                        <button type="button" className="brand-control rounded-xl border border-blue-700 bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-600" onClick={() => navigate('/upload')}>
                                             Create post
                                         </button>
-                                        <button type="button" className="rounded-xl border border-blue-400/30 bg-blue-500/10 px-4 py-2.5 text-sm font-semibold text-blue-100 hover:bg-blue-500/20" onClick={() => navigate('/account/safety')}>
+                                        <button type="button" className="brand-control rounded-xl border border-violet-800 bg-violet-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-violet-700" onClick={() => navigate('/account/safety')}>
                                             <span className="inline-flex items-center gap-2"><FiSettings aria-hidden="true" /> Settings</span>
                                         </button>
                                         <button type="button" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={() => navigate('/account/safety')}>

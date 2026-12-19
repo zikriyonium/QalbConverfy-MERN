@@ -28,6 +28,7 @@ function MessageArea() {
   const [backendImage, setBackendImage] = useState(null)
   const [isTyping, setIsTyping] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -63,6 +64,8 @@ function MessageArea() {
     let active = true
     setLoading(true)
     setError('')
+    messagesRef.current = []
+    dispatch(setMessages([]))
     seenRequests.current.clear()
     axios.get(`${serverUrl}/api/message/getAll/${selectedUser._id}`, { withCredentials: true })
       .then((result) => {
@@ -148,8 +151,9 @@ function MessageArea() {
 
   const handleSendMessage = async (event) => {
     event.preventDefault()
-    if (!selectedUser?._id || (!input.trim() && !backendImage)) return
+    if (sending || !selectedUser?._id || (!input.trim() && !backendImage)) return
     setError('')
+    setSending(true)
     try {
       const formData = new FormData()
       formData.append('message', input.trim())
@@ -161,6 +165,8 @@ function MessageArea() {
       setFrontendImage(null)
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Message could not be sent. Please try again.')
+    } finally {
+      setSending(false)
     }
   }
 
@@ -266,7 +272,7 @@ function MessageArea() {
             <LuImage aria-hidden="true" className="h-6 w-6" />
           </button>
           {(input.trim() || frontendImage) && (
-            <button type="submit" aria-label="Send message" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-600 text-white disabled:opacity-50" disabled={!input.trim() && !frontendImage}>
+            <button type="submit" aria-label={sending ? "Sending message" : "Send message"} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-600 text-white disabled:opacity-50" disabled={sending || (!input.trim() && !frontendImage)}>
               <IoMdSend aria-hidden="true" className="h-5 w-5" />
             </button>
           )}

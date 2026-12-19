@@ -10,6 +10,7 @@ const makeLimiter = (limit) => rateLimit({
 
 export const apiLimiter = makeLimiter(200)
 export const authLimiter = makeLimiter(10)
+export const messageLimiter = makeLimiter(60)
 export const publicProfileLimiter = makeLimiter(100)
 export const searchLimiter = makeLimiter(60)
 export const otpSendLimiter = makeLimiter(3)

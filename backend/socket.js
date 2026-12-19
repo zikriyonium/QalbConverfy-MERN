@@ -44,6 +44,8 @@ export const getSocketId = (receiverId) => {
     return sockets?.values().next().value
 }
 
+export const getUserRoom = (userId) => `user:${String(userId)}`
+
 io.use(async (socket, next) => {
     try {
         const cookies = parseCookie(socket.handshake.headers.cookie || "")
@@ -66,6 +68,7 @@ io.use(async (socket, next) => {
 
 io.on("connection", (socket) => {
     const userId = socket.data.userId
+    socket.join(getUserRoom(userId))
     const sockets = userSocketMap.get(userId) || new Set()
     sockets.add(socket.id)
     userSocketMap.set(userId, sockets)
@@ -73,14 +76,12 @@ io.on("connection", (socket) => {
 
     socket.on("typing", ({ receiverId }) => {
         if (!receiverId) return
-        const receiverSocketId = getSocketId(receiverId)
-        if (receiverSocketId) io.to(receiverSocketId).emit("typing", { userId })
+        io.to(getUserRoom(receiverId)).emit("typing", { userId })
     })
 
     socket.on("stopTyping", ({ receiverId }) => {
         if (!receiverId) return
-        const receiverSocketId = getSocketId(receiverId)
-        if (receiverSocketId) io.to(receiverSocketId).emit("stopTyping", { userId })
+        io.to(getUserRoom(receiverId)).emit("stopTyping", { userId })
     })
 
     socket.on("disconnect", () => {

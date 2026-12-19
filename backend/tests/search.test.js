@@ -119,6 +119,32 @@ test("account search excludes blocked users and returns only safe public fields"
     assert.equal(Object.hasOwn(response.body.items[0], "email"), false)
 })
 
+test("account search accepts usernames with an @ prefix", async () => {
+    const response = makeResponse()
+    const viewerId = "111111111111111111111111"
+    let accountFilter
+
+    await withUserStubs({
+        findById: () => makeQuery({ following: [], followers: [], blockedUsers: [] }),
+        find: (filter) => {
+            if (filter.blockedUsers) return makeQuery([])
+            accountFilter = filter
+            return makeQuery([])
+        }
+    }, async () => {
+        await search({
+            validatedQuery: { type: "accounts", query: "@publicperson", limit: 20 },
+            userId: viewerId
+        }, response)
+    })
+
+    const usernameClause = accountFilter.$and.find((clause) =>
+        clause.$or?.some((field) => field.userName)
+    )
+    assert.equal(response.statusCode, 200)
+    assert.equal(usernameClause.$or[1].userName.source, "publicperson")
+})
+
 test("anonymous account search returns public fields without internal user IDs", async () => {
     const response = makeResponse()
     let accountFilter

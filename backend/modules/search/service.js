@@ -99,7 +99,9 @@ const safeLoop = (loop, viewerId, blockedIds) => ({
 })
 
 const searchUsers = async ({ query, cursor, limit, viewerId, context }) => {
-    const pattern = new RegExp(escapeRegex(query), "i")
+    const normalizedQuery = query.trim().replace(/^@/, "")
+    if (!normalizedQuery) return { items: [], nextCursor: null }
+    const pattern = new RegExp(escapeRegex(normalizedQuery), "i")
     const clauses = [
         { $or: [{ name: pattern }, { userName: pattern }] },
         activeAccounts

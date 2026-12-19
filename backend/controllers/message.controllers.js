@@ -1,5 +1,5 @@
 import uploadOnCloudinary from "../config/cloudinary.js"
-import { getSocketId, io } from "../socket.js"
+import { getUserRoom, io } from "../socket.js"
 import { sendServerError } from "../utils/http.js"
 import { getUser } from "../modules/users/service.js"
 import {
@@ -18,8 +18,7 @@ const notifyMessageParticipants = (event, message, payload) => {
         .filter(Boolean)
         .map((participant) => String(participant._id || participant)))
     for (const userId of participants) {
-        const socketId = getSocketId(userId)
-        if (socketId) io.to(socketId).emit(event, payload)
+        io.to(getUserRoom(userId)).emit(event, payload)
     }
 }
 
@@ -60,10 +59,7 @@ export const sendMessage = async (req, res) => {
             await conversation.save()
         }
 
-        const receiverSocketId = getSocketId(receiverId)
-        if (receiverSocketId) {
-            io.to(receiverSocketId).emit("newMessage", newMessage)
-        }
+        io.to(getUserRoom(receiverId)).emit("newMessage", newMessage)
 
         return res.status(201).json(newMessage)
     } catch (error) {

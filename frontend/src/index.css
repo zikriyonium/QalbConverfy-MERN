@@ -275,6 +275,10 @@ button:not(:disabled):hover {
   color: #0f172a;
 }
 
+.social-page .brand-control {
+  color: #fff;
+}
+
 .social-card .social-primary,
 .social-card .social-primary.text-white,
 .social-page .social-primary,

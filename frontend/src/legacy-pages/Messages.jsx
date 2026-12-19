@@ -31,8 +31,8 @@ const dispatch=useDispatch()
       const searchInputRef=useRef(null)
 
       useEffect(()=>{
-        const query=accountQuery.trim()
-        if(!newMessageOpen || query.length<2){
+        const query=accountQuery.trim().replace(/^@/,'')
+        if(!newMessageOpen || !query){
           setAccountResults([])
           setAccountSearchState('idle')
           setAccountSearchError('')
@@ -207,7 +207,7 @@ const dispatch=useDispatch()
             Search all posts, Loops, accounts and hashtags
           </button>
           <div className="min-h-32 flex-1 space-y-2 overflow-y-auto p-4 sm:p-6" aria-live="polite" aria-busy={accountSearchState==='loading'}>
-            {accountSearchState==='idle' && <p className="py-8 text-center text-sm text-slate-400">Type at least 2 characters to find people.</p>}
+            {accountSearchState==='idle' && <p className="py-8 text-center text-sm text-slate-400">Type a name or username to find people.</p>}
             {accountSearchState==='loading' && <p className="py-8 text-center text-sm text-blue-200" role="status">Searching accounts…</p>}
             {accountSearchState==='error' && <div className="py-8 text-center" role="alert"><p className="text-sm text-rose-300">{accountSearchError}</p><button type="button" className="mt-3 text-sm font-semibold text-blue-300 hover:text-fuchsia-200" onClick={()=>setAccountSearchAttempt((attempt)=>attempt+1)}>Try again</button></div>}
             {accountSearchState==='success' && accountResults.length===0 && <p className="py-8 text-center text-sm text-slate-400">No accounts found. Try another username.</p>}
