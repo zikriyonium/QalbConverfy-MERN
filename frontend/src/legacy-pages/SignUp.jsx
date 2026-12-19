@@ -97,6 +97,11 @@ const continueWithoutVerification=()=>{
 <a className='w-full rounded-xl border border-slate-300 px-5 py-3 text-center font-semibold text-slate-800 hover:bg-slate-50' href={`${serverUrl}/api/auth/google/start`}>
   Continue with Google
 </a>
+<p className="w-full text-center text-xs leading-5 text-slate-500">
+  Google sign-in uses basic account identity only. YouTube access is separate and optional. Read our{' '}
+  <a className="font-medium text-blue-700 underline" href="/pp#google-youtube-data">Privacy Policy</a>
+  {' '}and <a className="font-medium text-blue-700 underline" href="/terms">Terms</a>.
+</p>
 <p className='cursor-pointer text-center text-sm text-gray-600' onClick={()=>navigate("/signin")}>Already have an account? <span className='font-semibold text-blue-700 hover:text-fuchsia-700'>Sign in</span></p>
 </> : <>
 <EmailVerificationForm

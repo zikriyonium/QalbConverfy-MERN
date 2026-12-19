@@ -75,6 +75,11 @@ const handleSignIn=async ()=>{
 <a className='w-full rounded-xl border border-slate-300 px-5 py-3 text-center font-semibold text-slate-800 hover:bg-slate-50' href={`${serverUrl}/api/auth/google/start`}>
   Continue with Google
 </a>
+<p className="w-full text-center text-xs leading-5 text-slate-500">
+  Google sign-in uses basic account identity only. YouTube access is separate and optional. Read our{' '}
+  <a className="font-medium text-blue-700 underline" href="/pp#google-youtube-data">Privacy Policy</a>
+  {' '}and <a className="font-medium text-blue-700 underline" href="/terms">Terms</a>.
+</p>
 <p className='cursor-pointer text-center text-sm text-gray-600' onClick={()=>navigate("/signup")}>New to QalbConverfy? <span className='font-semibold text-blue-700 hover:text-fuchsia-700'>Create an account</span></p>
 </div>
 <div className='brand-visual lg:w-[50%] hidden lg:flex justify-center items-center flex-col gap-5 p-10 text-white text-center font-semibold'>

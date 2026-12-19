@@ -335,7 +335,13 @@ export default function AccountSafetySettings() {
           <div className="mt-7 border-t border-white/10 pt-6">
             <h2 id="youtube-settings-heading" className="text-xl font-bold text-white">YouTube channel</h2>
             <p className="mt-2 text-sm leading-6 text-slate-400">
-              Connect your own channel. You choose which public videos to import, and playback stays on YouTube.
+              Connect your own channel. Read-only access lets us verify it, preview its uploads and display public
+              videos you select. We cannot upload, edit, rate or delete your YouTube content; playback stays on
+              YouTube. You can disconnect at any time to revoke the token and remove imported metadata.
+            </p>
+            <p className="mt-2 text-xs leading-5 text-slate-400">
+              See the <a className="font-medium text-violet-300 underline underline-offset-2" href="/pp#google-youtube-data">Google/YouTube data policy</a>
+              {' '}and <a className="font-medium text-violet-300 underline underline-offset-2" href="/terms">Terms</a>.
             </p>
         {youtubeStatus?.connected ? (
           <>

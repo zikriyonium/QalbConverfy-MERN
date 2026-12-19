@@ -28,7 +28,7 @@ const sections = [
           <li>Account details such as your name, username, email address, password hash, profile photo, bio, profession, optional gender, age confirmation and recorded consent choices.</li>
           <li>Content and activity you submit or create, including posts, photos, videos, stories, loops, captions, comments, likes, follows, saved items, messages, reactions, reports and account preferences.</li>
           <li>Information needed to operate the service, such as session-cookie data, security and moderation events, and basic request/device information that may be recorded by the service or its hosting providers.</li>
-          <li>If you use Google sign-in, a Google account identifier and the verified email/name returned for sign-in. If you connect YouTube, channel and public-video metadata and an encrypted OAuth refresh token are used to maintain that optional connection.</li>
+          <li>If you use Google sign-in, Google returns a stable account identifier, verified email address and basic profile name. If you separately connect YouTube, we access your channel identifier, channel name and thumbnail, its uploads-playlist identifier, and public-video details you choose to import. We store an encrypted YouTube refresh token for the optional connection; short-lived access tokens are used in memory and are not written to the database.</li>
         </ul>
       </>
     )
@@ -45,6 +45,7 @@ const sections = [
   },
   {
     heading: 'Google sign-in and YouTube API Services',
+    id: 'google-youtube-data',
     content: (
       <>
         <p>
@@ -55,18 +56,27 @@ const sections = [
         </p>
         <p className="mt-3">
           Connecting YouTube is optional and adds only the{' '}
-          <code>https://www.googleapis.com/auth/youtube.readonly</code> scope. We use it to identify your
-          connected channel and fetch public videos that you select to import. We store the channel identifier,
-          title and thumbnail, plus selected public video IDs and metadata such as title, description, thumbnail,
-          duration and publication date. We do not use this permission to upload, edit, rate or delete YouTube
-          content. Playback is provided by YouTube's official player; video files are not downloaded or re-hosted
-          by QalbConverfy.
+          <code>https://www.googleapis.com/auth/youtube.readonly</code> scope. We need read-only access to
+          verify which channel you authorized, identify its uploads playlist, preview that channel's uploads,
+          and show the public-video details needed to display only the videos you choose to import. This
+          permission does not let QalbConverfy upload, edit, rate or delete YouTube content.
         </p>
         <p className="mt-3">
-          The YouTube refresh token is encrypted before storage; short-lived access tokens are used to call
-          Google's APIs and are not stored in the database. Imported metadata is refreshed periodically and
-          expires after 30 days without a successful refresh. Disconnect YouTube in account safety settings to
-          revoke the token and delete the channel connection and imported metadata. You can also revoke access at{' '}
+          We store the channel identifier and title, its uploads-playlist identifier, and the video identifiers
+          and public metadata you select: title, description, thumbnail, duration and publication date. We
+          derive whether a video is a Short from its duration and available dimensions. A selected channel name,
+          public video metadata and thumbnail can be displayed to other people on your QalbConverfy profile
+          when your account is public; private profiles do not expose these imports to the public. YouTube
+          receives API requests made by our backend to operate this feature. Infrastructure providers process
+          the connection data only to run the service. The encrypted refresh token is stored in the application
+          database; imported metadata may be temporarily cached for up to one minute.
+        </p>
+        <p className="mt-3">
+          The YouTube refresh token is encrypted before storage; short-lived access tokens are used only in
+          memory. Imported metadata is refreshed periodically and expires after 30 days without a successful
+          refresh. Disconnect YouTube in account safety settings to revoke the connection and delete imported
+          YouTube data. Account deletion also removes the linked Google identity and attempts to revoke the
+          YouTube token. You can independently review or revoke QalbConverfy access at{' '}
           <a className="underline" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">
             Google Account permissions
           </a>.
@@ -119,7 +129,7 @@ const sections = [
   {
     heading: 'Changes to this policy',
     content:
-      'We may update this policy when the service or applicable requirements change. The “Last updated” date identifies the current version. Material changes will be communicated through the service where appropriate.'
+      'We keep this policy current as the service and applicable requirements change. The “Last updated” date identifies the current version. If we materially change how Google user data is accessed, used, stored or shared, we will update this policy and provide an in-product notice before the changed use begins; any new optional Google access will require your authorization. You can stop using or disconnect the affected integration and revoke access through your Google Account.'
   }
 ]
 
@@ -129,7 +139,6 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       intro="This policy explains what information QalbConverfy handles, why it is used, how it may be shared, and the choices available to you."
       sections={sections}
-      updated="December 19, 2026"
     />
   )
 }

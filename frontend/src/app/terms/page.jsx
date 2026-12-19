@@ -35,19 +35,32 @@ const sections = [
   {
     heading: 'Google and YouTube features',
     content: (
-      <p>
-        Connecting Google or YouTube is optional. YouTube videos remain hosted by YouTube and are played with
-        YouTube’s official player; QalbConverfy does not download or re-upload them. Your use of YouTube is
-        subject to the{' '}
-        <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
-          YouTube Terms of Service
-        </a>{' '}
-        and the{' '}
-        <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
-          Google Privacy Policy
-        </a>. You may disconnect the integration in account safety settings or revoke access from your Google
-        Account permissions.
-      </p>
+      <>
+        <p>
+          Google sign-in is optional and requests only the OpenID Connect <code>openid</code>, <code>email</code>
+          and <code>profile</code> scopes to identify you and create or access your QalbConverfy account.
+          Connecting YouTube is a separate, optional action that requests only{' '}
+          <code>https://www.googleapis.com/auth/youtube.readonly</code>. We need read-only access to verify the
+          channel you select, preview its uploads, and display public videos you choose to import on your
+          QalbConverfy profile. It does not let QalbConverfy upload, edit, rate or delete your YouTube content.
+          The channel/video metadata we access, store, display and delete is described in the{' '}
+          <a className="underline" href="/pp#google-youtube-data">Privacy Policy</a>.
+        </p>
+        <p className="mt-3">
+          You can disconnect YouTube in account safety settings or revoke QalbConverfy access from your{' '}
+          <a className="underline" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">
+            Google Account permissions
+          </a>. YouTube videos remain hosted and played by YouTube's official player; QalbConverfy does not
+          download or re-upload them. Your use of YouTube is subject to the{' '}
+          <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
+            YouTube Terms of Service
+          </a>{' '}
+          and Google's{' '}
+          <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+            Privacy Policy
+          </a>.
+        </p>
+      </>
     )
   },
   {
@@ -63,7 +76,7 @@ const sections = [
   {
     heading: 'Updates and contact',
     content:
-      'We may update these terms as QalbConverfy changes. Material updates will be communicated where appropriate. Questions, account requests or grievances may be sent to admin@zeaipc.info or to ZEAIPC, Reoti, Ballia, Uttar Pradesh – 277209, India.'
+      'We may update these terms as QalbConverfy changes. We will publish the current version and date here. If we materially change how Google user data is used, we will update the Privacy Policy and provide an in-product notice before the changed use begins. Questions, account requests or grievances may be sent to admin@zeaipc.info or to ZEAIPC, Reoti, Ballia, Uttar Pradesh – 277209, India.'
   }
 ]
 

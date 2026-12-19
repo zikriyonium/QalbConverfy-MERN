@@ -1,4 +1,4 @@
-export default function LegalPage({ title, intro, sections, updated = 'December 18, 2026' }) {
+export default function LegalPage({ title, intro, sections, updated = 'December 19, 2026' }) {
   return (
     <div className="min-h-screen bg-slate-950 px-5 py-12 text-slate-100 sm:px-8">
       <article className="mx-auto max-w-3xl">
@@ -12,8 +12,8 @@ export default function LegalPage({ title, intro, sections, updated = 'December 
         <p className="mb-10 text-lg leading-8 text-slate-300">{intro}</p>
         <p className="-mt-6 mb-10 text-sm text-slate-400">Last updated: {updated}</p>
         <div className="space-y-8">
-          {sections.map(({ heading, content }) => (
-            <section key={heading}>
+          {sections.map(({ heading, content, id }) => (
+            <section key={heading} id={id}>
               <h2 className="mb-2 text-xl font-semibold text-purple-200">{heading}</h2>
               <div className="leading-7 text-slate-300">{content}</div>
             </section>
