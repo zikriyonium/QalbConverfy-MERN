@@ -1,6 +1,6 @@
 import axios from 'axios'
 import React, { useState } from 'react'
-import { ClipLoader } from 'react-spinners'
+import { ClipLoader } from '../components/QalbLoader'
 import { serverUrl } from '../config'
 import { useNavigate } from 'react-router-dom'
 
