@@ -14,6 +14,7 @@ import getAllPost from './hooks/getAllPost'
 import Loops from './legacy-pages/Loops'
 import getAllLoops from './hooks/getAllLoops'
 import Story from './legacy-pages/Story'
+import { QalbSplash } from './components/QalbLoader'
 import getAllStories from './hooks/getAllStories'
 import Messages from './legacy-pages/Messages'
 import MessageArea from './legacy-pages/MessageArea'
@@ -159,14 +160,7 @@ function App() {
   const { status, retry } = useCurrentUser()
 
   if (status === 'loading') {
-    return (
-      <main className="auth-page flex min-h-screen items-center justify-center px-4 py-8">
-        <div className="rounded-2xl bg-slate-950/70 px-6 py-5 text-center text-white shadow-xl" role="status">
-          <img src="/favicon.png" alt="" className="mx-auto mb-3 h-12 w-12 rounded-xl" />
-          <p>Checking your session...</p>
-        </div>
-      </main>
-    )
+    return <QalbSplash message="Checking your session…" />
   }
   if (status === 'error') {
     return (
