@@ -1,3 +1,4 @@
+import 'qalbplayer/style.css'
 import '../index.css'
 import PwaRegistration from './pwa-registration'
 
