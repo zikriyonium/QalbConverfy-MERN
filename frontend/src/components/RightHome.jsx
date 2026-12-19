@@ -1,10 +1,21 @@
 import React from 'react'
 import Messages from '../legacy-pages/Messages'
+import OtherUser from './OtherUser'
+import { useSelector } from 'react-redux'
 
 function RightHome() {
+  const { suggestedUsers = [] } = useSelector((state) => state.user)
   return (
-    <div className='w-[25%] min-h-[100vh] bg-[#0b1020] border-l border-[#202a44] hidden lg:block'>
-      <Messages/>
+    <div className='w-[35%] min-h-[100vh] bg-white border-l border-slate-200 hidden lg:block overflow-y-auto'>
+      <section className="px-5 py-5">
+        <h2 className="mb-3 text-sm font-bold text-slate-900">Suggested for you</h2>
+        <div className="space-y-1">
+          {suggestedUsers.slice(0, 3).map((user) => <OtherUser key={user._id} user={user} />)}
+        </div>
+      </section>
+      <div className="border-t border-slate-200">
+        <Messages />
+      </div>
     </div>
   )
 }

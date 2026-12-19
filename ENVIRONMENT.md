@@ -12,6 +12,8 @@ Never commit `.env` or print secret values.
 - `MONGODB_URL`
 - `REDIS_URL`
 - `JWT_SECRET`
+- `WEBAUTHN_RP_ID` — the verified frontend domain used as the passkey relying-party ID (for example `zeaipc.in`; must be a registrable domain suffix of the frontend host).
+- `WEBAUTHN_ORIGIN` — exact HTTPS origin serving the frontend (for example `https://zeaipc.in`, without a trailing path). Add a separate allowed-origin setting if the deployment uses multiple frontend origins.
 - `BACKUP_DIR`
 - `BREVO_API_KEY`
 - `BREVO_SENDER_EMAIL`
@@ -37,6 +39,17 @@ Never commit `.env` or print secret values.
 
 Rotate any credential that was ever exposed in a source file or chat. Use
 platform secret managers for production values.
+
+The backend removes a legacy unique MongoDB index on `email` at startup and
+replaces it with a non-unique index so multiple accounts can share an address.
+Email changes remain pending until the new address confirms its OTP. Account
+recovery accepts an optional username; if omitted, account choices are returned
+only after the email OTP is verified.
+
+Passkey login uses WebAuthn. Set the RP ID and exact frontend origin above on the
+backend. Passkeys require HTTPS outside localhost and a browser/device that
+supports WebAuthn. The browser handles fingerprint/face/screen-lock checks;
+biometric data is never sent to QalbConverfy.
 
 ## Google OAuth and YouTube
 

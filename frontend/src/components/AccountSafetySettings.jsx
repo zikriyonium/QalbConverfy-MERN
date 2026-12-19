@@ -6,6 +6,7 @@ import { setUserData } from '../redux/userSlice'
 import { useNavigate } from 'react-router-dom'
 import { forgetAccount, rememberAccount } from '../utils/savedAccounts'
 import ReportButton from './ReportButton'
+import PasskeySettings from './PasskeySettings'
 
 const SAFETY_RELATIONSHIPS = [
   { key: 'blocked', action: 'block', label: 'Blocked accounts' },
@@ -334,7 +335,7 @@ export default function AccountSafetySettings() {
   }
 
   return (
-    <main className="social-page min-h-screen px-4 pb-28 pt-6 sm:px-8 sm:pt-10">
+    <main className="social-page min-h-screen px-4 pb-32 pt-6 sm:px-8 sm:pt-10 lg:pl-20">
       <div className="mx-auto w-full max-w-3xl">
         <header className="mb-7">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-300">Settings</p>
@@ -600,6 +601,9 @@ export default function AccountSafetySettings() {
               <button className="mt-2 w-full rounded-xl border border-rose-300/30 bg-rose-500/5 px-4 py-3 font-medium text-rose-200 hover:bg-rose-500/10" onClick={deleteAccount}>Permanently delete account</button>
           </div>
         </section>
+        <div className="mt-5">
+          <PasskeySettings />
+        </div>
       </div>
     </main>
   )

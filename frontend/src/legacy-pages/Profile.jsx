@@ -8,7 +8,6 @@ import { serverUrl } from '../config'
 import dp from '../assets/dp.webp'
 import FollowButton from '../components/FollowButton'
 import LoopCard from '../components/LoopCard'
-import Nav from '../components/Nav'
 import Post from '../components/Post'
 import { setSelectedUser } from '../redux/messageSlice'
 import { setLoopData } from '../redux/loopSlice'
@@ -390,7 +389,13 @@ function Profile() {
                                         <button type="button" className="social-primary rounded-xl px-5 py-2.5 text-sm font-semibold text-white" onClick={() => navigate('/editprofile')}>
                                             Edit profile
                                         </button>
-                                        <button type="button" className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-white/10" onClick={() => navigate('/account/safety')}>
+                                        <button type="button" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={() => navigate('/upload')}>
+                                            Create post
+                                        </button>
+                                        <button type="button" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={() => navigate('/account/safety')}>
+                                            <span className="inline-flex items-center gap-2"><FiSettings aria-hidden="true" /> Settings</span>
+                                        </button>
+                                        <button type="button" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={() => navigate('/account/safety')}>
                                             <span className="inline-flex items-center gap-2"><FiYoutube aria-hidden="true" /> YouTube</span>
                                         </button>
                                     </>
@@ -632,8 +637,6 @@ function Profile() {
                     )}
                 </section>
             </div>
-
-            {userData && <Nav />}
 
             {selectedContent && !userData && (
                 <div

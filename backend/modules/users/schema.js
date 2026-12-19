@@ -10,5 +10,7 @@ export {
     privacySchema,
     searchSchema,
     targetUserParamsSchema,
-    userNameParamsSchema
+    userNameParamsSchema,
+    changeEmailSchema,
+    verifyEmailChangeSchema
 } from "../../validation/schemas.js"

@@ -25,6 +25,7 @@ import { connectRedis, redisClient } from "./shared/redis.js"
 import mongoose from "mongoose"
 import { initializeSocketAdapter } from "./socket.js"
 import { dropUnsupportedPostIndex } from "./modules/posts/migrations.js"
+import { dropUniqueEmailIndex } from "./modules/users/migrations.js"
 
 const port = process.env.PORT || 5000
 const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
@@ -102,6 +103,13 @@ const startServer = async () => {
         }
         await connectRedis()
         await connectDb()
+        const removedUniqueEmailIndex = await dropUniqueEmailIndex()
+        if (removedUniqueEmailIndex) {
+            console.warn(JSON.stringify({
+                level: "warn",
+                event: "removed-unique-email-index"
+            }))
+        }
         const removedUnsupportedIndex = await dropUnsupportedPostIndex()
         if (removedUnsupportedIndex) {
             console.warn(JSON.stringify({

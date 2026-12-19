@@ -9,8 +9,9 @@ import { setLoopData } from '../redux/loopSlice';
 import axios from 'axios';
 import { serverUrl } from '../config';
 import { IoSendSharp } from "react-icons/io5";
+import { FiPause, FiPlay, FiShare2, FiVolume2, FiVolumeX } from "react-icons/fi";
 import { QalbPlayer } from 'qalbplayer'
-function LoopCard({ loop, onLoopUpdate }) {
+function LoopCard({ loop, onLoopUpdate, muted = true, onMutedChange, playbackRate = 1, onPlaybackRateChange }) {
     const playerContainerRef = useRef(null)
     const commentRef=useRef()
     const lastTapRef=useRef(0)
@@ -24,6 +25,7 @@ const [showHeart,setShowHeart]=useState(false)
 const [showComment,setShowComment]=useState(false)
 const [message,setMessage]=useState("")
 const [actionError,setActionError]=useState("")
+const [isPaused,setIsPaused]=useState(false)
 const isLiked = Array.isArray(loop.likes)
   ? loop.likes.some((like)=>String(typeof like==="string"?like:like?._id)===String(userData._id))
   : Boolean(loop.isLiked)
@@ -102,6 +104,52 @@ const handleLike=async ()=>{
       setActionError(error.response?.data?.message || "Could not post your comment. Please try again.")
     }
   }
+
+const handleShare=async()=>{
+      const url=new URL("/loops",window.location.origin)
+      url.searchParams.set("loop",loop._id)
+      try{
+          if(navigator.share){
+              await navigator.share({title:`@${loop.author?.userName || "QalbConverfy"} on QalbConverfy`,text:loop.caption || "Watch this Loop",url:url.href})
+          }else if(navigator.clipboard?.writeText){
+              await navigator.clipboard.writeText(url.href)
+              setActionError("Loop link copied.")
+              window.setTimeout(()=>setActionError(""),1800)
+          }else{
+              setActionError("Sharing is not supported on this device.")
+          }
+      }catch(error){
+          if(error?.name!=="AbortError") setActionError("Could not share this Loop. Please try again.")
+      }
+}
+
+const handlePlaybackToggle=()=>{
+    const video=playerContainerRef.current?.querySelector("video")
+    if(!video){
+        setActionError("This Loop is still loading. Try again in a moment.")
+        return
+    }
+    if(video.paused){
+        video.play().then(()=>setIsPaused(false)).catch(()=>setActionError("Playback could not start. Tap the video to try again."))
+    }else{
+        video.pause()
+        setIsPaused(true)
+    }
+}
+
+const handleMuteToggle=()=>{
+    const video=playerContainerRef.current?.querySelector("video")
+    const nextMuted=video ? !video.muted : !muted
+    if(video) video.muted=nextMuted
+    onMutedChange?.(nextMuted)
+}
+
+const handlePlaybackRateChange=(event)=>{
+    const nextRate=Number(event.target.value)
+    const video=playerContainerRef.current?.querySelector("video")
+    if(video) video.playbackRate=nextRate
+    onPlaybackRateChange?.(nextRate)
+}
  
 
 useEffect(()=>{
@@ -133,6 +181,24 @@ return ()=>document.removeEventListener("mousedown",handleClickOutside)
         return ()=>observer.disconnect()
 
     }, [])
+
+    useEffect(()=>{
+        const video=playerContainerRef.current?.querySelector("video")
+        if(!video) return undefined
+        video.muted=muted
+        video.playbackRate=playbackRate
+        const syncMute=(event)=>onMutedChange?.(event.currentTarget.muted)
+        const syncPlayback=()=>setIsPaused(video.paused)
+        video.addEventListener("volumechange",syncMute)
+        video.addEventListener("play",syncPlayback)
+        video.addEventListener("pause",syncPlayback)
+        syncPlayback()
+        return ()=>{
+            video.removeEventListener("volumechange",syncMute)
+            video.removeEventListener("play",syncPlayback)
+            video.removeEventListener("pause",syncPlayback)
+        }
+    },[shouldLoad,muted,playbackRate,onMutedChange])
 
     useEffect(()=>()=>{if(heartTimeoutRef.current) window.clearTimeout(heartTimeoutRef.current)},[])
 
@@ -227,6 +293,25 @@ return ()=>document.removeEventListener("mousedown",handleClickOutside)
                     <MdOutlineComment className='h-6 w-6'/>
                 </button>
                 <span className="text-xs font-semibold">{loop.comments?.length || 0}</span>
+                <button type="button" aria-label="Share loop" data-loop-control="true" className="pointer-events-auto grid h-10 w-10 place-items-center bg-black/30 text-white" onClick={handleShare}>
+                    <FiShare2 className='h-5 w-5'/>
+                </button>
+            </div>
+            <div className="absolute right-2 top-20 z-[30] flex flex-col items-center gap-2 text-white">
+                <button type="button" aria-label={isPaused ? "Play loop" : "Pause loop"} data-loop-control="true" className="grid h-10 w-10 place-items-center rounded-full bg-black/50 text-white" onClick={handlePlaybackToggle}>
+                    {isPaused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
+                </button>
+                <button type="button" aria-label={muted ? "Unmute loop" : "Mute loop"} data-loop-control="true" className="grid h-10 w-10 place-items-center rounded-full bg-black/50 text-white" onClick={handleMuteToggle}>
+                    {muted ? <FiVolumeX aria-hidden="true" /> : <FiVolume2 aria-hidden="true" />}
+                </button>
+                <label className="rounded-full bg-black/55 px-2 py-1 text-[11px] font-semibold text-white" data-loop-control="true">
+                    <span className="sr-only">Playback speed</span>
+                    <select aria-label="Playback speed" value={playbackRate} onChange={handlePlaybackRateChange} className="bg-transparent text-white outline-none">
+                        <option className="text-slate-900" value="1">1x</option>
+                        <option className="text-slate-900" value="2">2x</option>
+                        <option className="text-slate-900" value="3">3x</option>
+                    </select>
+                </label>
             </div>
             {actionError && <p role="alert" className="absolute left-3 right-14 top-16 z-[30] rounded-xl bg-black/75 px-3 py-2 text-xs text-rose-100">{actionError}</p>}
         </div>

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
 import { useSelector } from 'react-redux'
 import { serverUrl } from '../config'
-import Nav from '../components/Nav'
 
 const idOf = (value) => String(value?._id || value || '')
 
@@ -156,7 +155,6 @@ export default function CreatorStudio() {
           </form>
         </section>
       </div>
-      <Nav />
     </main>
   )
 }

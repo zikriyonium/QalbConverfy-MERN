@@ -5,6 +5,7 @@ import {
     followByUsername,
     followingList,
     getCurrentUser,
+    getAccountEmail,
     getProfile,
     getPublicProfile,
     search,
@@ -14,8 +15,10 @@ import {
     saveConsent,
     exportAccount,
     deactivateAccount,
-    deleteAccount
-    ,updateNotificationPreferences,
+    deleteAccount,
+    requestEmailChange,
+    verifyEmailChange,
+    updateNotificationPreferences,
     closeFriend,
     updateSukoonMode,
     createDilSeLetter,
@@ -39,7 +42,9 @@ import {
     letterSchema,
     searchSchema,
     targetUserParamsSchema,
-    userNameParamsSchema
+    userNameParamsSchema,
+    changeEmailSchema,
+    verifyEmailChangeSchema
 } from "./schema.js"
 import { z } from "zod"
 
@@ -54,6 +59,9 @@ publicUserRouter.get(
     getPublicProfile
 )
 userRouter.get("/current", isAuth, getCurrentUser)
+userRouter.get("/email", isAuth, getAccountEmail)
+userRouter.post("/email/change", isAuth, authLimiter, validateBody(changeEmailSchema), requestEmailChange)
+userRouter.post("/email/verify-change", isAuth, authLimiter, validateBody(verifyEmailChangeSchema), verifyEmailChange)
 userRouter.get("/suggested", isAuth, suggestedUsers)
 userRouter.get("/getProfile/:userName", isAuth, validateParams(userNameParamsSchema), getProfile)
 userRouter.post("/follow/:targetUserId", isAuth, validateParams(targetUserParamsSchema), follow)

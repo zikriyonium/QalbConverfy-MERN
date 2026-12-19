@@ -24,11 +24,15 @@ export const signInSchema = z.object({
     password: z.string().min(1).max(128)
 })
 
-export const sendOtpSchema = z.object({ email })
+export const sendOtpSchema = z.object({
+    email,
+    userName: username.optional()
+})
 
 export const verifyOtpSchema = z.object({
     email,
-    otp: z.string().regex(/^\d{6}$/)
+    otp: z.string().regex(/^\d{6}$/),
+    userName: username.optional()
 })
 
 export const verifyEmailSchema = z.object({
@@ -37,7 +41,13 @@ export const verifyEmailSchema = z.object({
 
 export const resetPasswordSchema = z.object({
     resetToken: z.string().min(43).max(128),
+    userName: username.optional(),
     password
+})
+
+export const changeEmailSchema = z.object({ email })
+export const verifyEmailChangeSchema = z.object({
+    otp: z.string().regex(/^\d{6}$/)
 })
 
 export const postUploadSchema = z.object({

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto"
 import bcrypt from "bcryptjs"
 import User from "../models/user.model.js"
+import PasswordResetGrant from "../models/password-reset-grant.model.js"
 import { getAuthCookieOptions } from "../config/authCookie.js"
 import { createSessionToken, findLoginUser } from "../modules/auth/service.js"
 import { incrementSessionVersion } from "../modules/auth/repository.js"
@@ -27,11 +28,9 @@ const otpMessage = "If an account exists for this email, an OTP has been sent."
 export const signUp = async (req, res) => {
     try {
         const { name, email, password, userName } = req.body
-        const existingUser = await User.findOne({
-            $or: [{ email }, { userName }]
-        }).select("_id")
+        const existingUser = await User.findOne({ userName }).select("_id")
         if (existingUser) {
-            return res.status(409).json({ message: "Email or username already exists" })
+            return res.status(409).json({ message: "Username already exists" })
         }
 
         const hashedPassword = await bcrypt.hash(password, 12)
@@ -73,7 +72,7 @@ export const signUp = async (req, res) => {
         })
     } catch (error) {
         if (error?.code === 11000) {
-            return res.status(409).json({ message: "Email or username already exists" })
+            return res.status(409).json({ message: "Username already exists" })
         }
         return sendServerError(res, error, "signup")
     }
@@ -223,29 +222,36 @@ export const verifyEmail = async (req, res) => {
 
 export const sendOtp = async (req, res) => {
     try {
-        const { email } = req.body
+        const { email, userName } = req.body
         if (!process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL) {
             return sendServerError(res, new Error("Brevo email settings are missing"), "send-otp")
         }
-        const user = await User.findOne({ email })
-        if (!user) {
+        const otp = generateOtp()
+        const otpHash = hashOtp(otp)
+        const filter = { email }
+        if (userName) filter.userName = userName
+        const matchingUsers = await User.find(filter).select("_id").lean()
+        if (!matchingUsers.length) {
             return res.status(200).json({ message: otpMessage })
         }
 
-        const otp = generateOtp()
-        const otpHash = hashOtp(otp)
-        user.resetOtpHash = otpHash
-        user.otpExpires = new Date(Date.now() + OTP_TTL_MS)
-        user.otpAttempts = 0
-        user.passwordResetTokenHash = undefined
-        user.passwordResetExpires = undefined
-        await user.save()
+        await User.updateMany(
+            filter,
+            {
+                $set: {
+                    resetOtpHash: otpHash,
+                    otpExpires: new Date(Date.now() + OTP_TTL_MS),
+                    otpAttempts: 0
+                },
+                $unset: { passwordResetTokenHash: "", passwordResetExpires: "" }
+            }
+        )
 
         try {
             await deliverEmail("password-reset-otp", { email, otp })
         } catch (error) {
             await User.updateOne(
-                { _id: user._id, resetOtpHash: otpHash },
+                { ...filter, resetOtpHash: otpHash },
                 { $unset: { resetOtpHash: "", otpExpires: "" }, $set: { otpAttempts: 0 } }
             )
             throw error
@@ -259,52 +265,53 @@ export const sendOtp = async (req, res) => {
 
 export const verifyOtp = async (req, res) => {
     try {
-        const { email, otp } = req.body
+        const { email, otp, userName } = req.body
         const now = new Date()
-        const user = await User.findOneAndUpdate(
-            {
+        const filter = {
+            email,
+            resetOtpHash: hashOtp(otp),
+            otpExpires: { $gt: now },
+            otpAttempts: { $lt: OTP_MAX_ATTEMPTS }
+        }
+        if (userName) filter.userName = userName
+        const matchingUsers = await User.find(filter).select("_id userName name").lean()
+        if (!matchingUsers.length) {
+            const attemptFilter = {
                 email,
-                resetOtpHash: hashOtp(otp),
+                resetOtpHash: { $exists: true },
                 otpExpires: { $gt: now },
                 otpAttempts: { $lt: OTP_MAX_ATTEMPTS }
-            },
-            {
-                $unset: { resetOtpHash: "", otpExpires: "" },
-                $set: { otpAttempts: 0 }
-            },
-            { new: true }
-        )
-
-        if (!user) {
-            const attemptedUser = await User.findOneAndUpdate(
-                {
-                    email,
-                    resetOtpHash: { $exists: true },
-                    otpExpires: { $gt: now },
-                    otpAttempts: { $lt: OTP_MAX_ATTEMPTS }
-                },
-                { $inc: { otpAttempts: 1 } },
-                { new: true }
-            ).select("+otpAttempts")
-
-            if (attemptedUser && shouldClearOtp(attemptedUser.otpAttempts)) {
-                await User.updateOne(
-                    { _id: attemptedUser._id, otpAttempts: { $gte: OTP_MAX_ATTEMPTS } },
+            }
+            if (userName) attemptFilter.userName = userName
+            const attemptedUsers = await User.find(attemptFilter).select("_id +otpAttempts").lean()
+            if (attemptedUsers.length) {
+                await User.updateMany(attemptFilter, { $inc: { otpAttempts: 1 } })
+                await User.updateMany(
+                    { ...attemptFilter, otpAttempts: { $gte: OTP_MAX_ATTEMPTS } },
                     { $unset: { resetOtpHash: "", otpExpires: "" } }
                 )
             }
-
             return res.status(400).json({ message: "Invalid or expired OTP" })
         }
 
         const resetToken = randomBytes(32).toString("base64url")
-        user.passwordResetTokenHash = hashResetToken(resetToken)
-        user.passwordResetExpires = new Date(Date.now() + 10 * 60 * 1000)
-        await user.save()
+        const claimed = await User.updateMany(filter, {
+            $unset: { resetOtpHash: "", otpExpires: "" },
+            $set: { otpAttempts: 0 }
+        })
+        if (!claimed.modifiedCount) {
+            return res.status(400).json({ message: "Invalid or expired OTP" })
+        }
+        await PasswordResetGrant.create({
+            tokenHash: hashResetToken(resetToken),
+            userIds: matchingUsers.map((user) => user._id),
+            expiresAt: new Date(Date.now() + 10 * 60 * 1000)
+        })
 
         return res.status(200).json({
             message: "OTP verified",
-            resetToken
+            resetToken,
+            accounts: matchingUsers.map(({ userName, name }) => ({ userName, name }))
         })
     } catch (error) {
         return sendServerError(res, error, "verify-otp")
@@ -314,21 +321,47 @@ export const verifyOtp = async (req, res) => {
 export const resetPassword = async (req, res) => {
     try {
         const passwordHash = await bcrypt.hash(req.body.password, 12)
-        const user = await User.findOneAndUpdate(
-            {
-                passwordResetTokenHash: hashResetToken(req.body.resetToken),
-                passwordResetExpires: { $gt: new Date() }
-            },
-            {
-                $set: { password: passwordHash },
-                $unset: { passwordResetTokenHash: "", passwordResetExpires: "" },
-                $inc: { sessionVersion: 1 }
-            },
-            { new: true, runValidators: true }
-        )
-
-        if (!user) {
+        const tokenHash = hashResetToken(req.body.resetToken)
+        const grant = await PasswordResetGrant.findOne({
+            tokenHash,
+            expiresAt: { $gt: new Date() },
+            consumedAt: null
+        }).select("+userIds")
+        if (!grant) {
             return res.status(400).json({ message: "Invalid or expired reset token" })
+        }
+        let targetUserId
+        if (req.body.userName) {
+            const account = await User.findOne({
+                _id: { $in: grant.userIds },
+                userName: req.body.userName
+            }).select("_id")
+            targetUserId = account?._id
+        } else if (grant.userIds.length === 1) {
+            targetUserId = grant.userIds[0]
+        }
+        if (!targetUserId) {
+            return res.status(400).json({ message: "Choose an account to reset the password" })
+        }
+
+        const consumed = await PasswordResetGrant.findOneAndUpdate(
+            {
+                _id: grant._id,
+                consumedAt: null,
+                expiresAt: { $gt: new Date() }
+            },
+            { $set: { consumedAt: new Date() } },
+            { new: true }
+        )
+        if (!consumed) {
+            return res.status(400).json({ message: "Invalid or expired reset token" })
+        }
+        const user = await User.findByIdAndUpdate(targetUserId, {
+            $set: { password: passwordHash },
+            $inc: { sessionVersion: 1 }
+        }, { runValidators: true })
+        if (!user) {
+            return res.status(404).json({ message: "User not found" })
         }
 
         return res.status(200).json({ message: "Password reset successfully" })

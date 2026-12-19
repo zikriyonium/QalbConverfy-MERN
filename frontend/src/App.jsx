@@ -32,6 +32,7 @@ import AccountSafetySettings from './components/AccountSafetySettings'
 import Explore from './legacy-pages/Explore'
 import ConsentGate from './components/ConsentGate'
 import CreatorStudio from './legacy-pages/CreatorStudio'
+import Nav from './components/Nav'
 
 const reservedUsernames = new Set([
   'admin', 'api', 'auth', 'feed', 'home', 'messages', 'notifications',
@@ -127,6 +128,7 @@ socket?.on("newNotification",(noti)=>{
 })
 
   return (
+    <>
     <Routes>
       <Route path='/signup' element={!userData?<SignUp/>:<Navigate to={"/"}/>}/>
        <Route path='/signin' element={<SignInRoute />}/>
@@ -149,6 +151,8 @@ socket?.on("newNotification",(noti)=>{
                  <Route path='/post/:postId' element={userData?<Home/>:<Navigate to={"/signin"}/>}/>
           <Route path='/:userName' element={<UsernameProfileRoute/>}/>
     </Routes>
+    {userData && <Nav />}
+    </>
   )
 }
 

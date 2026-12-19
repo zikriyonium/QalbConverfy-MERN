@@ -392,7 +392,7 @@ function Post({ post, onPostUpdate, onPostDelete }) {
 
       {activeMedia && (
         <div
-          className="relative mx-auto flex aspect-[4/5] max-h-[70dvh] w-full items-center justify-center overflow-hidden bg-slate-950"
+          className="post-media relative mx-auto flex aspect-[4/5] max-h-[70dvh] w-full items-center justify-center overflow-hidden bg-slate-950"
           onPointerDown={handlePointerStart}
           onPointerUp={handlePointerEnd}
         >

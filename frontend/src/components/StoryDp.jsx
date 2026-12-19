@@ -54,7 +54,7 @@ navigate(`/story/${userName}`)
                
       </div>
       </div>
-      <div className='text-[14px] text-center truncate w-full text-white'>{userName}</div>
+      <div className='text-[14px] text-center truncate w-full text-slate-700'>{userName}</div>
     </div>
   )
 }

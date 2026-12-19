@@ -46,7 +46,7 @@ const dispatch=useDispatch()
 
   return (
     <>
-    <div className='w-full min-h-screen min-h-[100dvh] flex flex-col bg-black gap-4 p-3 pb-[calc(24px+env(safe-area-inset-bottom))] sm:gap-5 sm:p-5'>
+    <div className='w-full min-h-screen min-h-[100dvh] flex flex-col bg-black gap-4 p-3 pb-[calc(90px+env(safe-area-inset-bottom))] sm:gap-5 sm:p-5 lg:pl-[76px]'>
        <div className='flex min-h-[72px] items-center justify-between gap-3 px-2 sm:px-5'>
 
                       <MdOutlineKeyboardBackspace className='text-white cursor-pointer lg:hidden w-[25px]  h-[25px] ' onClick={() => navigate(`/`)} />

@@ -8,6 +8,7 @@ import {
     trendingQuerySchema
 } from "../validation/schemas.js"
 import { parseHashtags } from "../modules/posts/hashtags.js"
+import { findPostsByHashtag, findTrendingPosts } from "../modules/posts/repository.js"
 import Post from "../models/post.model.js"
 import { dropUnsupportedPostIndex } from "../modules/posts/migrations.js"
 
@@ -17,6 +18,48 @@ test("post hashtag parsing lowercases and deduplicates tags", () => {
         "qalbconverfy"
     ])
     assert.deepEqual(parseHashtags("no hashtags"), [])
+})
+
+test("hashtag search normalizes the # prefix to match stored tags", async () => {
+    let query
+    const originalFind = Post.find
+    Post.find = (filter) => {
+        query = filter
+        return { sort: () => ({ limit: () => ({ populate: () => ({ populate: () => [] }) }) }) }
+    }
+
+    try {
+        await findPostsByHashtag("#DilSeJudo", 20, ["author-id"])
+        assert.equal(query.hashtags, "dilsejudo")
+    } finally {
+        Post.find = originalFind
+    }
+})
+
+test("trending orders by interaction counts instead of sorting raw array fields", async () => {
+    const originalAggregate = Post.aggregate
+    const originalPopulate = Post.populate
+    let pipeline
+    Post.aggregate = async (stages) => {
+        pipeline = stages
+        return []
+    }
+    Post.populate = async (items) => items
+
+    try {
+        await findTrendingPosts(20, ["507f1f77bcf86cd799439011"])
+    } finally {
+        Post.aggregate = originalAggregate
+        Post.populate = originalPopulate
+    }
+
+    assert.deepEqual(pipeline[2].$sort, {
+        _trendViews: -1,
+        _trendLikes: -1,
+        createdAt: -1,
+        _id: -1
+    })
+    assert.equal(pipeline.some((stage) => stage.$sort?.views || stage.$sort?.likes), false)
 })
 
 test("post schema does not declare a compound index over parallel array fields", () => {

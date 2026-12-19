@@ -9,10 +9,12 @@ import "../models/conversation.model.js"
 import "../models/notification.model.js"
 import connectDb from "../config/db.js"
 import { dropUnsupportedPostIndex } from "../modules/posts/migrations.js"
+import { dropUniqueEmailIndex } from "../modules/users/migrations.js"
 
 try {
     await connectDb()
     await dropUnsupportedPostIndex()
+    await dropUniqueEmailIndex()
     await Promise.all(Object.values(mongoose.models).map((model) => model.createIndexes()))
     console.info(JSON.stringify({
         level: "info",

@@ -18,8 +18,99 @@ import { sendServerError } from "../utils/http.js"
 import { revokeYouTubeForAccountDeletion } from "../modules/google/controller.js"
 import YouTubeConnection from "../models/youtube-connection.model.js"
 import YouTubeVideo from "../models/youtube-video.model.js"
+import { deliverEmail } from "../modules/auth/queue.js"
+import { generateOtp, hashOtp, OTP_MAX_ATTEMPTS, OTP_TTL_MS } from "../utils/otp.js"
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+export const getAccountEmail = async (req, res) => {
+    try {
+        const user = await User.findById(req.userId).select("+email +pendingEmail")
+        if (!user) return res.status(404).json({ message: "User not found" })
+        return res.status(200).json({
+            email: user.email,
+            emailVerified: user.emailVerified !== false,
+            pendingEmail: user.pendingEmail || null
+        })
+    } catch (error) {
+        return sendServerError(res, error, "get-account-email")
+    }
+}
+
+export const requestEmailChange = async (req, res) => {
+    try {
+        const user = await User.findById(req.userId).select("+email +pendingEmail")
+        if (!user) return res.status(404).json({ message: "User not found" })
+        if (user.email.toLowerCase() === req.body.email) {
+            return res.status(400).json({ message: "That is already the email on this account" })
+        }
+
+        const otp = generateOtp()
+        user.pendingEmail = req.body.email
+        user.emailChangeOtpHash = hashOtp(otp)
+        user.emailChangeOtpExpires = new Date(Date.now() + OTP_TTL_MS)
+        user.emailChangeOtpAttempts = 0
+        await user.save()
+        await deliverEmail("email-verification-otp", { email: req.body.email, otp })
+
+        return res.status(200).json({ message: "A verification code was sent to the new email address" })
+    } catch (error) {
+        return sendServerError(res, error, "request-email-change")
+    }
+}
+
+export const verifyEmailChange = async (req, res) => {
+    try {
+        const user = await User.findById(req.userId)
+            .select("+pendingEmail +emailChangeOtpHash +emailChangeOtpExpires +emailChangeOtpAttempts")
+        if (!user || !user.pendingEmail) {
+            return res.status(400).json({ message: "Request an email change first" })
+        }
+        const now = new Date()
+        const changed = await User.updateOne(
+            {
+                _id: req.userId,
+                emailChangeOtpHash: hashOtp(req.body.otp),
+                emailChangeOtpExpires: { $gt: now },
+                emailChangeOtpAttempts: { $lt: OTP_MAX_ATTEMPTS }
+            },
+            {
+                $set: { email: user.pendingEmail, emailVerified: true, emailChangeOtpAttempts: 0 },
+                $unset: {
+                    pendingEmail: "",
+                    emailChangeOtpHash: "",
+                    emailChangeOtpExpires: ""
+                }
+            }
+        )
+        if (!changed.modifiedCount) {
+            const attempted = await User.updateOne(
+                {
+                    _id: req.userId,
+                    emailChangeOtpHash: { $exists: true },
+                    emailChangeOtpExpires: { $gt: now },
+                    emailChangeOtpAttempts: { $lt: OTP_MAX_ATTEMPTS }
+                },
+                { $inc: { emailChangeOtpAttempts: 1 } }
+            )
+            if (attempted.modifiedCount) {
+                await User.updateOne(
+                    { _id: req.userId, emailChangeOtpAttempts: { $gte: OTP_MAX_ATTEMPTS } },
+                    { $unset: { pendingEmail: "", emailChangeOtpHash: "", emailChangeOtpExpires: "" } }
+                )
+            }
+            return res.status(400).json({ message: "Invalid or expired verification code" })
+        }
+        const updated = await User.findById(req.userId).select("+email")
+        return res.status(200).json({
+            message: "Email address updated",
+            email: updated.email,
+            emailVerified: updated.emailVerified
+        })
+    } catch (error) {
+        return sendServerError(res, error, "verify-email-change")
+    }
+}
 
 export const getCurrentUser = async (req, res) => {
     try {

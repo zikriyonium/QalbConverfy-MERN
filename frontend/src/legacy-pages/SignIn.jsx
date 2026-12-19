@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { IoIosEye } from "react-icons/io";
 import { IoIosEyeOff } from "react-icons/io";
 import axios from "axios"
@@ -7,6 +7,8 @@ import { ClipLoader } from "react-spinners";
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
+import { startAuthentication } from '@simplewebauthn/browser'
+import { readSavedAccounts, rememberAccount } from '../utils/savedAccounts'
 function SignIn() {
 const [inputClicked,setInputClicked]=useState({
     userName:false,
@@ -17,9 +19,15 @@ const [loading,setLoading]=useState(false)
 const [userName,setUserName]=useState("")
 const [password,setPassword]=useState("")
 const [err,setErr]=useState("")
+const [savedAccounts,setSavedAccounts]=useState([])
+const [passkeySupported,setPasskeySupported]=useState(false)
 const navigate=useNavigate()
 const { search }=useLocation()
 const dispatch=useDispatch()
+useEffect(()=>{
+  setSavedAccounts(readSavedAccounts().usernames)
+  setPasskeySupported(typeof window!=='undefined' && 'PublicKeyCredential' in window && Boolean(navigator.credentials))
+},[])
 const googleStatus = new URLSearchParams(search).get('google')
 const googleMessages = {
   'account-exists': 'A QalbConverfy account already uses this email. Sign in with your password, then connect Google from Settings.',
@@ -34,12 +42,33 @@ const handleSignIn=async ()=>{
   try {
     const result=await axios.post(`${serverUrl}/api/auth/signin`,{userName,password},{withCredentials:true})
    dispatch(setUserData(result.data))
+   rememberAccount(result.data.userName)
     setLoading(false)
   } catch (error) {
     setLoading(false)
     setErr(error.response?.data?.message)
   }
 }
+
+const handlePasskeySignIn=async()=>{
+    if(!userName.trim()){
+      setErr("Enter or choose your username first.")
+      return
+    }
+    setLoading(true)
+    setErr("")
+    try{
+      const {data:options}=await axios.post(`${serverUrl}/api/auth/passkeys/authentication/options`,{userName:userName.trim()},{withCredentials:true})
+      const response=await startAuthentication({optionsJSON:options})
+      const result=await axios.post(`${serverUrl}/api/auth/passkeys/authentication/verify`,{userName:userName.trim(),response},{withCredentials:true})
+      dispatch(setUserData(result.data))
+      rememberAccount(result.data.userName)
+    }catch(error){
+      setErr(error.response?.data?.message || (error.name==='NotAllowedError' ? "Passkey sign-in was canceled." : "Passkey sign-in failed. Try your password."))
+    }finally{
+      setLoading(false)
+    }
+  }
 
 
   return (
@@ -57,6 +86,12 @@ const handleSignIn=async ()=>{
         <input type="text" id='userName' className='auth-input w-[100%] h-[100%] rounded-xl px-[20px] outline-none border-0' required onChange={(e)=>setUserName(e.target.value)} value={userName}/>
 
 </div>
+{savedAccounts.length>0 && <label className="w-full text-xs font-medium text-slate-600" htmlFor="saved-account">Use a saved account
+  <select id="saved-account" className="auth-input mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-slate-800" value={savedAccounts.includes(userName)?userName:""} onChange={(event)=>setUserName(event.target.value)}>
+    <option value="">Choose account or type username</option>
+    {savedAccounts.map((account)=><option value={account} key={account}>@{account}</option>)}
+  </select>
+</label>}
 
 <div className='relative flex items-center justify-start w-full h-[54px] rounded-xl border-2 border-slate-200' onClick={()=>setInputClicked({...inputClicked,password:true})}>
     <label htmlFor='password' className={`text-gray-700 absolute left-[20px] p-[5px] bg-white text-[15px] ${inputClicked.password?"top-[-15px]":""}`}> Enter password</label>
@@ -72,6 +107,7 @@ const handleSignIn=async ()=>{
 </p>}
 
 <button className='brand-button w-full px-[20px] py-[10px] text-white font-semibold h-[52px] cursor-pointer rounded-xl mt-2' onClick={handleSignIn} disabled={loading}>{loading?<ClipLoader size={30} color='white'/>:"Sign In"}</button>
+{passkeySupported && <button type="button" className="w-full rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 font-semibold text-violet-800 hover:bg-violet-100 disabled:opacity-60" onClick={handlePasskeySignIn} disabled={loading}>Continue with passkey / device unlock</button>}
 <a className='w-full rounded-xl border border-slate-300 px-5 py-3 text-center font-semibold text-slate-800 hover:bg-slate-50' href={`${serverUrl}/api/auth/google/start`}>
   Continue with Google
 </a>

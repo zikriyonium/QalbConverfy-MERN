@@ -13,7 +13,6 @@ const userSchema=new mongoose.Schema({
     email:{
         type:String,
         required:true,
-        unique:true,
         select:false
     },
     emailVerified:{
@@ -149,6 +148,32 @@ const userSchema=new mongoose.Schema({
         default:0,
         select:false
     },
+    pendingEmail:{
+        type:String,
+        select:false
+    },
+    emailChangeOtpHash:{
+        type:String,
+        select:false
+    },
+    emailChangeOtpExpires:{
+        type:Date,
+        select:false
+    },
+    emailChangeOtpAttempts:{
+        type:Number,
+        default:0,
+        select:false
+    },
+    passkeys:[{
+        credentialId:{ type:String, required:true },
+        publicKey:{ type:Buffer, required:true, select:false },
+        counter:{ type:Number, default:0 },
+        transports:[String],
+        name:{ type:String, maxlength:40 }
+    }],
+    passkeyChallenge:{ type:String, select:false },
+    passkeyChallengeExpires:{ type:Date, select:false },
     otpExpires:{
         type:Date,
         select:false
@@ -180,6 +205,13 @@ const userSchema=new mongoose.Schema({
             delete result.emailVerificationOtpHash
             delete result.emailVerificationOtpExpires
             delete result.emailVerificationOtpAttempts
+            delete result.pendingEmail
+            delete result.emailChangeOtpHash
+            delete result.emailChangeOtpExpires
+            delete result.emailChangeOtpAttempts
+            delete result.passkeyChallenge
+            delete result.passkeyChallengeExpires
+            delete result.passkeys
             delete result.resetOtpHash
             delete result.otpExpires
             delete result.otpAttempts
@@ -204,6 +236,13 @@ const userSchema=new mongoose.Schema({
             delete result.emailVerificationOtpHash
             delete result.emailVerificationOtpExpires
             delete result.emailVerificationOtpAttempts
+            delete result.pendingEmail
+            delete result.emailChangeOtpHash
+            delete result.emailChangeOtpExpires
+            delete result.emailChangeOtpAttempts
+            delete result.passkeyChallenge
+            delete result.passkeyChallengeExpires
+            delete result.passkeys
             delete result.resetOtpHash
             delete result.otpExpires
             delete result.otpAttempts
