@@ -26,11 +26,10 @@ import mongoose from "mongoose"
 import { initializeSocketAdapter } from "./socket.js"
 import { dropUnsupportedPostIndex } from "./modules/posts/migrations.js"
 import { dropUniqueEmailIndex } from "./modules/users/migrations.js"
+import { getFrontendOrigins } from "./config/frontendOrigins.js"
 
 const port = process.env.PORT || 5000
-const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
-    .split(",")
-    .map((origin) => origin.trim())
+const allowedOrigins = getFrontendOrigins()
 
 if (process.env.NODE_ENV === "production" || process.env.RENDER) {
     app.set("trust proxy", 1)

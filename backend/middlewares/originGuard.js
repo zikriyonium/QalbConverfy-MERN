@@ -1,3 +1,5 @@
+import { getFrontendOrigins } from "../config/frontendOrigins.js"
+
 export const originGuard = (req, res, next) => {
     if (!["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
         return next()
@@ -8,11 +10,7 @@ export const originGuard = (req, res, next) => {
         return next()
     }
 
-    const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
-        .split(",")
-        .map((value) => value.trim())
-
-    if (!allowedOrigins.includes(origin)) {
+    if (!getFrontendOrigins().includes(origin)) {
         return res.status(403).json({ message: "Origin is not allowed" })
     }
     return next()

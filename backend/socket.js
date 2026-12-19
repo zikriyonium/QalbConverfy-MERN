@@ -5,12 +5,11 @@ import { Server } from "socket.io"
 import { authenticateSession } from "./modules/auth/service.js"
 import { createAdapter } from "@socket.io/redis-adapter"
 import { redisClient } from "./shared/redis.js"
+import { getFrontendOrigins } from "./config/frontendOrigins.js"
 
 const app = express()
 const server = http.createServer(app)
-const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
-    .split(",")
-    .map((origin) => origin.trim())
+const allowedOrigins = getFrontendOrigins()
 
 export const io = new Server(server, {
     cors: {
