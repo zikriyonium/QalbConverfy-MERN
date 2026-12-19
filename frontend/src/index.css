@@ -454,3 +454,74 @@ button:not(:disabled):hover {
   .qalb-splash__logo, .qalb-bar::after, .qalb-skeleton { animation: none; }
   .qalb-bar::after { width: 100%; }
 }
+
+/* ===== Phase 2: theme tokens, dark theme, typography ===== */
+:root {
+  --q-bg: #f8fafc;
+  --q-sheet: #f5f7fc;
+  --q-card: #ffffff;
+  --q-text: #0f172a;
+  --q-muted: #64748b;
+  --q-border: #e2e8f0;
+}
+
+:root[data-theme="dark"] {
+  --q-bg: #090d1b;
+  --q-sheet: #0d1226;
+  --q-card: #141a31;
+  --q-text: #eef1ff;
+  --q-muted: #9aa6c7;
+  --q-border: #262e4d;
+  color-scheme: dark;
+}
+
+body {
+  font-family: Inter, "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:lang(ur), [dir="rtl"] {
+  font-family: "Noto Nastaliq Urdu", "Noto Sans Devanagari", Inter, serif;
+  line-height: 2;
+}
+
+:root[data-theme="dark"] body {
+  background: var(--q-bg);
+  color: var(--q-text);
+}
+
+:root[data-theme="dark"] .feed-content {
+  background: var(--q-sheet);
+}
+
+:root[data-theme="dark"] .social-page {
+  color: var(--q-text);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgb(37 99 235 / 16%), transparent 32rem),
+    radial-gradient(ellipse at 100% 35%, rgb(214 36 159 / 12%), transparent 30rem),
+    var(--q-bg);
+}
+
+:root[data-theme="dark"] .social-card {
+  border-color: var(--q-border);
+  background: var(--q-card);
+  color: var(--q-text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+}
+
+:root[data-theme="dark"] .social-card .text-white,
+:root[data-theme="dark"] .social-card .text-slate-100,
+:root[data-theme="dark"] .social-card .text-slate-200,
+:root[data-theme="dark"] .social-page .text-white {
+  color: #fff;
+}
+
+:root[data-theme="dark"] .social-page .text-violet-300 { color: #c4b5fd; }
+:root[data-theme="dark"] .social-page .text-rose-200 { color: #fecdd3; }
+
+:root[data-theme="dark"] .social-input {
+  border-color: var(--q-border);
+  background: #0d1226;
+  color: var(--q-text);
+}
+
+:root[data-theme="dark"] .social-input::placeholder { color: var(--q-muted); }
