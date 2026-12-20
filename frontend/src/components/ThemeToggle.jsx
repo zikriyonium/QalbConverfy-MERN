@@ -5,10 +5,10 @@ import { FiMoon, FiSun } from 'react-icons/fi'
 const KEY = 'qalb-theme'
 
 export default function ThemeToggle({ className = '' }) {
-  const [theme, setTheme] = useState('light')
+  const [theme, setTheme] = useState('dark')
 
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+    setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
   }, [])
 
   const toggle = () => {
