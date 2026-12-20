@@ -12,7 +12,7 @@ import {
 import isAuth from "../../middlewares/isAuth.js"
 import { imageUpload, validateImageUpload } from "../../middlewares/multer.js"
 import { validateBody, validateParams } from "../../middlewares/validate.js"
-import { authLimiter, messageLimiter, authLimiter, chatActionLimiter } from "../../middlewares/rateLimit.js"
+import { authLimiter, messageLimiter, chatActionLimiter } from "../../middlewares/rateLimit.js"
 import {
     createGroupSchema,
     messageEditSchema,
