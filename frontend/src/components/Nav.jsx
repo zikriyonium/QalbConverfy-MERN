@@ -19,6 +19,7 @@ function Nav() {
     { path: profilePath, label: 'Profile', image: userData?.profileImage || dp }
   ]
   const isLoopRoute = location.pathname === '/loops'
+  const isChatRoute = location.pathname === '/messageArea'
   const isStoryRoute = location.pathname === '/story' || location.pathname.startsWith('/story/')
 
   const isActive = (path) => path === '/'
@@ -30,7 +31,7 @@ function Nav() {
   return (
     <nav
       aria-label="Primary navigation"
-      className={`brand-nav fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 z-[100] h-[60px] w-[calc(100%-24px)] max-w-[500px] -translate-x-1/2 items-center justify-around px-2 backdrop-blur lg:bottom-auto lg:left-3 lg:top-1/2 lg:h-auto lg:w-14 lg:max-w-none lg:-translate-y-1/2 lg:translate-x-0 lg:flex-col lg:gap-3 lg:py-3 ${isLoopRoute ? 'hidden lg:flex' : 'flex'}`}
+      className={`${isChatRoute ? 'max-lg:hidden ' : ''}brand-nav fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 z-[100] h-[60px] w-[calc(100%-24px)] max-w-[500px] -translate-x-1/2 items-center justify-around px-2 backdrop-blur lg:bottom-auto lg:left-3 lg:top-1/2 lg:h-auto lg:w-14 lg:max-w-none lg:-translate-y-1/2 lg:translate-x-0 lg:flex-col lg:gap-3 lg:py-3 ${isLoopRoute ? 'hidden lg:flex' : 'flex'}`}
     >
       {navigationItems.map(({ path, label, Icon, image }) => (
         <button
