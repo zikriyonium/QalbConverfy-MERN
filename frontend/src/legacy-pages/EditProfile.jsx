@@ -16,7 +16,8 @@ function EditProfile() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const imageInput = useRef(null)
-  const [frontendImage, setFrontendImage] = useState(userData?.profileImage || dp)
+  const defaultDp = typeof dp === 'string' ? dp : dp?.src || '/favicon.png'
+  const [frontendImage, setFrontendImage] = useState(userData?.profileImage || defaultDp)
   const [backendImage, setBackendImage] = useState(null)
   const [name, setName] = useState(userData?.name || '')
   const [userName, setUserName] = useState(userData?.userName || '')
@@ -51,9 +52,10 @@ function EditProfile() {
   }, [])
 
   useEffect(() => {
-    if (!frontendImage.startsWith('blob:')) return undefined
+    if (typeof frontendImage !== 'string' || !frontendImage.startsWith('blob:')) return undefined
     return () => URL.revokeObjectURL(frontendImage)
   }, [frontendImage])
+
 
   const handleImage = (event) => {
     const file = event.target.files?.[0]
