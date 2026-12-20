@@ -213,7 +213,7 @@ function Profile() {
             ...profileData,
             posts: (profileData.posts || []).map((post) => post._id === updatedPost._id ? updatedPost : post)
         }))
-        if (postData.some((post) => post._id === updatedPost._id)) {
+        if (Array.isArray(postData) && postData.some((post) => post._id === updatedPost._id)) {
             dispatch(setPostData(postData.map((post) => post._id === updatedPost._id ? updatedPost : post)))
         }
     }
@@ -223,7 +223,7 @@ function Profile() {
             ...profileData,
             posts: (profileData.posts || []).filter((post) => post._id !== postId)
         }))
-        dispatch(setPostData(postData.filter((post) => post._id !== postId)))
+        dispatch(setPostData((Array.isArray(postData) ? postData : []).filter((post) => post._id !== postId)))
         setSelectedContent(null)
     }
 
