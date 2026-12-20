@@ -15,7 +15,20 @@ import ReportButton from './ReportButton'
 import { useNavigate } from 'react-router-dom'
 
 const recordId = (record) => (typeof record === 'string' ? record : record?._id)
-
+const timeAgo = (value) => {
+  const date = new Date(value)
+  if (!value || Number.isNaN(date.getTime())) return ''
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000)
+  if (seconds < 60) return 'now'
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes}m`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h`
+  const days = Math.floor(hours / 24)
+  if (days < 7) return `${days}d`
+  const sameYear = date.getFullYear() === new Date().getFullYear()
+  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })
+}
 function Post({ post, onPostUpdate, onPostDelete }) {
   const { userData } = useSelector((state) => state.user)
   const postData = useSelector((state) => Array.isArray(state.post.postData) ? state.post.postData : [])
@@ -345,7 +358,7 @@ function Post({ post, onPostUpdate, onPostDelete }) {
           <img src={post.author?.profileImage || dp} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-white">@{post.author?.userName || 'member'}</span>
-            <span className="block text-xs text-slate-400">{post.createdAt ? new Date(post.createdAt).toLocaleString() : ''}</span>
+            <span className="block whitespace-nowrap text-xs text-slate-400" title={post.createdAt ? new Date(post.createdAt).toLocaleString() : ''}>{timeAgo(post.createdAt)}</span>
           </span>
         </button>
         {!isOwner && userData && (
@@ -360,7 +373,7 @@ function Post({ post, onPostUpdate, onPostDelete }) {
             <summary aria-label="More post actions" className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-full text-slate-300 hover:bg-white/10">
               <FiMoreHorizontal aria-hidden="true" className="h-5 w-5" />
             </summary>
-            <div className="absolute right-0 top-10 z-30 min-w-40 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl">
+            <div className="qalb-menu absolute right-0 top-10 z-30 min-w-44">
               {isOwner ? (
                 <>
                   <button type="button" className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10" onClick={() => { setCaptionDraft(post.caption || ''); setLocationDraft(post.location?.name || ''); setEditing(true) }}>Edit post</button>
