@@ -212,8 +212,8 @@ function MessageArea() {
   }
 
   return (
-    <main className="relative h-screen h-[100dvh] w-full overflow-hidden bg-black">
-      <header className="fixed inset-x-0 top-0 z-[100] flex h-[calc(72px+env(safe-area-inset-top))] items-center gap-3 bg-black px-3 pt-[env(safe-area-inset-top)] sm:px-5">
+    <main className="relative h-screen h-[100dvh] w-full overflow-hidden bg-[#090d1b]">
+      <header className="fixed inset-x-0 top-0 z-[100] flex h-[calc(72px+env(safe-area-inset-top))] items-center gap-3 border-b border-white/10 bg-[#0b1020]/90 px-3 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-5 lg:pl-20">
         <button type="button" aria-label="Back to messages" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white hover:bg-white/10" onClick={() => navigate('/messages')}>
           <MdOutlineKeyboardBackspace aria-hidden="true" className="h-6 w-6" />
         </button>
@@ -226,7 +226,7 @@ function MessageArea() {
         </div>
       </header>
 
-      <section className="absolute inset-x-0 top-[calc(72px+env(safe-area-inset-top))] bottom-[calc(72px+env(safe-area-inset-bottom))] flex flex-col gap-4 overflow-y-auto bg-black px-3 py-4 sm:px-8" aria-label={`Conversation with ${selectedUser.userName}`}>
+      <section className="absolute inset-x-0 top-[calc(72px+env(safe-area-inset-top))] bottom-[calc(72px+env(safe-area-inset-bottom))] flex flex-col gap-1.5 overflow-y-auto px-3 py-4 sm:px-8 lg:pl-20" aria-label={`Conversation with ${selectedUser.userName}`}>
         {error && <p className="mx-auto w-full max-w-3xl rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-200" role="alert">{error}</p>}
         {loading && <p className="text-center text-sm text-slate-500" role="status">Loading conversation…</p>}
         {!loading && messageList.length === 0 && <p className="m-auto text-center text-sm text-slate-500">No messages yet. Send a message to start the conversation.</p>}
@@ -239,8 +239,8 @@ function MessageArea() {
         ))}
       </section>
 
-      <footer className="fixed inset-x-0 bottom-0 z-[100] flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-center bg-black px-3 pb-[env(safe-area-inset-bottom)]">
-        <form className="relative flex h-14 w-full max-w-[800px] items-center gap-2 rounded-2xl bg-[#131616] px-3 sm:gap-3 sm:px-4" onSubmit={handleSendMessage}>
+      <footer className="fixed inset-x-0 bottom-0 z-[100] flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-center border-t border-white/10 bg-[#0b1020]/90 px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:pl-20">
+        <form className="relative flex h-14 w-full max-w-[800px] items-center gap-2 rounded-full bg-white/[0.07] ring-1 ring-white/10 px-3 sm:gap-3 sm:px-4" onSubmit={handleSendMessage}>
           {frontendImage && (
             <div className="absolute bottom-[calc(100%+12px)] right-2 h-24 w-24 overflow-hidden rounded-2xl border border-white/10">
               <img src={frontendImage} alt="Selected image preview" className="h-full w-full object-cover" />
