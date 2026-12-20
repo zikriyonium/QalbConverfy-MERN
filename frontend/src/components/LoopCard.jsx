@@ -11,6 +11,7 @@ import { serverUrl } from '../config';
 import { IoSendSharp } from "react-icons/io5";
 import { FiPause, FiPlay, FiShare2, FiVolume2, FiVolumeX } from "react-icons/fi";
 import { QalbPlayer } from 'qalbplayer'
+import LoopCaption from './LoopCaption'
 function LoopCard({ loop, onLoopUpdate, muted = true, onMutedChange, playbackRate = 1, onPlaybackRateChange }) {
     const playerContainerRef = useRef(null)
     const commentRef=useRef()
@@ -216,7 +217,7 @@ return ()=>document.removeEventListener("mousedown",handleClickOutside)
                    socket?.off("commentedLoop")}
       },[socket,loopData,dispatch])
     return (
-        <div ref={playerContainerRef} className='relative flex h-full min-h-0 w-full max-w-[520px] items-center justify-center overflow-hidden bg-black' onPointerUp={handlePointerUp} onDoubleClick={handleLikeOnDoubleClick}>
+        <div ref={playerContainerRef} className='relative flex h-full min-h-0 w-full mx-auto max-w-[520px] items-center justify-center overflow-hidden bg-black' onPointerUp={handlePointerUp} onDoubleClick={handleLikeOnDoubleClick}>
 
 {showHeart && <div className='absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 heart-animation  z-50'>
    <GoHeartFill className='w-[100px]  h-[100px] text-white drop-shadow-2xl' /> 
@@ -264,12 +265,13 @@ return ()=>document.removeEventListener("mousedown",handleClickOutside)
             ) : (
                 <div className="loop-player-placeholder absolute inset-0" aria-label="Video will load when it is near the screen">
                     {(loop.thumbnails?.[0] || loop.thumbnail) && (
-                        <img src={loop.thumbnails?.[0] || loop.thumbnail} alt="" className="h-full w-full object-cover opacity-70" />
+                        <img src={loop.thumbnails?.[0] || loop.thumbnail} alt="" className="h-full w-full object-cover" />
                     )}
                     <div className="loop-player-shimmer absolute inset-0" />
                 </div>
             )}
 
+            <div className='loop-scrim pointer-events-none absolute inset-x-0 bottom-0 h-2/5' aria-hidden='true' />
             <div className='pointer-events-none w-full absolute min-h-[76px] bottom-[calc(8px+env(safe-area-inset-bottom))] px-3 py-2 flex flex-col gap-2'>
 <div className='flex items-center gap-[5px]'>
           <div className='w-[30px] h-[30px] md:w-[40px] md:h-[40px] border-2 border-black rounded-full cursor-pointer overflow-hidden' >
@@ -279,9 +281,7 @@ return ()=>document.removeEventListener("mousedown",handleClickOutside)
        
         <span className="pointer-events-auto"><FollowButton targetUserId={loop.author?._id} tailwind={"px-[10px] py-[5px] text-white border-2 text-[14px] rounded-2xl border-white"}/></span>
          </div>
-         <div className='pointer-events-auto max-w-[calc(100%-70px)] text-white'>
-            {loop.caption}
-         </div>
+         <div className='max-w-[calc(100%-70px)] text-white'><LoopCaption caption={loop.caption} /></div>
 
             </div>
             <div className='absolute right-2 bottom-[calc(112px+env(safe-area-inset-bottom))] z-[20] flex flex-col items-center gap-4 text-white'>
