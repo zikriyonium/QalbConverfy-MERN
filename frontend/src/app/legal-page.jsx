@@ -3,7 +3,7 @@ export default function LegalPage({ title, intro, sections, updated = 'December 
     <div className="min-h-screen bg-slate-950 px-5 py-12 text-slate-100 sm:px-8">
       <article className="mx-auto max-w-3xl">
         <a
-          className="mb-10 inline-flex bg-gradient-to-r from-blue-400 via-purple-400 to-fuchsia-400 bg-clip-text text-lg font-bold text-transparent"
+          className="mb-10 inline-flex qalb-grad bg-clip-text text-lg font-bold text-transparent"
           href="/"
         >
           QalbConverfy <span className="ml-2 text-slate-400">| Dil Se Judo</span>

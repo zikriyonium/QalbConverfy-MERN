@@ -42,7 +42,7 @@ export default function PublicHome() {
     <div className="min-h-screen bg-slate-950 text-white">
       <header className="mx-auto flex w-full max-w-7xl flex-col items-stretch gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <a href="/" className="text-xl font-extrabold tracking-tight" aria-label="QalbConverfy home">
-          <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-fuchsia-400 bg-clip-text text-transparent">
+          <span className="qalb-grad bg-clip-text text-transparent">
             QalbConverfy
           </span>
           <span className="ml-2 hidden text-sm font-medium text-slate-400 sm:inline">Dil Se Judo</span>
@@ -53,7 +53,7 @@ export default function PublicHome() {
           <a className="rounded-2xl border border-white/15 px-3 py-2 font-semibold text-white hover:bg-white/10 sm:px-4" href="/signin">
             Sign in
           </a>
-          <a aria-label="Join QalbConverfy" className="rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-fuchsia-600 px-3 py-2 font-semibold text-white hover:brightness-110 sm:px-4" href="/signup">
+          <a aria-label="Join QalbConverfy" className="rounded-2xl qalb-grad px-3 py-2 font-semibold text-white hover:brightness-110 sm:px-4" href="/signup">
             <span className="sm:hidden">Join</span>
             <span className="hidden sm:inline">Join QalbConverfy</span>
           </a>
@@ -68,7 +68,7 @@ export default function PublicHome() {
             </p>
             <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight sm:text-6xl">
               Dil Se Judo.
-              <span className="block bg-gradient-to-r from-blue-400 via-purple-400 to-fuchsia-400 bg-clip-text text-transparent">
+              <span className="block qalb-grad bg-clip-text text-transparent">
                 Stay close to your people.
               </span>
             </h1>
@@ -85,7 +85,7 @@ export default function PublicHome() {
               for data use, sharing, retention and deletion details.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a className="rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-fuchsia-600 px-6 py-3 font-semibold text-white hover:brightness-110" href="/signup">
+              <a className="rounded-2xl qalb-grad px-6 py-3 font-semibold text-white hover:brightness-110" href="/signup">
                 Create an account
               </a>
               <a className="rounded-2xl border border-white/15 px-6 py-3 font-semibold text-white hover:bg-white/10" href="/search">

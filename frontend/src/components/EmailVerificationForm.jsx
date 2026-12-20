@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import axios from 'axios'
-import { ClipLoader } from 'react-spinners'
+import { ClipLoader } from './QalbLoader'
 import { serverUrl } from '../config'
 
 function EmailVerificationForm({ email, emailDelivery = {}, onVerified, onContinue }) {
@@ -45,7 +45,7 @@ function EmailVerificationForm({ email, emailDelivery = {}, onVerified, onContin
   return (
     <div className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-xl sm:p-10">
       <img src="/favicon.png" alt="QalbConverfy heart logo" className="mx-auto mb-4 w-14 rounded-xl" />
-      <h2 className="mb-3 bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 bg-clip-text text-2xl font-bold text-transparent">
+      <h2 className="mb-3 qalb-grad bg-clip-text text-2xl font-bold text-transparent">
         Confirm your email
       </h2>
       <p className="mb-6 text-sm leading-6 text-slate-600">

@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import dp from '../assets/dp.webp'
 import { serverUrl } from '../config'
 import { setProfileData, setUserData } from '../redux/userSlice'
-import { ClipLoader } from 'react-spinners'
+import { ClipLoader } from '../components/QalbLoader'
 
 const fieldClass = 'h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100'
 

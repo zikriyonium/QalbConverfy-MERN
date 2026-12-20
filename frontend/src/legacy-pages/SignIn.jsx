@@ -3,7 +3,7 @@ import { IoIosEye } from "react-icons/io";
 import { IoIosEyeOff } from "react-icons/io";
 import axios from "axios"
 import { serverUrl } from '../config';
-import { ClipLoader } from "react-spinners";
+import { ClipLoader } from '../components/QalbLoader'
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
@@ -78,7 +78,7 @@ const handlePasskeySignIn=async()=>{
 
 <div className='flex gap-3 items-center text-[20px] font-semibold'>
     <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-12 rounded-xl'/>
-    <span className='bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 bg-clip-text font-bold text-transparent'>QalbConverfy</span>
+    <span className='qalb-grad bg-clip-text font-bold text-transparent'>QalbConverfy</span>
 </div>
 
 <div className='relative flex items-center justify-start w-full h-[54px] rounded-xl border-2 border-slate-200' onClick={()=>setInputClicked({...inputClicked,userName:true})}>
@@ -121,7 +121,7 @@ const handlePasskeySignIn=async()=>{
 <div className='brand-visual lg:w-[50%] hidden lg:flex justify-center items-center flex-col gap-5 p-10 text-white text-center font-semibold'>
 
 <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-36 rounded-[2rem] shadow-xl shadow-blue-950/50 ring-1 ring-white/15'/>
-<span className='bg-gradient-to-r from-cyan-300 via-violet-300 to-fuchsia-300 bg-clip-text text-3xl font-bold text-transparent'>QalbConverfy</span>
+<span className='qalb-grad bg-clip-text text-3xl font-bold text-transparent'>QalbConverfy</span>
 <span className='text-xs uppercase tracking-[0.3em] text-slate-400'>By ZEAIPC</span>
 <p className='text-lg text-slate-200'>Dil Se Judo</p>
 <p className='max-w-xs text-sm font-normal leading-6 text-slate-300'>Share your moments. Find your people. Stay close to what matters.</p>

@@ -18,7 +18,7 @@ export default function PublicProfileActions({ userName, isPrivate, relationship
     const returnTo = `/${userName}`
     return (
       <Link
-        className="rounded-full bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 px-5 py-2 font-semibold text-white"
+        className="rounded-full qalb-grad px-5 py-2 font-semibold text-white"
         href={`/signin?returnTo=${encodeURIComponent(returnTo)}`}
       >
         Sign in to {isPrivate ? 'request to follow' : 'follow'}
@@ -59,7 +59,7 @@ export default function PublicProfileActions({ userName, isPrivate, relationship
     <div className="flex flex-col items-center gap-2">
       <button
         type="button"
-        className="rounded-full bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 px-5 py-2 font-semibold text-white disabled:opacity-60"
+        className="rounded-full qalb-grad px-5 py-2 font-semibold text-white disabled:opacity-60"
         onClick={handleFollow}
         disabled={loading}
         aria-label={label}

@@ -1,6 +1,6 @@
 import axios from 'axios'
 import React, { useState } from 'react'
-import { ClipLoader } from 'react-spinners'
+import { ClipLoader } from '../components/QalbLoader'
 import { serverUrl } from '../config'
 import { useNavigate } from 'react-router-dom'
 
@@ -78,7 +78,7 @@ const handleStep3=async ()=>{
     <div className='auth-page w-full flex flex-col justify-center items-center px-4 py-10'>
     {step==1 && <div className='auth-step-card bg-white rounded-2xl flex justify-center items-center flex-col gap-5'>
 <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-14 rounded-xl'/>
-<h2 className='bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 bg-clip-text text-[30px] font-bold text-transparent'>Forgot Password</h2>
+<h2 className='qalb-grad bg-clip-text text-[30px] font-bold text-transparent'>Forgot Password</h2>
 <div className='relative flex items-center justify-start w-full h-[54px] rounded-xl border-2 border-slate-200' onClick={()=>setInputClicked({...inputClicked,email:true})}>
     <label htmlFor='email' className={`text-gray-700 absolute left-[20px] p-[5px] bg-white text-[15px] ${inputClicked.email?"top-[-15px]":""}`}> Enter Email</label>
         <input type="email" id='email' className='auth-input w-[100%] h-[100%] rounded-xl px-[20px] outline-none border-0' required onChange={(e)=>setEmail(e.target.value)} value={email}/>
@@ -95,7 +95,7 @@ const handleStep3=async ()=>{
 
       {step==2 && <div className='auth-step-card bg-white rounded-2xl flex justify-center items-center flex-col gap-5'>
 <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-14 rounded-xl'/>
-<h2 className='bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 bg-clip-text text-[30px] font-bold text-transparent'>Verify your email</h2>
+<h2 className='qalb-grad bg-clip-text text-[30px] font-bold text-transparent'>Verify your email</h2>
 <div className='relative flex items-center justify-start w-full h-[54px] rounded-xl border-2 border-slate-200' onClick={()=>setInputClicked({...inputClicked,otp:true})}>
     <label htmlFor='otp' className={`text-gray-700 absolute left-[20px] p-[5px] bg-white text-[15px] ${inputClicked.otp?"top-[-15px]":""}`}> Enter OTP</label>
         <input type="text" id='otp' className='auth-input w-[100%] h-[100%] rounded-xl px-[20px] outline-none border-0' required onChange={(e)=>setOtp(e.target.value)} value={otp}/>
@@ -107,7 +107,7 @@ const handleStep3=async ()=>{
 
       {step==3 && <div className='auth-step-card bg-white rounded-2xl flex justify-center items-center flex-col gap-5'>
 <img src="/favicon.png" alt="QalbConverfy heart logo" className='w-14 rounded-xl'/>
-<h2 className='bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 bg-clip-text text-[30px] font-bold text-transparent'>Choose a new password</h2>
+<h2 className='qalb-grad bg-clip-text text-[30px] font-bold text-transparent'>Choose a new password</h2>
 {accounts.length > 1 && <label className="w-full text-left text-sm font-medium text-slate-700" htmlFor="recovery-account">Choose the account to reset
   <select id="recovery-account" className="auth-input mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-slate-900" value={selectedUserName} onChange={(event)=>setSelectedUserName(event.target.value)} required>
     <option value="">Select an account</option>

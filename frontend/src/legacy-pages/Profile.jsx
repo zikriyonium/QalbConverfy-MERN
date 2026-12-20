@@ -213,7 +213,7 @@ function Profile() {
             ...profileData,
             posts: (profileData.posts || []).map((post) => post._id === updatedPost._id ? updatedPost : post)
         }))
-        if (postData.some((post) => post._id === updatedPost._id)) {
+        if (Array.isArray(postData) && postData.some((post) => post._id === updatedPost._id)) {
             dispatch(setPostData(postData.map((post) => post._id === updatedPost._id ? updatedPost : post)))
         }
     }
@@ -223,7 +223,7 @@ function Profile() {
             ...profileData,
             posts: (profileData.posts || []).filter((post) => post._id !== postId)
         }))
-        dispatch(setPostData(postData.filter((post) => post._id !== postId)))
+        dispatch(setPostData((Array.isArray(postData) ? postData : []).filter((post) => post._id !== postId)))
         setSelectedContent(null)
     }
 
@@ -260,7 +260,7 @@ function Profile() {
                 {userData && (
                     <button
                         type="button"
-                        className="brand-control inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 via-violet-700 to-fuchsia-700 px-5 py-3 font-semibold text-white shadow-md shadow-violet-900/20 disabled:opacity-60"
+                        className="brand-control inline-flex items-center gap-2 rounded-xl qalb-grad px-5 py-3 font-semibold text-white shadow-md shadow-violet-900/20 disabled:opacity-60"
                         onClick={handleLogOut}
                         disabled={loggingOut}
                     >
@@ -309,14 +309,14 @@ function Profile() {
                             <button
                                 type="button"
                                 aria-label="Account safety and YouTube settings"
-                                className="brand-control grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-900/20 hover:brightness-110"
+                                className="brand-control grid h-10 w-10 place-items-center rounded-xl qalb-grad-br text-white shadow-md shadow-violet-900/20 hover:brightness-110"
                                 onClick={() => navigate('/account/safety')}
                             >
                                 <FiSettings aria-hidden="true" className="h-5 w-5" />
                             </button>
                             <button
                                 type="button"
-                                className="brand-control inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 via-violet-700 to-fuchsia-700 px-3 text-sm font-semibold text-white shadow-md shadow-violet-900/20 hover:brightness-110 disabled:opacity-60"
+                                className="brand-control inline-flex h-10 items-center gap-2 rounded-xl qalb-grad px-3 text-sm font-semibold text-white shadow-md shadow-violet-900/20 hover:brightness-110 disabled:opacity-60"
                                 onClick={handleLogOut}
                                 disabled={loggingOut}
                             >
@@ -448,7 +448,7 @@ function Profile() {
                     {notice && <p className="mt-4 text-sm text-violet-200" role="status">{notice}</p>}
                 </section>
 
-                <section className="mt-6 overflow-hidden rounded-3xl border border-white/10 bg-[#f7f8fc] text-slate-900">
+                <section className="mt-6 overflow-hidden rounded-3xl border border-white/10 bg-(--q-sheet) text-(--q-text)">
                     {isPrivatePreview ? (
                         <div className="px-6 py-16 text-center sm:py-20">
                             <div className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-slate-200 bg-white text-slate-500">
@@ -501,7 +501,7 @@ function Profile() {
                                             </button>
                                         ))}
                                     </div>
-                                ) : <p className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500">No posts yet.</p>}
+                                ) : <p className="rounded-2xl bg-(--q-card) p-10 text-center text-sm text-slate-500">No posts yet.</p>}
                             </section>
 
                             <section role="tabpanel" id="profile-panel-loops" aria-labelledby="profile-tab-loops" hidden={activeTab !== 'loops'} className="p-3 sm:p-6">
@@ -522,7 +522,7 @@ function Profile() {
                                             </button>
                                         ))}
                                     </div>
-                                ) : <p className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500">No loops yet.</p>}
+                                ) : <p className="rounded-2xl bg-(--q-card) p-10 text-center text-sm text-slate-500">No loops yet.</p>}
                             </section>
 
                             {isOwnProfile && (
@@ -546,7 +546,7 @@ function Profile() {
                                                 </button>
                                             ))}
                                         </div>
-                                    ) : <p className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500">Posts you save will appear here.</p>}
+                                    ) : <p className="rounded-2xl bg-(--q-card) p-10 text-center text-sm text-slate-500">Posts you save will appear here.</p>}
                                 </section>
                             )}
 
@@ -574,7 +574,7 @@ function Profile() {
                                 </div>
 
                                 {isOwnProfile && (
-                                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+                                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-(--q-card) p-4 ring-1 ring-slate-200">
                                         <div>
                                             <p className="font-semibold">{youtubeStatus?.connected ? 'Your channel is connected' : 'Show your YouTube channel'}</p>
                                             <p className="mt-1 text-xs text-slate-500">
@@ -590,7 +590,7 @@ function Profile() {
                                 )}
 
                                 {youtubeLoading ? (
-                                    <p className="rounded-2xl bg-white p-6 text-sm text-slate-500" role="status">Loading channel videos…</p>
+                                    <p className="rounded-2xl bg-(--q-card) p-6 text-sm text-(--q-muted)" role="status">Loading channel videos…</p>
                                 ) : youtubeError ? (
                                     <p className="rounded-2xl bg-rose-50 p-5 text-sm text-rose-700" role="alert">{youtubeError}</p>
                                 ) : visibleVideos.length ? (
@@ -621,7 +621,7 @@ function Profile() {
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="rounded-2xl bg-white p-8 text-center text-sm text-slate-500">
+                                    <p className="rounded-2xl bg-(--q-card) p-8 text-center text-sm text-slate-500">
                                         {youtubeTab === 'shorts' ? 'No imported Shorts are available.' : 'No imported public videos are available.'}
                                     </p>
                                 )}

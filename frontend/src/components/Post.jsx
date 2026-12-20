@@ -285,7 +285,7 @@ function Post({ post, onPostUpdate, onPostDelete }) {
     setActionError('')
     try {
       await axios.delete(`${serverUrl}/api/post/${post._id}`, { withCredentials: true })
-      dispatch(setPostData(postData.filter((item) => item._id !== post._id)))
+      dispatch(setPostData((Array.isArray(postData) ? postData : []).filter((item) => item._id !== post._id)))
       onPostDelete?.(post._id)
     } catch (requestError) {
       failAction(requestError, 'Could not delete this post.')

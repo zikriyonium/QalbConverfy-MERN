@@ -11,7 +11,7 @@ function OtherUser({user}) {
           <img src={user.profileImage || dp} alt="" className='w-full object-cover'/>
       </div>
       <div >
-          <div className='text-sm text-slate-900 font-semibold '>{user.userName}</div>
+          <div className='text-sm text-(--q-text) font-semibold '>{user.userName}</div>
           <div className='text-xs text-slate-500 font-medium '>{user.name}</div>
       </div>
       </div>

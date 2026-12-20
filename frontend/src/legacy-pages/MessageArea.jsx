@@ -272,7 +272,7 @@ function MessageArea() {
             <LuImage aria-hidden="true" className="h-6 w-6" />
           </button>
           {(input.trim() || frontendImage) && (
-            <button type="submit" aria-label={sending ? "Sending message" : "Send message"} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-blue-600 via-violet-600 to-fuchsia-600 text-white disabled:opacity-50" disabled={sending || (!input.trim() && !frontendImage)}>
+            <button type="submit" aria-label={sending ? "Sending message" : "Send message"} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl qalb-grad-br text-white disabled:opacity-50" disabled={sending || (!input.trim() && !frontendImage)}>
               <IoMdSend aria-hidden="true" className="h-5 w-5" />
             </button>
           )}
