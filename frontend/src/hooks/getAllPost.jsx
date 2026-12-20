@@ -11,7 +11,7 @@ function getAllPost() {
   useEffect(()=>{
 const fetchPost=async ()=>{
     try {
-        const result=await axios.get(`${serverUrl}/api/post/getAll`,{withCredentials:true})
+        const result=await axios.get(`${serverUrl}/api/post/getAll ko /api/post/getAll?limit=20`,{withCredentials:true})
          dispatch(setPostData(result.data))
     } catch (error) {
         console.log(error)
